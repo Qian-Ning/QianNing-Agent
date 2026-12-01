@@ -1,6 +1,6 @@
 # ADR 0324: Bound the Architecture Budget Exemptions
 
-- Status: Accepted
+- Status: Accepted (amended by 0344)
 - Date: 2026-10-11
 - Deciders: QianNing Agent maintainers
 

@@ -172,6 +172,22 @@ test("CI runs the upstream sync audit after the unit tests", () => {
   );
 });
 
+test("CI gives the architecture ratchet the pull-request base", () => {
+  // The checker compares policy and allowlist ceilings with the base
+  // revision. If CI handed it a moving ref instead, a PR could raise its own
+  // budget and the gate would still pass.
+  const start = ciWorkflowSource.indexOf("  js:");
+  assert.notEqual(start, -1, "the js job is missing");
+  const end = ciWorkflowSource.indexOf("\n  theme-surfaces:");
+  const block = ciWorkflowSource.slice(start, end);
+  assert.match(
+    block,
+    /ARCHITECTURE_BASE:.*github\.event\.pull_request\.base\.sha/,
+    "the checker must receive the pull-request base",
+  );
+  assert.match(block, /'origin\/main'/, "a main push compares with the main tip");
+});
+
 test("the js job runs the workspace unit tests with a display and the Electron binary", () => {
   // One Desktop suite boots a real Electron window, and its own guard marks the
   // test skipped when Linux has no DISPLAY while the step still exits 0. A green

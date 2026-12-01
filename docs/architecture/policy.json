@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "loc": {
+    "mainIndex": {
+      "path": "apps/desktop/electron/main/index.ts",
+      "max": 1500
+    },
+    "appStore": {
+      "path": "apps/desktop/src/stores/app-store.ts",
+      "max": 1000
+    },
+    "newTypeScript": {
+      "max": 800
+    },
+    "rust": {
+      "max": 1000
+    },
+    "newRust": {
+      "max": 700
+    }
+  },
+  "facades": [
+    { "path": "apps/desktop/src/components/Composer.tsx", "max": 714 },
+    { "path": "apps/desktop/src/components/ChatTranscript.tsx", "max": 1 },
+    { "path": "crates/host-core/src/plugins.rs", "max": 79 },
+    { "path": "crates/host-core/src/db.rs", "max": 64 },
+    { "path": "crates/host-core/src/providers.rs", "max": 58 },
+    { "path": "crates/host-core/src/plans.rs", "max": 45 }
+  ],
+  "health": {
+    "typescript": {
+      "maxFunctionLines": 300,
+      "maxNesting": 6,
+      "maxComplexity": 20
+    }
+  }
+}

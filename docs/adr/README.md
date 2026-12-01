@@ -354,7 +354,7 @@ Each ADR includes:
 | raft-in-typescript | [Raft runs in TypeScript on both sides](raft-in-typescript.md) | Accepted (records an outbound exception) |
 | 0322 | [Serve the media library to the renderer over a confined asset scheme](0322-media-library-asset-scheme.md) | Accepted |
 | 0323 | [Add HappyCoding as a named endpoint preset](0323-happycoding-endpoint-preset.md) | Accepted |
-| 0324 | [Bound the architecture budget exemptions](0324-bound-architecture-budget-exemptions.md) | Accepted (amends 0235) |
+| 0324 | [Bound the architecture budget exemptions](0324-bound-architecture-budget-exemptions.md) | Accepted (amends 0235; amended by 0344) |
 | chronological-system-transcript | [Preserve chronological model system state](chronological-system-transcript.md) | Accepted |
 | 0325 | [Give sessions persisted ownership and enforce it at the Agent Host](0325-session-ownership-at-the-agent-host.md) | Accepted for implementation (per-session scoped roles deferred) |
 | 0326 | [Deliver Slack inbound over Socket Mode](0326-slack-inbound-socket-mode.md) | Accepted for implementation |
@@ -375,3 +375,4 @@ Each ADR includes:
 | 0341 | [More than one bot per messaging channel](0341-messaging-multiple-bots.md) | Proposed |
 | 0342 | [Live wallpapers as skin backgrounds](0342-live-wallpaper-skins.md) | Accepted |
 | 0343 | [The pairing link and the listener that survives a restart](0343-remote-pairing-link-and-listener-lifecycle.md) | Accepted |
+| 0344 | [Make the code-health ratchet branch-proof](0344-code-health-ratchet.md) | Accepted |
