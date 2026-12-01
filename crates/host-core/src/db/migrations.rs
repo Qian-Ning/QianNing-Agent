@@ -699,7 +699,7 @@ pub(crate) fn migration_backup_path(path: &Path, version: i64) -> PathBuf {
 }
 
 fn verify_migration_backup(path: &Path, expected_version: i64) -> Result<()> {
-    let backup = Connection::open(path)
+    let backup = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
         .with_context(|| format!("open migration backup {}", path.display()))?;
     let version: i64 = backup
         .query_row("PRAGMA user_version", [], |row| row.get(0))

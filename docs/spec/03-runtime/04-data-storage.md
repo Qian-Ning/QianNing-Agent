@@ -1486,6 +1486,18 @@ truncating at a guessed position.
 - `PRAGMA user_version` stays the schema authority; future structural changes
   add ordered Rust migration fns again, each in one transaction, with a
   `pi.sqlite.v<n>.bak` copy before destructive steps.
+- **Large-table backfills commit in 2,000-row segments.** A job stores its
+  cursor, processed count, completion marker, and completion time in
+  `kv('backfill', job)`. The segment's writes and its new cursor commit in the
+  same transaction; an interrupted job resumes at that cursor, and a completed
+  job is a no-op. A healthy database pays one existence check, not a scan.
+- **Read-only opens never migrate.** `Database::open_read_only` accepts only
+  the current schema, creates no database file, runs no boot maintenance, and
+  starts no backfill; an older or newer file is rejected. Migration-backup
+  verification opens its copy with `SQLITE_OPEN_READ_ONLY`.
+- The first backfill repairs a completely empty `messages_fts` index from the
+  `messages` content table, so search survives an interrupted or lost index
+  build without one unbounded rebuild transaction.
 - **v7 is a breaking reset (D119), not a migration.** Opening a database with
   `user_version` 1–6 WAL-checkpoints it, renames it to `pi.sqlite.v6.bak`
   (removing stale `-wal`/`-shm` siblings), and bootstraps a fresh v7 file.

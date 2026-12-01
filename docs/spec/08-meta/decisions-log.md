@@ -8176,3 +8176,25 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
 - No schema, RPC, IPC, or persisted-data change. Covered by four host-core
   tests in `crates/host-core/src/db/repositories/busy.rs`; see
   `03-runtime/04-data-storage.md` §3.
+
+## 2026-11-28 — Large-table repairs resume at a committed cursor (D679)
+
+- D679 adds a resumable backfill runner under
+  `crates/host-core/src/db/repositories/backfill.rs`. A job commits at most
+  2,000 rows per transaction and stores `{cursor, processed, completed,
+  completedAt}` in `kv('backfill', <job>)` in the same transaction as the rows
+  it describes. An interrupted run resumes at the committed cursor; a completed
+  job is a no-op. The cursor and marker are repair state, not a new schema or
+  user-facing contract.
+- The first job repairs a completely empty `messages_fts` index from the
+  `messages` content table. Boot starts it only when the index has no entries
+  and messages exist, or when a prior run is incomplete; a healthy database
+  pays one existence check. The repair is retried on the next boot if it does
+  not finish, and an index emptied after completion starts a fresh run.
+- `Database::open_read_only` accepts only the current schema and performs no
+  migration, boot maintenance, or backfill. Migration-backup verification now
+  opens the backup with `SQLITE_OPEN_READ_ONLY`, so verification cannot write to
+  the file it is checking.
+- No schema version, RPC, or IPC change. Covered by six host-core tests in
+  `crates/host-core/src/db/repositories/backfill.rs`; see
+  `03-runtime/04-data-storage.md` §7.

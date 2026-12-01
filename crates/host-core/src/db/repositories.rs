@@ -1,5 +1,7 @@
 use super::*;
+use rusqlite::OpenFlags;
 
+mod backfill;
 mod busy;
 
 pub(crate) const OBSOLETE_PLAN_APPROVAL_PERMISSION_MODE: &str = "planApprovalPermissionMode";
@@ -278,8 +280,37 @@ impl Database {
         }
         let db = Self { conn, data_dir };
         db.boot_maintenance()?;
+        if let Err(error) = backfill::repair_missing_message_search(&db) {
+            tracing::warn!(
+                %error,
+                "message search backfill did not finish; it will resume on the next boot"
+            );
+        }
         crate::session_collaboration::recover(&db)?;
         Ok(db)
+    }
+
+    /// Open an existing database without allowing any migration, boot
+    /// maintenance, or backfill.
+    ///
+    /// Diagnostics and exports must not turn a read into a write. This open
+    /// accepts only the current schema: an older file must be opened once by
+    /// the normal path to migrate it, and a newer file is left for a newer
+    /// build.
+    pub fn open_read_only(path: &Path) -> Result<Self> {
+        let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)
+            .with_context(|| format!("open sqlite read-only: {}", path.display()))?;
+        let data_dir = match path.parent() {
+            Some(parent) if !parent.as_os_str().is_empty() => parent.to_path_buf(),
+            _ => std::path::PathBuf::from("."),
+        };
+        let version: i64 = conn.query_row("PRAGMA user_version", [], |row| row.get(0))?;
+        if version != SCHEMA_VERSION {
+            return Err(anyhow!(
+                "database schema version {version} is not current {SCHEMA_VERSION}; read-only open never migrates"
+            ));
+        }
+        Ok(Self { conn, data_dir })
     }
 
     /// App data directory hosting the DB and the transcript file store.

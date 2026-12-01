@@ -1237,6 +1237,15 @@ outbox 排空。渲染器侧的停止绝不重写已有已开始回复的转录
 - `PRAGMA user_version` 保留模式权限；未来的结构性变化
   再次添加有序的 Rust 迁移 fns，每个都在一个事务中，并带有一个
   `pi.sqlite.v<n>.bak` 在破坏性步骤之前进行复制。
+- **大表回填按 2,000 行分段提交。** 任务把 cursor、已处理行数、完成标记和
+  完成时间写入 `kv('backfill', job)`。本段写入与新 cursor 在同一个事务中
+  提交；中断后从该 cursor 继续，已完成任务为 no-op。健康数据库只付一次
+  存在性检查，不做全表扫描。
+- **只读打开不迁移。** `Database::open_read_only` 只接受当前 schema，不创建
+  数据库文件、不运行启动维护、不启动回填；旧版或新版文件都会被拒绝。迁移
+  备份校验用 `SQLITE_OPEN_READ_ONLY` 打开副本。
+- 首个回填任务从 `messages` 内容表修复完全为空的 `messages_fts` 索引；索引
+  构建中断或丢失后，搜索不需要一个无界重建事务。
 - **v7 是一个中断重置 (D119)，而不是迁移。** 使用以下命令打开数据库
   `user_version` 1–6 WAL 检查点，将其重命名为 `pi.sqlite.v6.bak`
   （删除过时的 `sessions/<id>.jsonl`/`idx_sessions_updated` 同级文件），并引导一个新的 v7 文件。
