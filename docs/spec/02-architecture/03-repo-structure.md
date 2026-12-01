@@ -80,9 +80,11 @@ Source budgets are reported and enforced by
 allowlist records only existing extraction debt with a reason.
 
 Every allowlist entry also records the file size it was exempted at, and the
-facade paths above carry a recorded ceiling. An exempted file, or a facade, that
-grows past its ceiling fails the check until the ceiling is raised deliberately
-in the same change (ADR 0324).
+facade paths above carry a recorded ceiling. The base revision's allowlist and
+`docs/architecture/policy.json` are authoritative: a branch may not add an
+exemption or raise a ceiling. A file moved without edits inherits its debt; a
+file renamed with edits is new. Changed TypeScript files also keep their base
+function-length, nesting, and complexity values as caps (ADR 0344).
 
 ## 2. Package responsibilities
 

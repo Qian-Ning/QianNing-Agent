@@ -8198,3 +8198,22 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
 - No schema version, RPC, or IPC change. Covered by six host-core tests in
   `crates/host-core/src/db/repositories/backfill.rs`; see
   `03-runtime/04-data-storage.md` §7.
+
+## 2026-12-02 — The code-health ratchet reads its baseline from git (D680)
+
+- Numeric architecture limits move to `docs/architecture/policy.json`. The
+  checker reads the working tree and the base revision, and rejects a branch
+  that raises a limit. The allowlist is likewise an identity-bearing baseline:
+  a branch may not add an exemption or raise a ceiling.
+- `git diff --name-status -M50%` supplies file identity. A move without edits
+  inherits the old exemption and cap; a rename with edits is new code and
+  inherits neither. The same identity decides which files must meet the new
+  TypeScript health targets.
+- Changed TypeScript and TSX files are parsed with the workspace TypeScript
+  compiler and measured for maximum function length (300 lines), nesting depth
+  (6), and cyclomatic complexity (20). A file present at the base may only stay
+  level or improve; new and renamed-and-edited files must meet the target. New
+  Rust files have a 700-line ceiling; Rust function shape stays with Clippy.
+- No schema, RPC, IPC, or persisted-data change. Covered by
+  `apps/desktop/test/architecture-budgets.test.mjs` and
+  `scripts/architecture/{policy,health}.mjs`; see ADR 0344.

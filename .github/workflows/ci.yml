@@ -55,7 +55,10 @@ jobs:
 
       - name: Check architecture budgets
         env:
-          ARCHITECTURE_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD^' }}
+          # A pull request is compared with its target commit, so it cannot
+          # raise its own policy. A push is compared with the pushed main tip;
+          # a deliberate maintainer raise lands on main and is checked there.
+          ARCHITECTURE_BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
         run: node scripts/check-architecture.mjs
 
       - name: Install the Electron binary
