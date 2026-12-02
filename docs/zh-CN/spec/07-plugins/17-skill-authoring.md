@@ -195,7 +195,7 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
 | 规则 | 由谁强制 |
 |---|---|
 | Origin 段落存在、无上游产品名（§8） | `scripts/check-skill-provenance.mjs`，由 `.github/workflows/skills-check.yml` 运行 |
-| 不含凭据形状的值（§8） | 同上 provenance 检查 |
+| 不含凭据形状的值（§8） | 随包文件由 `scripts/check-skill-provenance.mjs` 检查；创建、更新、导入与包写入由 `crates/host-core/src/skill_secrets.rs` 拒绝 |
 | 上限与本文一致（§6） | `scripts/check-skill-authoring-spec.mjs`，同一工作流，**独立 job** |
 | 两种语言的规范都存在 | 同上 |
 | `SkillCreate` 宣告的上限与 §6 一致，且正文上限用**被强制的那种单位** | `apps/desktop/test/skill-authoring-tool.test.mjs` |

@@ -12,6 +12,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use uuid::Uuid;
 
+mod document;
+
+use self::document::{default_body, render_document};
+
 const MAX_SKILLS: usize = 128;
 /// Cap on a skill document (`SKILL.md`) and on any document derived from it.
 /// A document can end up in a prompt, so it stays small; sibling package
@@ -125,6 +129,10 @@ fn place_file(source: &Path, target: &Path, mode: ImportMode) -> Result<()> {
             target.display()
         );
     }
+    crate::skill_secrets::ensure_document_has_no_secret(
+        &fs::read_to_string(source).with_context(|| format!("read {}", source.display()))?,
+        "imported skill document",
+    )?;
     match mode {
         ImportMode::Copy => {
             fs::copy(source, target)
@@ -149,6 +157,7 @@ fn place_dir(source_dir: &Path, target_dir: &Path, mode: ImportMode) -> Result<(
             target_dir.display()
         );
     }
+    crate::skill_secrets::ensure_package_has_no_secret(source_dir)?;
     match mode {
         ImportMode::Copy => copy_directory_tree(source_dir, target_dir, false)?,
         ImportMode::Link => symlink_path(source_dir, target_dir)?,
@@ -196,25 +205,6 @@ fn clip(value: &str, max_chars: usize) -> String {
 
 fn valid_id(id: &str) -> bool {
     valid_capability_id(id, 64)
-}
-
-fn render_document(name: &str, description: Option<&str>, body: &str) -> String {
-    let mut out = String::from("---\n");
-    out.push_str(&format!("name: {}\n", name.replace('\n', " ")));
-    if let Some(description) = description.filter(|value| !value.trim().is_empty()) {
-        out.push_str(&format!(
-            "description: {}\n",
-            description.replace('\n', " ")
-        ));
-    }
-    out.push_str("---\n\n");
-    out.push_str(body.trim());
-    out.push('\n');
-    out
-}
-
-fn default_body(name: &str) -> String {
-    format!("# {name}\n\nDescribe the steps the agent should follow when this skill applies.\n")
 }
 
 fn level_and_project(input: &UserSkillInput) -> Result<(CapabilityLevel, Option<String>)> {
@@ -930,7 +920,7 @@ impl UserSkillRegistry {
         } else {
             directory.join(format!("{id}.md"))
         };
-        fs::write(&path, &document).with_context(|| format!("write {}", path.display()))?;
+        crate::skill_secrets::write_document(&path, &document, "skill document")?;
         if input.enabled == Some(false) {
             self.state
                 .set_enabled(SKILL_KIND, level, &id, project_path.as_deref(), false)?;
@@ -1160,7 +1150,7 @@ impl UserSkillRegistry {
         if document.len() > MAX_SKILL_BYTES {
             bail!("SKILL_INVALID: document exceeds {MAX_SKILL_BYTES} bytes");
         }
-        fs::write(&record.path, document)?;
+        crate::skill_secrets::write_document(Path::new(&record.path), &document, "skill document")?;
         if let Some(enabled) = input.enabled {
             self.state.set_enabled(
                 SKILL_KIND,
@@ -1260,6 +1250,7 @@ impl UserSkillRegistry {
             if bytes.len() > MAX_SKILL_RESOURCE_BYTES {
                 bail!("SKILL_LIMIT_EXCEEDED: skill package resource is too large");
             }
+            crate::skill_secrets::ensure_bytes_have_no_secret(relative, bytes)?;
             ensure_no_symlink_path(&root, &target)?;
             if target.exists() {
                 let metadata = fs::symlink_metadata(&target)?;

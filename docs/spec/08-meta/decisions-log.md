@@ -8247,3 +8247,14 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
   content. Placeholders such as `<your-token>` stay legal.
 - No schema, RPC, IPC, or persisted-data change. Pin/lock, archive, and rollback
   remain separate changes. See ADR 0346.
+
+## 2026-12-02 — Reject embedded secrets at the skill write boundary (D683)
+
+- The repository provenance check only covers shipped files. The host now
+  rejects credential-shaped values before local state is written: create,
+  update, file import, directory import, and config-sync package resources.
+- Errors name `SKILL_SECRET`, the credential kind, and the line or package path;
+  the value never enters the error.
+- Placeholders such as `<your-token>` remain legal. Non-UTF-8 resources are
+  skipped, and existing package count/byte caps still bound the scan.
+- No schema, RPC, IPC, or persisted-data change. See ADR 0347.

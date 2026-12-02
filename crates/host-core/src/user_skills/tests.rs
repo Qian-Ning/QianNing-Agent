@@ -2,6 +2,10 @@ use super::*;
 use crate::agent_capabilities::test_support;
 use tempfile::tempdir;
 
+#[cfg(test)]
+#[path = "secret_tests.rs"]
+mod secret_tests;
+
 fn input(name: &str, level: &str, project_path: Option<&str>) -> UserSkillInput {
     UserSkillInput {
         name: Some(name.into()),
