@@ -571,9 +571,7 @@ export function createSidecarRuntime({
         builtin ??
         (await loadUserSkillBody(id, projectPath)) ??
         plugins.loadSkillBody(id);
-      // Usage evidence covers every skill the model can load: bundled, user,
-      // and plugin. The curator needs the same counts for all three so a
-      // stale entry is visible wherever it lives.
+      // Usage evidence covers every served skill: bundled, user, and plugin.
       recordSkillLoad(dataDir, skill.id);
       return {
         ok: true,
