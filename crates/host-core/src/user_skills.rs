@@ -12,6 +12,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use uuid::Uuid;
 
+mod archive;
 mod document;
 
 use self::document::{default_body, render_document};
@@ -43,6 +44,8 @@ pub struct UserSkillRecord {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub description: Option<String>,
     pub enabled: bool,
+    #[serde(default)]
+    pub archived: bool,
     #[serde(default)]
     pub scope: ActivationScope,
     pub source: String,
@@ -113,6 +116,7 @@ impl ImportShape {
 
 pub struct UserSkillRegistry {
     state: CapabilityState,
+    archive: CapabilityState,
 }
 
 /// Place a single skill file at `target`, either as a copy or a symlink.
@@ -238,7 +242,7 @@ fn merge_active_records(
             result.push(record);
         }
     }
-    result.retain(|record| record.enabled);
+    result.retain(|record| record.enabled && !record.archived);
     result.sort_by_key(|record| record.name.to_lowercase());
     result
 }
@@ -728,6 +732,7 @@ impl UserSkillRegistry {
     pub fn new(data_dir: &Path) -> Self {
         Self {
             state: CapabilityState::new(data_dir, SKILL_KIND),
+            archive: CapabilityState::new(data_dir, archive::ARCHIVE_KIND),
         }
     }
 
@@ -787,6 +792,7 @@ impl UserSkillRegistry {
             let enabled = self
                 .state
                 .enabled(SKILL_KIND, level, &id, effective_project);
+            let archived = self.is_archived(level, &id, effective_project);
             let description = front
                 .get("description")
                 .map(|value| clip(value, MAX_DESCRIPTION_CHARS))
@@ -799,6 +805,7 @@ impl UserSkillRegistry {
                 project_path: owner_project_path.clone(),
                 description,
                 enabled,
+                archived,
                 scope,
                 source: "imported".into(),
                 path: path.to_string_lossy().to_string(),
@@ -809,6 +816,7 @@ impl UserSkillRegistry {
         }
         let ids = records.iter().map(|record| record.id.clone()).collect();
         self.state.prune(SKILL_KIND, level, project_path, &ids)?;
+        self.prune_archived(level, project_path, &ids)?;
         records.sort_by(|a, b| {
             a.name
                 .to_lowercase()

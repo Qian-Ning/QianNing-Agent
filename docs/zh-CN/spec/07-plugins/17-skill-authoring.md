@@ -177,6 +177,9 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
   打印排行，`pnpm skills:usage --stale-days 30` 标记最后一次加载早于阈值的条目。
   标记是 curator 的证据，不是自动删除。该文件属诊断状态：损坏或不可读时从零开始，
   绝不让一轮对话失败。
+- **归档是目录偏好，不是文档属性。** `skills-archive.json` 中的条目让技能从
+  `skills.active` 消失，而 `skills.list` 仍保留该行以便恢复；文档及其包保持原位。
+  全局技能对所有项目归档一次；项目技能只归档到自己的项目。
 
 ## 9. 改动已有文档
 
@@ -204,6 +207,7 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
 | 预载阈值与首轮规则（§8） | `apps/desktop/test/skill-preload.test.mjs`、`packages/agent-runtime/src/runtime.test.ts` |
 | 组级门控（§8） | `apps/desktop/test/builtin-skill-gating.test.mjs` |
 | 计数文件结构与损坏容错（§8） | `apps/desktop/test/skill-usage.test.mjs` |
+| 归档状态与 active 排除（§8） | `crates/host-core/src/user_skills/archive.rs` 测试 |
 | 导入器对缺字段的警告 | `apps/desktop/electron/test/agent-skill-scan.test.mjs` |
 
 ## 11. 作者自检清单

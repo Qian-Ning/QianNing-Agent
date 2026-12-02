@@ -28,6 +28,12 @@ export type SkillsIpcDependencies = {
   logger: Pick<Logger, "app">;
 };
 
+function refusalCode(kind: SkillMarketFailureKind): string | undefined {
+  if (kind === "policy" || kind === "fake-ip") return ErrorCodes.NETWORK_POLICY_BLOCKED;
+  if (kind === "unresolved") return ErrorCodes.NETWORK_RESOLVE_FAILED;
+  return undefined;
+}
+
 /** Register user-owned skill and subagent definition channels. */
 export function registerSkillsIpc({
   registrar,
@@ -54,21 +60,6 @@ export function registerSkillsIpc({
     answered nothing" and "the resolved address is not public" need different
     fixes, and a single `kind` could not tell them apart in a report.
   */
-  /**
-   * The code a refusal is logged under. Two codes, because the guard refuses
-   * for two different reasons: a judged address is a policy decision
-   * (`NETWORK_POLICY_BLOCKED`), while a resolver that answered nothing is an
-   * environment condition (`NETWORK_RESOLVE_FAILED`). A plain transport failure
-   * carries no code, as before.
-   */
-  const refusalCode = (kind: SkillMarketFailureKind): string | undefined => {
-    // Both are refusals the guard decided, so both carry the policy code; the
-    // `kind` beside it is what says which address was judged — the proxy's own
-    // fake-IP placeholder, or the target's actual address.
-    if (kind === "policy" || kind === "fake-ip") return ErrorCodes.NETWORK_POLICY_BLOCKED;
-    if (kind === "unresolved") return ErrorCodes.NETWORK_RESOLVE_FAILED;
-    return undefined;
-  };
   const logSourceFailure = (name: string, detail: SkillMarketFailureDetail) => {
     const code = refusalCode(detail.kind);
     logger.app("diagnostics", "warn", "skill market source produced no entries", {
@@ -232,6 +223,16 @@ export function registerSkillsIpc({
     async (payload: { id: string; enabled: boolean } & Partial<AgentCapabilityQuery>) => {
       if (!host) throw new Error("host unavailable");
       const res = await host.call("skills.setEnabled", payload);
+      sendToRenderer(IPC.event.pluginChanged,{ reason: "skill" });
+      return res;
+    },
+  );
+
+  handle(
+    IPC.invoke.skillSetArchived,
+    async (payload: { id: string; archived: boolean } & Partial<AgentCapabilityQuery>) => {
+      if (!host) throw new Error("host unavailable");
+      const res = await host.call("skills.setArchived", payload);
       sendToRenderer(IPC.event.pluginChanged,{ reason: "skill" });
       return res;
     },

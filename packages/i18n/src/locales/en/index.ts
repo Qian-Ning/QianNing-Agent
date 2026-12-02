@@ -1340,6 +1340,10 @@ sklm: {
     capabilityRefreshing: "Refreshing…",
     capabilityDeleted: "Deleted {{name}}",
     capabilityRemoveConfirm: "Click again to delete",
+
+    capabilityArchive: "Archive",
+    capabilityRestore: "Restore",
+    capabilityArchived: "Archived",
     capabilityCreateInGlobal: "Create in global",
     capabilityCreateInProject: "Create in project",
     capabilityImportToGlobal: "Import into global",

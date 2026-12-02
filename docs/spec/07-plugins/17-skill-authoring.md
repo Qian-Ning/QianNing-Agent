@@ -229,6 +229,11 @@ These are project policy rather than format rules, and they are enforced (§10):
   than the cutoff; the mark is evidence for a curator, not an automatic
   deletion. The file is diagnostic state: a corrupt or unreadable copy resets to
   zero and never fails a turn.
+- **Archive is a catalog preference, not a document property.** A stored
+  `skills-archive.json` entry hides a skill from `skills.active` while
+  `skills.list` keeps the row for restore; the document and its package stay in
+  place. A global skill archives once for every project; a project skill
+  archives for its own project.
 
 ## 9. Editing an existing document
 
@@ -261,6 +266,7 @@ table is a convention followed by people, not a guarantee.
 | Preload thresholds and first-turn rule (§8) | `apps/desktop/test/skill-preload.test.mjs`, `packages/agent-runtime/src/runtime.test.ts` |
 | Group gates (§8) | `apps/desktop/test/builtin-skill-gating.test.mjs` |
 | Usage counter shape and corruption tolerance (§8) | `apps/desktop/test/skill-usage.test.mjs` |
+| Archive state and active exclusion (§8) | `crates/host-core/src/user_skills/archive.rs` tests |
 | Importer warnings for missing fields | `apps/desktop/electron/test/agent-skill-scan.test.mjs` |
 
 ## 11. Authoring checklist

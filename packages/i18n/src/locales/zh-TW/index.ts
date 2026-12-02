@@ -1476,6 +1476,10 @@ sklm: {
     capabilityRefreshing: "正在重新整理…",
     capabilityDeleted: "已刪除“{{name}}”",
     capabilityRemoveConfirm: "再點一次刪除",
+
+    capabilityArchive: "歸檔",
+    capabilityRestore: "還原",
+    capabilityArchived: "已歸檔",
     capabilityCreateInGlobal: "新建到全域性級",
     capabilityCreateInProject: "新建到專案級",
     capabilityImportToGlobal: "匯入到全域性級",

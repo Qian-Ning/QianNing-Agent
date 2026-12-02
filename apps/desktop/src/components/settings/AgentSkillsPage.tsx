@@ -33,6 +33,8 @@ import {
   type SkillDraft,
 } from "./SkillEditorSheet";
 import {
+  IconArchive,
+  IconArchiveRestore,
   IconArrowUpDown,
   IconBookOpen,
   IconDownload,
@@ -63,6 +65,74 @@ type SkillCollection = {
 };
 
 const EMPTY_SKILL_COLLECTION: SkillCollection = { global: [], project: [] };
+
+type ArchiveRow = (
+  skill: UserSkillRecord,
+  level: AgentCapabilityLevel,
+) => Promise<void>;
+
+function useArchiveSkill(
+  busyId: string | null,
+  setBusyId: (id: string | null) => void,
+  patchRow: (level: AgentCapabilityLevel, id: string, patch: Partial<UserSkillRecord>) => void,
+  levelQuery: (level: AgentCapabilityLevel) => Record<string, unknown>,
+  showToast: (message: string, options?: { variant?: "error" }) => void,
+): ArchiveRow {
+  return useCallback(
+    async (skill, level) => {
+      const key = skillRowKey(level, skill.id);
+      if (busyId === key) return;
+      const next = !skill.archived;
+      setBusyId(key);
+      patchRow(level, skill.id, { archived: next });
+      try {
+        await api.setUserSkillArchived(skill.id, next, levelQuery(level));
+      } catch (error) {
+        patchRow(level, skill.id, { archived: skill.archived });
+        showToast(error instanceof Error ? error.message : String(error), { variant: "error" });
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [busyId, setBusyId, patchRow, levelQuery, showToast],
+  );
+}
+
+function archiveMenuItem(
+  skill: UserSkillRecord,
+  level: AgentCapabilityLevel,
+  t: (key: string) => string,
+  archive: ArchiveRow,
+  close: () => void,
+): CapabilityMenuItem {
+  return {
+    key: "archive",
+    label: skill.archived ? t("settings.capabilityRestore") : t("settings.capabilityArchive"),
+    icon: skill.archived ? <IconArchiveRestore size={14} /> : <IconArchive size={14} />,
+    onSelect: () => {
+      close();
+      void archive(skill, level);
+    },
+  };
+}
+
+function skillRowKey(level: AgentCapabilityLevel, id: string): string {
+  return `${level}:${id}`;
+}
+
+function useLevelQuery(selectedProjectPath: string | null) {
+  return useCallback(
+    (level: AgentCapabilityLevel) => ({
+      level,
+      ...(selectedProjectPath ? { projectPath: selectedProjectPath } : {}),
+    }),
+    [selectedProjectPath],
+  );
+}
+
+function archivedBadge(label: string) {
+  return <span className="agent-capability-badge">{label}</span>;
+}
 
 export function AgentSkillsPage() {
   const { t } = useTranslation();
@@ -98,8 +168,6 @@ export function AgentSkillsPage() {
   const [saving, setSaving] = useState(false);
   const { armed, setArmed } = useArmedDelete();
 
-  const rowKey = (level: AgentCapabilityLevel, id: string) => `${level}:${id}`;
-
   const patchRow = (
     level: AgentCapabilityLevel,
     id: string,
@@ -111,17 +179,14 @@ export function AgentSkillsPage() {
     }));
   };
 
-  const levelQuery = (level: AgentCapabilityLevel) => ({
-    level,
-    ...(selectedProjectPath ? { projectPath: selectedProjectPath } : {}),
-  });
+  const levelQuery = useLevelQuery(selectedProjectPath);
 
   /**
    * The switch flips locally first and only reverts if the host refuses, so one
    * row's request never blanks the list or freezes the others.
    */
   const toggle = async (skill: UserSkillRecord, level: AgentCapabilityLevel) => {
-    const key = rowKey(level, skill.id);
+    const key = skillRowKey(level, skill.id);
     if (busyId === key) return;
     const next = !skill.enabled;
     setBusyId(key);
@@ -141,6 +206,8 @@ export function AgentSkillsPage() {
       setBusyId(null);
     }
   };
+
+  const archive = useArchiveSkill(busyId, setBusyId, patchRow, levelQuery, showToast);
 
   /** Where a new or imported skill lands: the filtered level, global when both. */
   const targetLevel: AgentCapabilityLevel = filter === "project" ? "project" : "global";
@@ -164,7 +231,7 @@ export function AgentSkillsPage() {
   };
 
   const openEdit = async (skill: UserSkillRecord, level: AgentCapabilityLevel) => {
-    const key = rowKey(level, skill.id);
+    const key = skillRowKey(level, skill.id);
     setBusyId(key);
     try {
       const result = await api.readUserSkill(skill.id, levelQuery(level));
@@ -219,7 +286,7 @@ export function AgentSkillsPage() {
   };
 
   const remove = async (skill: UserSkillRecord, level: AgentCapabilityLevel) => {
-    const key = rowKey(level, skill.id);
+    const key = skillRowKey(level, skill.id);
     setBusyId(key);
     try {
       await api.removeUserSkill(skill.id, levelQuery(level));
@@ -313,7 +380,7 @@ export function AgentSkillsPage() {
       showToast(t("settings.selectProjectFirst"), { variant: "error" });
       return;
     }
-    const key = rowKey(level, skill.id);
+    const key = skillRowKey(level, skill.id);
     setBusyId(key);
     try {
       const result = await api.transferUserSkill({
@@ -342,7 +409,7 @@ export function AgentSkillsPage() {
   };
 
   const renderRow = (skill: UserSkillRecord, level: AgentCapabilityLevel) => {
-    const key = rowKey(level, skill.id);
+    const key = skillRowKey(level, skill.id);
     const name = skill.name || skill.id;
     const busy = busyId === key;
     const isArmed = armed === key;
@@ -379,6 +446,7 @@ export function AgentSkillsPage() {
             } satisfies CapabilityMenuItem,
           ]
         : []),
+      archiveMenuItem(skill, level, t, archive, () => setMenuFor(null)),
       {
         key: "remove",
         label: isArmed ? t("settings.capabilityRemoveConfirm") : t("extensions.skills.remove"),
@@ -399,7 +467,7 @@ export function AgentSkillsPage() {
         key={key}
         glyph={<IconBookOpen size={16} />}
         name={name}
-        off={!skill.enabled}
+        off={!skill.enabled || Boolean(skill.archived)}
         menuOpen={menuFor === key}
         badges={
           <>
@@ -411,6 +479,7 @@ export function AgentSkillsPage() {
             {skill.source === "imported" ? (
               <span className="agent-capability-badge">{t("settings.imported")}</span>
             ) : null}
+            {skill.archived ? archivedBadge(t("settings.capabilityArchived")) : null}
           </>
         }
         description={skill.description || t("settings.noCapabilityDescription")}
@@ -439,6 +508,7 @@ export function AgentSkillsPage() {
             <CapabilityToggle
               checked={skill.enabled}
               busy={busy}
+              disabled={Boolean(skill.archived)}
               label={t("settings.toggleCapability", { name })}
               onChange={() => void toggle(skill, level)}
             />

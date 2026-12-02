@@ -8258,3 +8258,16 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
 - Placeholders such as `<your-token>` remain legal. Non-UTF-8 resources are
   skipped, and existing package count/byte caps still bound the scan.
 - No schema, RPC, IPC, or persisted-data change. See ADR 0347.
+
+## 2026-12-02 — Archive a skill as a stored preference (D684)
+
+- `UserSkillRegistry` keeps a second `CapabilityState` at
+  `agent-capabilities/skills-archive.json`; an explicit `false` means archived,
+  and restore removes the key.
+- `UserSkillRecord.archived` is projected into `skills.list`; `skills.active`
+  drops archived rows. The document and its package stay in place.
+- A global skill archives once for every project; a project skill archives for
+  its own project. `skills.setArchived` is the only write, and the archive state
+  is pruned by the same scan as the enabled state.
+- No schema, RPC, IPC, or persisted-data change beyond the new RPC. See ADR
+  0348.

@@ -1545,6 +1545,11 @@ export const api = {
     enabled: boolean,
     query?: Partial<AgentCapabilityQuery>,
   ) => invoke(IPC.invoke.skillSetEnabled, { id, enabled, ...query }),
+  setUserSkillArchived: (
+    id: string,
+    archived: boolean,
+    query?: Partial<AgentCapabilityQuery>,
+  ) => invoke(IPC.invoke.skillSetArchived, { id, archived, ...query }),
   setUserSkillScope: (id: string, scope: ActivationScope) =>
     invoke(IPC.invoke.skillSetScope, { id, scope }),
   /**
