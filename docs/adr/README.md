@@ -378,3 +378,4 @@ Each ADR includes:
 | 0344 | [Make the code-health ratchet branch-proof](0344-code-health-ratchet.md) | Accepted |
 | 0345 | [Guard the public surface, host fakes, and shims](0345-repo-guards.md) | Accepted |
 | 0346 | [Curate skill usage and reject embedded secrets](0346-skill-curator-slice.md) | Accepted |
+| 0347 | [Reject embedded secrets at the skill write boundary](0347-skill-install-secret-scan.md) | Accepted |

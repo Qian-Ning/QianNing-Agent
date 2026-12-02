@@ -57,6 +57,7 @@ mod session_collaboration;
 mod session_grants;
 mod session_search;
 mod sessions;
+mod skill_secrets;
 mod state;
 mod tool_budget;
 mod tools;

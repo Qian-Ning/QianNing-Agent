@@ -5,6 +5,7 @@ use crate::agent_capabilities::{
     set_moved_capability_state, slugify, sorted_files, suffixed_capability_id, valid_capability_id,
     CapabilityLevel, CapabilityState, CapabilityTarget, MAX_ID_SUFFIX,
 };
+use crate::skill_secrets::{ensure_document_has_no_secret, ensure_package_has_no_secret};
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
@@ -918,6 +919,7 @@ impl UserSkillRegistry {
         if document.len() > MAX_SKILL_BYTES {
             bail!("SKILL_INVALID: document exceeds {MAX_SKILL_BYTES} bytes");
         }
+        ensure_document_has_no_secret(&document, "skill document")?;
         fs::create_dir_all(&directory)?;
         let path = if input
             .shape
@@ -1011,6 +1013,7 @@ impl UserSkillRegistry {
         if raw.len() > MAX_SKILL_BYTES {
             bail!("SKILL_INVALID: document exceeds {MAX_SKILL_BYTES} bytes");
         }
+        ensure_document_has_no_secret(&raw, "imported skill document")?;
         let (front, body) = parse_front_matter(&raw);
         if body.trim().is_empty() {
             bail!("SKILL_INVALID: document is empty");
@@ -1066,6 +1069,8 @@ impl UserSkillRegistry {
         if raw.len() > MAX_SKILL_BYTES {
             bail!("SKILL_INVALID: SKILL.md exceeds {MAX_SKILL_BYTES} bytes");
         }
+        ensure_document_has_no_secret(&raw, "imported SKILL.md")?;
+        ensure_package_has_no_secret(source_dir)?;
         let (front, body) = parse_front_matter(&raw);
         if body.trim().is_empty() {
             bail!("SKILL_INVALID: SKILL.md is empty");
@@ -1160,6 +1165,7 @@ impl UserSkillRegistry {
         if document.len() > MAX_SKILL_BYTES {
             bail!("SKILL_INVALID: document exceeds {MAX_SKILL_BYTES} bytes");
         }
+        ensure_document_has_no_secret(&document, "skill document")?;
         fs::write(&record.path, document)?;
         if let Some(enabled) = input.enabled {
             self.state.set_enabled(
@@ -1259,6 +1265,12 @@ impl UserSkillRegistry {
             }
             if bytes.len() > MAX_SKILL_RESOURCE_BYTES {
                 bail!("SKILL_LIMIT_EXCEEDED: skill package resource is too large");
+            }
+            if let Ok(text) = std::str::from_utf8(bytes) {
+                ensure_document_has_no_secret(
+                    text,
+                    &format!("skill package resource `{relative}`"),
+                )?;
             }
             ensure_no_symlink_path(&root, &target)?;
             if target.exists() {

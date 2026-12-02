@@ -252,7 +252,7 @@ table is a convention followed by people, not a guarantee.
 | Rule | Enforced by |
 |---|---|
 | Origin section present, upstream name absent (§8) | `scripts/check-skill-provenance.mjs`, run by `.github/workflows/skills-check.yml` |
-| Credential-shaped value absent (§8) | same provenance check |
+| Credential-shaped value absent (§8) | `scripts/check-skill-provenance.mjs` for shipped files; `crates/host-core/src/skill_secrets.rs` for create/update/import/package writes |
 | Limits match this document (§6) | `scripts/check-skill-authoring-spec.mjs`, same workflow, separate job |
 | Spec exists in both locales | same check |
 | `SkillCreate` advertises the limits from §6, and the body cap in the unit that is enforced | `apps/desktop/test/skill-authoring-tool.test.mjs` |
