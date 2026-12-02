@@ -571,9 +571,8 @@ export function createSidecarRuntime({
         builtin ??
         (await loadUserSkillBody(id, projectPath)) ??
         plugins.loadSkillBody(id);
-      // Usage evidence is bundled-only. Plugin and user skills have their own
-      // owners, and the pruning question this answers is about the shipped set.
-      if (builtin) recordSkillLoad(dataDir, builtin.id);
+      // Usage evidence covers every served skill: bundled, user, and plugin.
+      recordSkillLoad(dataDir, skill.id);
       return {
         ok: true,
         content: formatSkillToolContent(skill),

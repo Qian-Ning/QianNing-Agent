@@ -172,9 +172,11 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
 - **整组成员都依赖同一个未配置能力时，整组不广告。** 门控表 `BUILTIN_SKILL_GROUP_GATES`
   与分组表同文件；两个生成模型都未配置时 `Generation` 组整体消失。条目级门控仍在
   下层运行，单个未配置成员消失不会带走整组。
-- **加载计数是本地证据，不是遥测。** 每次通过 `Skill` 成功加载内置文档，都会累加
-  `<数据目录>/skill-usage.json`；`pnpm skills:usage` 打印排行。该文件属诊断状态：
-  损坏或不可读时从零开始，绝不让一轮对话失败。
+- **加载计数是本地证据，不是遥测。** 每次通过 `Skill` 成功加载任意文档——内置、
+  用户自写或插件贡献——都会累加 `<数据目录>/skill-usage.json`；`pnpm skills:usage`
+  打印排行，`pnpm skills:usage --stale-days 30` 标记最后一次加载早于阈值的条目。
+  标记是 curator 的证据，不是自动删除。该文件属诊断状态：损坏或不可读时从零开始，
+  绝不让一轮对话失败。
 
 ## 9. 改动已有文档
 
@@ -193,6 +195,7 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
 | 规则 | 由谁强制 |
 |---|---|
 | Origin 段落存在、无上游产品名（§8） | `scripts/check-skill-provenance.mjs`，由 `.github/workflows/skills-check.yml` 运行 |
+| 不含凭据形状的值（§8） | 同上 provenance 检查 |
 | 上限与本文一致（§6） | `scripts/check-skill-authoring-spec.mjs`，同一工作流，**独立 job** |
 | 两种语言的规范都存在 | 同上 |
 | `SkillCreate` 宣告的上限与 §6 一致，且正文上限用**被强制的那种单位** | `apps/desktop/test/skill-authoring-tool.test.mjs` |

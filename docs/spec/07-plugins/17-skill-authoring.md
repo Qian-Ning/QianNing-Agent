@@ -223,9 +223,12 @@ These are project policy rather than format rules, and they are enforced (§10):
   configured. Entry-level gating still runs underneath, so one unconfigured
   member disappears without taking the group with it.
 - **Load counts are local evidence, not telemetry.** Each successful `Skill` load
-  of a bundled document increments `<data dir>/skill-usage.json`, and `pnpm
-  skills:usage` prints the ranking. The file is diagnostic state: a corrupt or
-  unreadable copy resets to zero and never fails a turn.
+  of any document — bundled, user-authored, or plugin-contributed — increments
+  `<data dir>/skill-usage.json`, and `pnpm skills:usage` prints the ranking.
+  `pnpm skills:usage --stale-days 30` marks entries whose last load is older
+  than the cutoff; the mark is evidence for a curator, not an automatic
+  deletion. The file is diagnostic state: a corrupt or unreadable copy resets to
+  zero and never fails a turn.
 
 ## 9. Editing an existing document
 
@@ -249,6 +252,7 @@ table is a convention followed by people, not a guarantee.
 | Rule | Enforced by |
 |---|---|
 | Origin section present, upstream name absent (§8) | `scripts/check-skill-provenance.mjs`, run by `.github/workflows/skills-check.yml` |
+| Credential-shaped value absent (§8) | same provenance check |
 | Limits match this document (§6) | `scripts/check-skill-authoring-spec.mjs`, same workflow, separate job |
 | Spec exists in both locales | same check |
 | `SkillCreate` advertises the limits from §6, and the body cap in the unit that is enforced | `apps/desktop/test/skill-authoring-tool.test.mjs` |

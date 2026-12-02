@@ -70,7 +70,37 @@ export function checkPluginManifest(relPath, text) {
       );
     }
   }
+  problems.push(...credentialProblems(relPath, text));
 
+  return problems;
+}
+
+/** Credential shapes that must never arrive through a skill document. */
+const CREDENTIAL_PATTERNS = [
+  { name: "AWS access key", pattern: /\bAKIA[0-9A-Z]{16}\b/ },
+  { name: "GitHub token", pattern: /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b/ },
+  { name: "API key", pattern: /\bsk-[A-Za-z0-9]{20,}\b/ },
+  { name: "Slack token", pattern: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/ },
+  { name: "Google API key", pattern: /\bAIza[0-9A-Za-z_-]{20,}\b/ },
+  { name: "private key", pattern: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/ },
+  {
+    name: "quoted secret assignment",
+    pattern: /\b(?:api[_-]?key|secret|token|password)\s*[:=]\s*["'][A-Za-z0-9_\-]{20,}["']/i,
+  },
+];
+
+function credentialProblems(relPath, text) {
+  const problems = [];
+  for (const [index, line] of text.split(/\r?\n/).entries()) {
+    for (const { name, pattern } of CREDENTIAL_PATTERNS) {
+      if (pattern.test(line)) {
+        problems.push(
+          `${relPath}: carries a ${name} value (line ${index + 1}); secrets are supplied at install time, never stored in a skill`,
+        );
+        break;
+      }
+    }
+  }
   return problems;
 }
 
@@ -142,6 +172,7 @@ export function checkSkillDocument(relPath, text) {
       );
     }
   }
+  problems.push(...credentialProblems(relPath, text));
 
   return problems;
 }

@@ -128,8 +128,8 @@ test("the built-in skill body loads through the same Skill tool", () => {
     mainSrc,
     /const builtin = loadBuiltinSkillBody\(id\);\s*const skill: LoadedSkillDocument =\s*builtin \?\?\s*\(await loadUserSkillBody\(id, projectPath\)\) \?\?\s*plugins\.loadSkillBody\(id\)/,
   );
-  // The same call site records bundled loads for the local usage counter.
-  assert.match(mainSrc, /if \(builtin\) recordSkillLoad\(dataDir, builtin\.id\)/);
+  // The same call site records every load for the local usage counter.
+  assert.match(mainSrc, /recordSkillLoad\(dataDir, skill\.id\)/);
   assert.match(mainSrc, /const userIds = \(await activeUserSkills/);
   assert.match(desktopSidecarSrc, /formatSkillToolContent\(skill\)/);
   assert.match(builtinSrc, /location: raw\.path/);
