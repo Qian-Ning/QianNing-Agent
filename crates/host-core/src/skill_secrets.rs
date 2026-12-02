@@ -8,7 +8,7 @@
 //!
 //! The error names the credential kind and line/path, never the value.
 
-use anyhow::{bail, Result};
+use anyhow::{bail, Context, Result};
 use regex::Regex;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -67,6 +67,29 @@ pub fn ensure_document_has_no_secret(text: &str, context: &str) -> Result<()> {
             "SKILL_SECRET: {context} carries a {kind} value at line {line}; secrets are supplied at install time, never stored in a skill"
         );
     }
+    Ok(())
+}
+
+/// Reject a package resource that carries a credential value. Non-UTF-8 bytes
+/// are not prompt content and are skipped.
+pub fn ensure_bytes_have_no_secret(relative: &str, bytes: &[u8]) -> Result<()> {
+    let Ok(text) = std::str::from_utf8(bytes) else {
+        return Ok(());
+    };
+    if let Some((kind, line)) = first_hit(text) {
+        bail!(
+            "SKILL_SECRET: {relative} carries a {kind} value at line {line}; secrets are supplied at install time, never stored in a skill"
+        );
+    }
+    Ok(())
+}
+
+/// Scan a rendered skill document and write it. Keeping the check and the
+/// write in one function is what makes "scanned" and "written" the same
+/// decision at every caller.
+pub fn write_document(path: &Path, document: &str, context: &str) -> Result<()> {
+    ensure_document_has_no_secret(document, context)?;
+    fs::write(path, document).with_context(|| format!("write {}", path.display()))?;
     Ok(())
 }
 
