@@ -8232,3 +8232,18 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
   `scripts/*shim*.sh` fails.
 - CI runs the guard with the pull-request base. No schema, RPC, IPC, or
   persisted-data change. See ADR 0345.
+
+## 2026-12-02 — Curate skill usage and reject embedded secrets (D682)
+
+- The Skill tool records a load for every served skill, not only bundled ones.
+  The local `skill-usage.json` ledger is the curator's evidence; nothing is
+  uploaded.
+- `scripts/skill-usage-report.mjs --stale-days <n>` marks entries whose last
+  load is older than the cutoff. The mark is evidence, not an automatic
+  deletion.
+- `scripts/skill-provenance-check.mjs` rejects credential-shaped values in skill
+  documents and shipped plugin manifests (AWS/GitHub/Slack/Google/API keys,
+  private-key headers, quoted secret assignments) before they can become prompt
+  content. Placeholders such as `<your-token>` stay legal.
+- No schema, RPC, IPC, or persisted-data change. Pin/lock, archive, and rollback
+  remain separate changes. See ADR 0346.

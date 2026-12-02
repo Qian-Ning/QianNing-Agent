@@ -2,11 +2,11 @@ import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 /**
- * Load counts for the bundled skills, kept beside the rest of the app's data.
- *
- * The point is evidence, not telemetry: after a few weeks of real use, the
- * counts answer which of the eighty-odd documents the model actually reaches
- * for, so pruning and merging stop being guesswork. Nothing is sent anywhere.
+ * Load counts for every skill the model can reach, kept beside the rest of the
+ * app's data. The point is evidence, not telemetry: after a few weeks of real
+ * use, the counts answer which documents the model actually reaches for, so
+ * pruning, archiving, and merging stop being guesswork. Nothing is sent
+ * anywhere.
  *
  * The writer is best-effort by design. A usage counter must never fail a turn,
  * so an unwritable file or a corrupt one loses a batch of counts and nothing

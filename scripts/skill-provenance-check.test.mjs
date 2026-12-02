@@ -214,3 +214,15 @@ test("isSkillDocumentPath rejects ordinary specification markdown", () => {
     false,
   );
 });
+
+test("rejects a credential-shaped value in a skill document", () => {
+  const token = "ghp_" + "A".repeat(36);
+  const problems = checkSkillDocument("skills/demo.md", `${compliant}\nUse ${token} here.\n`);
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /GitHub token/);
+});
+
+test("accepts a placeholder secret reference instead of a value", () => {
+  const text = `${compliant}\nUse <your-token> from the secret store.\n`;
+  assert.deepEqual(checkSkillDocument("skills/demo.md", text), []);
+});
