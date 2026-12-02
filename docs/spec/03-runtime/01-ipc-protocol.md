@@ -1544,7 +1544,9 @@ bridge's `plugin_` namespace (D015).
 User skills are Markdown documents scanned from `~/.agents/skills` and
 `<project>/.agents/skills`. Both direct Markdown files and the conventional
 `<skill>/SKILL.md` shape are accepted. Enablement is stored in
-`<data>/agent-capabilities/skills.json`, never in the document. Catalog ids
+`<data>/agent-capabilities/skills.json`; archive is a separate local preference
+in `<data>/agent-capabilities/skills-archive.json` (explicit `false` means
+archived). Neither lives in the document. Catalog ids
 are ASCII slugs: the frontmatter `name` when it slugifies, otherwise the
 skill directory name for `SKILL.md` (not a staging folder such as
 `Downloads`), otherwise a stable `skill-<hash>` so a non-ASCII title is still
@@ -1564,11 +1566,14 @@ one-liner.
 - `skills.read({ id, level?, projectPath? })` → `{ skill, body }`
 - `skills.remove({ id, level?, projectPath? })`
 - `skills.setEnabled({ id, enabled, level, projectPath? })`
+- `skills.setArchived({ id, archived, level, projectPath? })` — a local
+  preference, not a document move; `skills.list` keeps the row, `skills.active`
+  excludes it
 
 The list contains frontmatter-derived `name` and `description`, not the body.
 Only the description enters the prompt, and the body is fetched when the model
 invokes `Skill` (D174). A missing file is removed from the list and its local
-state is pruned during the next scan.
+state is pruned during the next scan; archive state follows the same scan.
 
 Desktop-only channels scan skill folders written by other agent tools on this
 machine — `~/.claude/skills/`, `<project>/.claude/skills/`, and the app's own

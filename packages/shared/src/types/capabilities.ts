@@ -138,6 +138,8 @@ export type UserSkillRecord = {
   projectPath?: string;
   description?: string;
   enabled: boolean;
+  /** Archived skills stay listed but leave the model-facing catalog. */
+  archived?: boolean;
   scope?: ActivationScope;
   /** `created` writes a template; `imported` copies an existing document. */
   source: "created" | "imported";
