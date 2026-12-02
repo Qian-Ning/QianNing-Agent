@@ -188,6 +188,15 @@ test("CI gives the architecture ratchet the pull-request base", () => {
   assert.match(block, /'origin\/main'/, "a main push compares with the main tip");
 });
 
+test("CI gives the repo guards the pull-request base", () => {
+  const start = ciWorkflowSource.indexOf("  js:");
+  assert.notEqual(start, -1, "the js job is missing");
+  const end = ciWorkflowSource.indexOf("\n  theme-surfaces:");
+  const block = ciWorkflowSource.slice(start, end);
+  assert.match(block, /node scripts\/check-repo-guards\.mjs/);
+  assert.match(block, /REPO_GUARDS_BASE:.*github\.event\.pull_request\.base\.sha/);
+});
+
 test("the js job runs the workspace unit tests with a display and the Electron binary", () => {
   // One Desktop suite boots a real Electron window, and its own guard marks the
   // test skipped when Linux has no DISPLAY while the step still exits 0. A green

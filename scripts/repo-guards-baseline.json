@@ -1,0 +1,6 @@
+{
+  "osMarkerFakes": [
+    "apps/desktop/test/npm-executable.test.mjs",
+    "apps/desktop/test/taskbar-unread-badge.test.mjs"
+  ]
+}

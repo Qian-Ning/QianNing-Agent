@@ -79,6 +79,13 @@ Source budgets are reported and enforced by
 [`scripts/check-architecture.mjs`](../../architecture/README.md). Its
 allowlist records only existing extraction debt with a reason.
 
+The plugin SDK index is also a compatibility boundary:
+[`scripts/check-repo-guards.mjs`](../../../scripts/check-repo-guards.mjs) fails
+when a public top-level export present at the base revision disappears, when a
+test newly rewrites `process.platform` without an `os-marker: ok` reason, or
+when a shim is neither active nor retired in
+`scripts/repo-guards-shims.json`.
+
 Every allowlist entry also records the file size it was exempted at, and the
 facade paths above carry a recorded ceiling. The base revision's allowlist and
 `docs/architecture/policy.json` are authoritative: a branch may not add an

@@ -61,6 +61,11 @@ jobs:
           ARCHITECTURE_BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
         run: node scripts/check-architecture.mjs
 
+      - name: Check public surface and repository guards
+        env:
+          REPO_GUARDS_BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+        run: node scripts/check-repo-guards.mjs
+
       - name: Install the Electron binary
         # `pnpm install` restores Electron from the cached pnpm store without
         # re-running its download script, so `node_modules/electron/dist` can be
