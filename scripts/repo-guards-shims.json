@@ -1,0 +1,8 @@
+{
+  "active": [
+    "scripts/macos-codesign-shim.sh"
+  ],
+  "retired": [
+    "scripts/staple-macos-release-dmg.sh"
+  ]
+}

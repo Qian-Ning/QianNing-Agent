@@ -79,6 +79,12 @@ QianNing-Agent/
 分支不能新增豁免或提高上限。未改动的移动文件继承其债务；带修改的重命名是新代码。
 变更的 TypeScript 文件还以基线的函数长度、嵌套深度和复杂度为上限（ADR 0344）。
 
+插件 SDK 入口同时是兼容边界：
+[`scripts/check-repo-guards.mjs`](../../../scripts/check-repo-guards.mjs) 会在以下情况失败：
+基线修订存在的公共顶层导出消失；测试新增改写 `process.platform` 且没有
+`os-marker: ok` 理由；shim 既不在 `scripts/repo-guards-shims.json` 的 active
+也不在 retired 列表中。
+
 ## 2. 包职责
 
 ### `apps/desktop`

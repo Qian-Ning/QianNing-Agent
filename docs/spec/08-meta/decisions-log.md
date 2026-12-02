@@ -8217,3 +8217,18 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
 - No schema, RPC, IPC, or persisted-data change. Covered by
   `apps/desktop/test/architecture-budgets.test.mjs` and
   `scripts/architecture/{policy,health}.mjs`; see ADR 0344.
+
+## 2026-12-02 — Guard the public surface, host fakes, and shims (D681)
+
+- `scripts/check-repo-guards.mjs` reads the base revision's
+  `packages/plugin-sdk/src/index.ts` and fails when a public top-level export
+  that existed there is gone. A move behind a re-export passes; a silent
+  deletion does not.
+- Test files cannot newly assign `process.platform` or redefine the property
+  without an `os-marker: ok — <why>` line. The two existing files are a
+  burn-down baseline; a baseline file that stops faking is reported stale.
+- `scripts/repo-guards-shims.json` declares active and retired shims. Active
+  entries must exist, retired entries must not, and an undeclared
+  `scripts/*shim*.sh` fails.
+- CI runs the guard with the pull-request base. No schema, RPC, IPC, or
+  persisted-data change. See ADR 0345.

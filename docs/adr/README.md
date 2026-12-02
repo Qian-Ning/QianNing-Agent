@@ -376,3 +376,4 @@ Each ADR includes:
 | 0342 | [Live wallpapers as skin backgrounds](0342-live-wallpaper-skins.md) | Accepted |
 | 0343 | [The pairing link and the listener that survives a restart](0343-remote-pairing-link-and-listener-lifecycle.md) | Accepted |
 | 0344 | [Make the code-health ratchet branch-proof](0344-code-health-ratchet.md) | Accepted |
+| 0345 | [Guard the public surface, host fakes, and shims](0345-repo-guards.md) | Accepted |
