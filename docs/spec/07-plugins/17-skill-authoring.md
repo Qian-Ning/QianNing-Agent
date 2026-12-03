@@ -238,6 +238,10 @@ These are project policy rather than format rules, and they are enforced (§10):
   entry makes update, remove, and package-resource writes fail with
   `SKILL_LOCKED`; archive, enablement, scope, and transfer stay allowed. A global
   skill locks once for every project; a project skill locks for its own project.
+- **Pin is ordering, not permission.** A stored `skills-pin.json` entry sorts the
+  skill first in `skills.list` and `skills.active`; it stays loadable, enabled,
+  archivable, and lockable. A global skill pins once for every project; a project
+  skill pins for its own project.
 
 ## 9. Editing an existing document
 
@@ -272,6 +276,7 @@ table is a convention followed by people, not a guarantee.
 | Usage counter shape and corruption tolerance (§8) | `apps/desktop/test/skill-usage.test.mjs` |
 | Archive state and active exclusion (§8) | `crates/host-core/src/user_skills/archive.rs` tests |
 | Lock state and write refusal (§8) | `crates/host-core/src/user_skills/lock.rs` tests |
+| Pin ordering and state (§8) | `crates/host-core/src/user_skills/pin.rs` tests |
 | Importer warnings for missing fields | `apps/desktop/electron/test/agent-skill-scan.test.mjs` |
 
 ## 11. Authoring checklist

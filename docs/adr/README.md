@@ -381,3 +381,4 @@ Each ADR includes:
 | 0347 | [Reject embedded secrets at the skill write boundary](0347-skill-install-secret-scan.md) | Accepted |
 | 0348 | [Archive a skill as a stored preference](0348-skill-archive-state.md) | Accepted |
 | 0349 | [Lock a skill at the write boundary](0349-skill-lock-state.md) | Accepted |
+| 0350 | [Pin a skill as a catalog order](0350-skill-pin-order.md) | Accepted |

@@ -427,6 +427,7 @@ export const IPC = {
     skillSetEnabled: "pi-desktop/skill/setEnabled",
     skillSetArchived: "pi-desktop/skill/setArchived",
     skillSetLocked: "pi-desktop/skill/setLocked",
+    skillSetPinned: "pi-desktop/skill/setPinned",
     skillSetScope: "pi-desktop/skill/setScope",
     skillTransfer: "pi-desktop/skill/transfer",
     skillRead: "pi-desktop/skill/read",

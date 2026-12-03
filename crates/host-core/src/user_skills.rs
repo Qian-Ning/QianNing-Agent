@@ -15,6 +15,7 @@ use uuid::Uuid;
 mod archive;
 mod document;
 mod lock;
+mod pin;
 mod records;
 
 use self::document::{default_body, render_document};
@@ -97,6 +98,7 @@ pub struct UserSkillRegistry {
     state: CapabilityState,
     archive: CapabilityState,
     lock: CapabilityState,
+    pin: CapabilityState,
 }
 
 /// Place a single skill file at `target`, either as a copy or a symlink.
@@ -223,7 +225,7 @@ fn merge_active_records(
         }
     }
     result.retain(|record| record.enabled && !record.archived);
-    result.sort_by_key(|record| record.name.to_lowercase());
+    pin::sort_records(&mut result);
     result
 }
 
@@ -714,6 +716,7 @@ impl UserSkillRegistry {
             state: CapabilityState::new(data_dir, SKILL_KIND),
             archive: CapabilityState::new(data_dir, archive::ARCHIVE_KIND),
             lock: CapabilityState::new(data_dir, lock::LOCK_KIND),
+            pin: CapabilityState::new(data_dir, pin::PIN_KIND),
         }
     }
 
@@ -775,6 +778,7 @@ impl UserSkillRegistry {
                 .enabled(SKILL_KIND, level, &id, effective_project);
             let archived = self.is_archived(level, &id, effective_project);
             let locked = self.is_locked(level, &id, effective_project);
+            let pinned = self.is_pinned(level, &id, effective_project);
             let description = front
                 .get("description")
                 .map(|value| clip(value, MAX_DESCRIPTION_CHARS))
@@ -789,6 +793,7 @@ impl UserSkillRegistry {
                 enabled,
                 archived,
                 locked,
+                pinned,
                 scope,
                 source: "imported".into(),
                 path: path.to_string_lossy().to_string(),
@@ -801,12 +806,8 @@ impl UserSkillRegistry {
         self.state.prune(SKILL_KIND, level, project_path, &ids)?;
         self.prune_archived(level, project_path, &ids)?;
         self.prune_locked(level, project_path, &ids)?;
-        records.sort_by(|a, b| {
-            a.name
-                .to_lowercase()
-                .cmp(&b.name.to_lowercase())
-                .then(a.id.cmp(&b.id))
-        });
+        self.prune_pinned(level, project_path, &ids)?;
+        pin::sort_records(&mut records);
         Ok(records)
     }
 

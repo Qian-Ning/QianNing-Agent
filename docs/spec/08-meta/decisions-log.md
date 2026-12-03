@@ -8283,3 +8283,15 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
 - A global skill locks once for every project; a project skill locks for its own
   project. Lock state prunes with the same catalog scan as archive.
 - No schema migration and no persisted document change. See ADR 0349.
+
+## 2026-12-02 — Pin a skill as a catalog order (D686)
+
+- `UserSkillRegistry` keeps a fourth local state file at
+  `agent-capabilities/skills-pin.json`; an explicit `false` means pinned, and
+  unpin removes the key.
+- `UserSkillRecord.pinned` is projected into `skills.list`; one sorter puts
+  pinned first, then display name, then id, and both list and effective catalog
+  use it. Pin changes no bytes, permissions, or availability.
+- A global skill pins once for every project; a project skill pins for its own
+  project. Pin state prunes with the same catalog scan as archive and lock.
+- No schema migration and no persisted document change. See ADR 0350.

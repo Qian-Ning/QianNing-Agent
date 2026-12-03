@@ -1555,6 +1555,11 @@ export const api = {
     locked: boolean,
     query?: Partial<AgentCapabilityQuery>,
   ) => invoke(IPC.invoke.skillSetLocked, { id, locked, ...query }),
+  setUserSkillPinned: (
+    id: string,
+    pinned: boolean,
+    query?: Partial<AgentCapabilityQuery>,
+  ) => invoke(IPC.invoke.skillSetPinned, { id, pinned, ...query }),
   setUserSkillScope: (id: string, scope: ActivationScope) =>
     invoke(IPC.invoke.skillSetScope, { id, scope }),
   /**

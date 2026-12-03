@@ -21,6 +21,8 @@ pub struct UserSkillRecord {
     #[serde(default)]
     pub locked: bool,
     #[serde(default)]
+    pub pinned: bool,
+    #[serde(default)]
     pub scope: ActivationScope,
     pub source: String,
     pub path: String,

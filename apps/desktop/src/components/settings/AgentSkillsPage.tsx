@@ -42,6 +42,7 @@ import {
   IconFolderOpen,
   IconLock,
   IconPencil,
+  IconPin,
   IconPlus,
   IconTrash,
   IconUnlock,
@@ -145,6 +146,33 @@ function lockMenuItem(
   };
 }
 
+function usePinSkill(
+  busyId: string | null,
+  setBusyId: (id: string | null) => void,
+  patchRow: (level: AgentCapabilityLevel, id: string, patch: Partial<UserSkillRecord>) => void,
+  levelQuery: (level: AgentCapabilityLevel) => Record<string, unknown>,
+  showToast: (message: string, options?: { variant?: "error" }) => void,
+): ArchiveRow {
+  return useCallback(
+    async (skill, level) => {
+      const key = skillRowKey(level, skill.id);
+      if (busyId === key) return;
+      const next = !skill.pinned;
+      setBusyId(key);
+      patchRow(level, skill.id, { pinned: next });
+      try {
+        await api.setUserSkillPinned(skill.id, next, levelQuery(level));
+      } catch (error) {
+        patchRow(level, skill.id, { pinned: skill.pinned });
+        showToast(error instanceof Error ? error.message : String(error), { variant: "error" });
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [busyId, setBusyId, patchRow, levelQuery, showToast],
+  );
+}
+
 function archiveMenuItem(
   skill: UserSkillRecord,
   level: AgentCapabilityLevel,
@@ -163,7 +191,25 @@ function archiveMenuItem(
   };
 }
 
-type SkillFlagActions = { archive: ArchiveRow; lock: ArchiveRow };
+function pinMenuItem(
+  skill: UserSkillRecord,
+  level: AgentCapabilityLevel,
+  t: (key: string) => string,
+  pin: ArchiveRow,
+  close: () => void,
+): CapabilityMenuItem {
+  return {
+    key: "pin",
+    label: skill.pinned ? t("settings.capabilityUnpin") : t("settings.capabilityPin"),
+    icon: <IconPin size={14} />,
+    onSelect: () => {
+      close();
+      void pin(skill, level);
+    },
+  };
+}
+
+type SkillFlagActions = { archive: ArchiveRow; lock: ArchiveRow; pin: ArchiveRow };
 
 function useSkillFlags(
   busyId: string | null,
@@ -175,6 +221,7 @@ function useSkillFlags(
   return {
     archive: useArchiveSkill(busyId, setBusyId, patchRow, levelQuery, showToast),
     lock: useLockSkill(busyId, setBusyId, patchRow, levelQuery, showToast),
+    pin: usePinSkill(busyId, setBusyId, patchRow, levelQuery, showToast),
   };
 }
 
@@ -188,6 +235,7 @@ function skillFlagMenuItems(
   return [
     archiveMenuItem(skill, level, t, flags.archive, close),
     lockMenuItem(skill, level, t, flags.lock, close),
+    pinMenuItem(skill, level, t, flags.pin, close),
   ];
 }
 
@@ -196,6 +244,7 @@ function skillFlagBadges(skill: UserSkillRecord, t: (key: string) => string) {
     <>
       {skill.archived ? archivedBadge(t("settings.capabilityArchived")) : null}
       {skill.locked ? archivedBadge(t("settings.capabilityLocked")) : null}
+      {skill.pinned ? archivedBadge(t("settings.capabilityPinned")) : null}
     </>
   );
 }

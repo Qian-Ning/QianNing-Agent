@@ -183,6 +183,9 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
 - **锁定保护文档，不保护目录。** `skills-lock.json` 中的条目让更新、删除与包资源写入
   以 `SKILL_LOCKED` 失败；归档、启用、作用域与迁移仍然允许。全局技能对所有项目锁定
   一次；项目技能只锁定到自己的项目。
+- **置顶是排序，不是权限。** `skills-pin.json` 中的条目让技能在 `skills.list` 与
+  `skills.active` 中排在前面；它仍然可加载、启用、归档与锁定。全局技能对所有项目
+  置顶一次；项目技能只置顶到自己的项目。
 
 ## 9. 改动已有文档
 
@@ -212,6 +215,7 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
 | 计数文件结构与损坏容错（§8） | `apps/desktop/test/skill-usage.test.mjs` |
 | 归档状态与 active 排除（§8） | `crates/host-core/src/user_skills/archive.rs` 测试 |
 | 锁定状态与写入拒绝（§8） | `crates/host-core/src/user_skills/lock.rs` 测试 |
+| 置顶排序与状态（§8） | `crates/host-core/src/user_skills/pin.rs` 测试 |
 | 导入器对缺字段的警告 | `apps/desktop/electron/test/agent-skill-scan.test.mjs` |
 
 ## 11. 作者自检清单
