@@ -245,6 +245,7 @@ export const IconMoon = icon(Moon);
 export const IconMonitor = icon(Monitor);
 export const IconPet = icon(PawPrint);
 export const IconSnapshot = icon(RotateCw);
+export const IconRollback = icon(RotateCw);
 export const IconGear = icon(Settings);
 export const IconPin = icon(Pin);
 export const IconMore = icon(MoreHorizontal);

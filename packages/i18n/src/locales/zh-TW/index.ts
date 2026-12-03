@@ -1486,6 +1486,7 @@ sklm: {
     capabilityPin: "置頂",
     capabilityUnpin: "取消置頂",
     capabilityPinned: "已置頂",
+    capabilityRollback: "還原上一版本",
     capabilityCreateInGlobal: "新建到全域性級",
     capabilityCreateInProject: "新建到專案級",
     capabilityImportToGlobal: "匯入到全域性級",

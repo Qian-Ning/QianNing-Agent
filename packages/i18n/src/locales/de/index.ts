@@ -1499,6 +1499,7 @@ sklm: {
     "capabilityPin": "Anheften",
     "capabilityUnpin": "Lösen",
     "capabilityPinned": "Angeheftet",
+    "capabilityRollback": "Vorherige Version wiederherstellen",
     "capabilityCreateInGlobal": "In global erstellen",
     "capabilityCreateInProject": "In Projekt erstellen",
     "capabilityImportToGlobal": "In global importieren",

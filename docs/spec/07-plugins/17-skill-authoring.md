@@ -242,6 +242,11 @@ These are project policy rather than format rules, and they are enforced (§10):
   skill first in `skills.list` and `skills.active`; it stays loadable, enabled,
   archivable, and lockable. A global skill pins once for every project; a project
   skill pins for its own project.
+- **Rollback is a bounded local undo.** Each update snapshots the replaced
+  document under `<skills root>/.history/<id>/`, capped at 10 versions.
+  `skills.rollback` restores the newest snapshot and snapshots the current bytes
+  first; a locked skill refuses with `SKILL_LOCKED`, and no history is
+  `SKILL_NO_HISTORY`. History is not synchronized and is removed with the skill.
 
 ## 9. Editing an existing document
 
@@ -277,6 +282,7 @@ table is a convention followed by people, not a guarantee.
 | Archive state and active exclusion (§8) | `crates/host-core/src/user_skills/archive.rs` tests |
 | Lock state and write refusal (§8) | `crates/host-core/src/user_skills/lock.rs` tests |
 | Pin ordering and state (§8) | `crates/host-core/src/user_skills/pin.rs` tests |
+| Rollback history and restore (§8) | `crates/host-core/src/user_skills/history.rs` tests |
 | Importer warnings for missing fields | `apps/desktop/electron/test/agent-skill-scan.test.mjs` |
 
 ## 11. Authoring checklist

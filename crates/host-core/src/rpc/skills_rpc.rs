@@ -162,6 +162,22 @@ pub(super) async fn handle(
                 .map_err(skill_err)?;
             Ok(json!({ "skill": skill }))
         }
+        "skills.rollback" => {
+            let id = require_id(&params)?;
+            let level = params
+                .get("level")
+                .and_then(Value::as_str)
+                .map(|value| CapabilityLevel::parse(Some(value)))
+                .transpose()
+                .map_err(|error| rpc_err(1002, error.to_string(), "INVALID_PARAMS"))?;
+            let project_path = params.get("projectPath").and_then(Value::as_str);
+            let mut st = state.lock().await;
+            let skill = st
+                .user_skills
+                .rollback(&id, level, project_path)
+                .map_err(skill_err)?;
+            Ok(json!({ "skill": skill }))
+        }
         "skills.setScope" => {
             let id = require_id(&params)?;
             let scope = parse_scope(&params)?;

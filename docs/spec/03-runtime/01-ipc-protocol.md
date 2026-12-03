@@ -1573,6 +1573,9 @@ one-liner.
   update, remove, and package writes fail with `SKILL_LOCKED` until unlocked
 - `skills.setPinned({ id, pinned, level, projectPath? })` — a local ordering
   preference; pinned rows come first in `skills.list` and `skills.active`
+- `skills.rollback({ id, level?, projectPath? })` — restores the newest
+  `.history/<id>/` snapshot through the secret-scanned write path; `skill` is
+  `null` when the id is gone, and `SKILL_NO_HISTORY` when no version exists
 
 The list contains frontmatter-derived `name` and `description`, not the body.
 Only the description enters the prompt, and the body is fetched when the model

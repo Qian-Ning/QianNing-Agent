@@ -1497,6 +1497,7 @@ sklm: {
     capabilityPin: "Sabitle",
     capabilityUnpin: "Sabitlemeyi kaldır",
     capabilityPinned: "Sabitlenmiş",
+    capabilityRollback: "Önceki sürümü geri yükle",
     capabilityCreateInGlobal: "Genelde oluştur",
     capabilityCreateInProject: "Projede oluştur",
     capabilityImportToGlobal: "Genele içe aktar",

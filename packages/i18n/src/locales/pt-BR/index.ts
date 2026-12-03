@@ -1321,6 +1321,7 @@ export const ptBR = {
     capabilityPin: "Fixar",
     capabilityUnpin: "Desafixar",
     capabilityPinned: "Fixada",
+    capabilityRollback: "Restaurar versão anterior",
     capabilityCreateInGlobal: "Criar globalmente",
     capabilityCreateInProject: "Criar no projeto",
     capabilityImportToGlobal: "Importar para o escopo global",
