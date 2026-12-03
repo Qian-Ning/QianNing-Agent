@@ -242,14 +242,13 @@ export function registerSkillsIpc({
     },
   );
 
-  handle(
-    IPC.invoke.skillSetArchived,
-    skillFlagHandler(getHost, sendToRenderer, "skills.setArchived"),
-  );
-  handle(
-    IPC.invoke.skillSetLocked,
-    skillFlagHandler(getHost, sendToRenderer, "skills.setLocked"),
-  );
+  for (const [channel, method] of [
+    [IPC.invoke.skillSetArchived, "skills.setArchived"],
+    [IPC.invoke.skillSetLocked, "skills.setLocked"],
+    [IPC.invoke.skillSetPinned, "skills.setPinned"],
+  ] as const) {
+    handle(channel, skillFlagHandler(getHost, sendToRenderer, method));
+  }
 
   handle(
     IPC.invoke.skillSetScope,

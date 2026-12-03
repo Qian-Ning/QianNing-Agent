@@ -1571,6 +1571,8 @@ one-liner.
   excludes it
 - `skills.setLocked({ id, locked, level, projectPath? })` — a local write guard;
   update, remove, and package writes fail with `SKILL_LOCKED` until unlocked
+- `skills.setPinned({ id, pinned, level, projectPath? })` — a local ordering
+  preference; pinned rows come first in `skills.list` and `skills.active`
 
 The list contains frontmatter-derived `name` and `description`, not the body.
 Only the description enters the prompt, and the body is fetched when the model
