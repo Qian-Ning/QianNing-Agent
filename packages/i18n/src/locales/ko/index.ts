@@ -1507,6 +1507,7 @@ sklm: {
     capabilityPin: "고정",
     capabilityUnpin: "고정 해제",
     capabilityPinned: "고정됨",
+    capabilityRollback: "이전 버전 복원",
     capabilityCreateInGlobal: "전역에 만들기",
     capabilityCreateInProject: "프로젝트에 만들기",
     capabilityImportToGlobal: "전역으로 가져오기",

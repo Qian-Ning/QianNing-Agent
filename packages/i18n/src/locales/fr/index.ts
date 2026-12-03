@@ -1499,6 +1499,7 @@ sklm: {
     "capabilityPin": "Épingler",
     "capabilityUnpin": "Désépingler",
     "capabilityPinned": "Épinglée",
+    "capabilityRollback": "Restaurer la version précédente",
     "capabilityCreateInGlobal": "Créer dans le global",
     "capabilityCreateInProject": "Créer dans le projet",
     "capabilityImportToGlobal": "Importer dans le global",

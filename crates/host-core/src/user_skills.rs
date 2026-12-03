@@ -14,6 +14,7 @@ use uuid::Uuid;
 
 mod archive;
 mod document;
+mod history;
 mod lock;
 mod pin;
 mod records;
@@ -1124,6 +1125,7 @@ impl UserSkillRegistry {
         if record.locked {
             bail!("SKILL_LOCKED: unlock this skill before editing it");
         }
+        self.snapshot_document(&record, history::record_level(&record))?;
         let raw = fs::read_to_string(&record.path)?;
         let (front, old_body) = parse_front_matter(&raw);
         let name = input
@@ -1298,6 +1300,7 @@ impl UserSkillRegistry {
             .map(|value| CapabilityLevel::parse(Some(value)))
             .transpose()?
             .unwrap_or(CapabilityLevel::Global);
+        let _ = self.clear_history(level, record.project_path.as_deref(), &record.id);
         let _ = self.find(id, Some(level), record.project_path.as_deref())?;
         Ok(true)
     }

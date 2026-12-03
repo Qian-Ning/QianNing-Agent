@@ -8295,3 +8295,14 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
 - A global skill pins once for every project; a project skill pins for its own
   project. Pin state prunes with the same catalog scan as archive and lock.
 - No schema migration and no persisted document change. See ADR 0350.
+
+## 2026-12-02 — One-step skill rollback (D687)
+
+- `skills.update` snapshots the document it is about to replace under
+  `<skills root>/.history/<id>/`, capped at 10 versions per skill.
+- `skills.rollback` restores the newest snapshot through the secret-scanned write
+  path and snapshots the current bytes first, so the rollback is reversible.
+  Locked skills refuse with `SKILL_LOCKED`; no history is `SKILL_NO_HISTORY`.
+- Deleting a skill removes its history. Settings exposes one menu action and
+  reloads the list; there is no version browser.
+- No schema migration. See ADR 0351.

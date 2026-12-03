@@ -241,11 +241,11 @@ export function registerSkillsIpc({
       return res;
     },
   );
-
   for (const [channel, method] of [
     [IPC.invoke.skillSetArchived, "skills.setArchived"],
     [IPC.invoke.skillSetLocked, "skills.setLocked"],
     [IPC.invoke.skillSetPinned, "skills.setPinned"],
+    [IPC.invoke.skillRollback, "skills.rollback"],
   ] as const) {
     handle(channel, skillFlagHandler(getHost, sendToRenderer, method));
   }

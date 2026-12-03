@@ -1560,6 +1560,8 @@ export const api = {
     pinned: boolean,
     query?: Partial<AgentCapabilityQuery>,
   ) => invoke(IPC.invoke.skillSetPinned, { id, pinned, ...query }),
+  rollbackUserSkill: (id: string, query?: Partial<AgentCapabilityQuery>) =>
+    invoke<{ skill: UserSkillRecord | null }>(IPC.invoke.skillRollback, { id, ...query }),
   setUserSkillScope: (id: string, scope: ActivationScope) =>
     invoke(IPC.invoke.skillSetScope, { id, scope }),
   /**

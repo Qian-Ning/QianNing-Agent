@@ -186,6 +186,10 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
 - **置顶是排序，不是权限。** `skills-pin.json` 中的条目让技能在 `skills.list` 与
   `skills.active` 中排在前面；它仍然可加载、启用、归档与锁定。全局技能对所有项目
   置顶一次；项目技能只置顶到自己的项目。
+- **回滚是有界的本地撤销。** 每次更新都把被替换的文档快照到
+  `<skills 根>/.history/<id>/`，每个技能最多保留 10 个版本。`skills.rollback`
+  恢复最新快照，并先快照当前字节；锁定技能以 `SKILL_LOCKED` 拒绝，没有历史时
+  返回 `SKILL_NO_HISTORY`。历史不同步，并随技能删除。
 
 ## 9. 改动已有文档
 
@@ -216,6 +220,7 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
 | 归档状态与 active 排除（§8） | `crates/host-core/src/user_skills/archive.rs` 测试 |
 | 锁定状态与写入拒绝（§8） | `crates/host-core/src/user_skills/lock.rs` 测试 |
 | 置顶排序与状态（§8） | `crates/host-core/src/user_skills/pin.rs` 测试 |
+| 回滚历史与恢复（§8） | `crates/host-core/src/user_skills/history.rs` 测试 |
 | 导入器对缺字段的警告 | `apps/desktop/electron/test/agent-skill-scan.test.mjs` |
 
 ## 11. 作者自检清单

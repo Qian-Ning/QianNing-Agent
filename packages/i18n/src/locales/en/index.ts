@@ -1350,6 +1350,7 @@ sklm: {
     capabilityPin: "Pin",
     capabilityUnpin: "Unpin",
     capabilityPinned: "Pinned",
+    capabilityRollback: "Restore previous version",
     capabilityCreateInGlobal: "Create in global",
     capabilityCreateInProject: "Create in project",
     capabilityImportToGlobal: "Import into global",

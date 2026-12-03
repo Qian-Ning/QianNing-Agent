@@ -1499,6 +1499,7 @@ sklm: {
     "capabilityPin": "Fijar",
     "capabilityUnpin": "Quitar fijación",
     "capabilityPinned": "Fijada",
+    "capabilityRollback": "Restaurar versión anterior",
     "capabilityCreateInGlobal": "Crear en global",
     "capabilityCreateInProject": "Crear en proyecto",
     "capabilityImportToGlobal": "Importar en global",

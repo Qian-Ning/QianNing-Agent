@@ -43,6 +43,7 @@ import {
   IconLock,
   IconPencil,
   IconPin,
+  IconRollback,
   IconPlus,
   IconTrash,
   IconUnlock,
@@ -209,19 +210,70 @@ function pinMenuItem(
   };
 }
 
-type SkillFlagActions = { archive: ArchiveRow; lock: ArchiveRow; pin: ArchiveRow };
+function useRollbackSkill(
+  busyId: string | null,
+  setBusyId: (id: string | null) => void,
+  levelQuery: (level: AgentCapabilityLevel) => Record<string, unknown>,
+  reload: () => void | Promise<void>,
+  showToast: (message: string, options?: { variant?: "error" }) => void,
+): ArchiveRow {
+  return useCallback(
+    async (skill, level) => {
+      const key = skillRowKey(level, skill.id);
+      if (busyId === key) return;
+      setBusyId(key);
+      try {
+        await api.rollbackUserSkill(skill.id, levelQuery(level));
+        await reload();
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : String(error), { variant: "error" });
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [busyId, setBusyId, levelQuery, reload, showToast],
+  );
+}
+
+function rollbackMenuItem(
+  skill: UserSkillRecord,
+  level: AgentCapabilityLevel,
+  t: (key: string) => string,
+  rollback: ArchiveRow,
+  close: () => void,
+): CapabilityMenuItem {
+  return {
+    key: "rollback",
+    label: t("settings.capabilityRollback"),
+    icon: <IconRollback size={14} />,
+    disabled: Boolean(skill.locked),
+    onSelect: () => {
+      close();
+      void rollback(skill, level);
+    },
+  };
+}
+
+type SkillFlagActions = {
+  archive: ArchiveRow;
+  lock: ArchiveRow;
+  pin: ArchiveRow;
+  rollback: ArchiveRow;
+};
 
 function useSkillFlags(
   busyId: string | null,
   setBusyId: (id: string | null) => void,
   patchRow: (level: AgentCapabilityLevel, id: string, patch: Partial<UserSkillRecord>) => void,
   levelQuery: (level: AgentCapabilityLevel) => Record<string, unknown>,
+  reload: () => void | Promise<void>,
   showToast: (message: string, options?: { variant?: "error" }) => void,
 ): SkillFlagActions {
   return {
     archive: useArchiveSkill(busyId, setBusyId, patchRow, levelQuery, showToast),
     lock: useLockSkill(busyId, setBusyId, patchRow, levelQuery, showToast),
     pin: usePinSkill(busyId, setBusyId, patchRow, levelQuery, showToast),
+    rollback: useRollbackSkill(busyId, setBusyId, levelQuery, reload, showToast),
   };
 }
 
@@ -236,6 +288,7 @@ function skillFlagMenuItems(
     archiveMenuItem(skill, level, t, flags.archive, close),
     lockMenuItem(skill, level, t, flags.lock, close),
     pinMenuItem(skill, level, t, flags.pin, close),
+    rollbackMenuItem(skill, level, t, flags.rollback, close),
   ];
 }
 
@@ -339,7 +392,7 @@ export function AgentSkillsPage() {
       setBusyId(null);
     }
   };
-  const flags = useSkillFlags(busyId, setBusyId, patchRow, levelQuery, showToast);
+  const flags = useSkillFlags(busyId, setBusyId, patchRow, levelQuery, load, showToast);
 
   /** Where a new or imported skill lands: the filtered level, global when both. */
   const targetLevel: AgentCapabilityLevel = filter === "project" ? "project" : "global";
