@@ -380,3 +380,4 @@ Each ADR includes:
 | 0346 | [Curate skill usage and reject embedded secrets](0346-skill-curator-slice.md) | Accepted |
 | 0347 | [Reject embedded secrets at the skill write boundary](0347-skill-install-secret-scan.md) | Accepted |
 | 0348 | [Archive a skill as a stored preference](0348-skill-archive-state.md) | Accepted |
+| 0349 | [Lock a skill at the write boundary](0349-skill-lock-state.md) | Accepted |

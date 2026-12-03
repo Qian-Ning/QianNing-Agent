@@ -180,6 +180,9 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
 - **归档是目录偏好，不是文档属性。** `skills-archive.json` 中的条目让技能从
   `skills.active` 消失，而 `skills.list` 仍保留该行以便恢复；文档及其包保持原位。
   全局技能对所有项目归档一次；项目技能只归档到自己的项目。
+- **锁定保护文档，不保护目录。** `skills-lock.json` 中的条目让更新、删除与包资源写入
+  以 `SKILL_LOCKED` 失败；归档、启用、作用域与迁移仍然允许。全局技能对所有项目锁定
+  一次；项目技能只锁定到自己的项目。
 
 ## 9. 改动已有文档
 
@@ -208,6 +211,7 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
 | 组级门控（§8） | `apps/desktop/test/builtin-skill-gating.test.mjs` |
 | 计数文件结构与损坏容错（§8） | `apps/desktop/test/skill-usage.test.mjs` |
 | 归档状态与 active 排除（§8） | `crates/host-core/src/user_skills/archive.rs` 测试 |
+| 锁定状态与写入拒绝（§8） | `crates/host-core/src/user_skills/lock.rs` 测试 |
 | 导入器对缺字段的警告 | `apps/desktop/electron/test/agent-skill-scan.test.mjs` |
 
 ## 11. 作者自检清单

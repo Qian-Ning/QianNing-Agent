@@ -134,6 +134,20 @@ pub(super) async fn handle(
                 .map_err(skill_err)?;
             Ok(json!({ "skill": skill }))
         }
+        "skills.setLocked" => {
+            let id = require_id(&params)?;
+            let locked = params
+                .get("locked")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let (level, project_path) = parse_capability_query(&params)?;
+            let mut st = state.lock().await;
+            let skill = st
+                .user_skills
+                .set_locked(&id, locked, Some(level), project_path.as_deref())
+                .map_err(skill_err)?;
+            Ok(json!({ "skill": skill }))
+        }
         "skills.setScope" => {
             let id = require_id(&params)?;
             let scope = parse_scope(&params)?;

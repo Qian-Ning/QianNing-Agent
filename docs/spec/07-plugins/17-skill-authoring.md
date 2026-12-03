@@ -234,6 +234,10 @@ These are project policy rather than format rules, and they are enforced (§10):
   `skills.list` keeps the row for restore; the document and its package stay in
   place. A global skill archives once for every project; a project skill
   archives for its own project.
+- **Lock protects the document, not the catalog.** A stored `skills-lock.json`
+  entry makes update, remove, and package-resource writes fail with
+  `SKILL_LOCKED`; archive, enablement, scope, and transfer stay allowed. A global
+  skill locks once for every project; a project skill locks for its own project.
 
 ## 9. Editing an existing document
 
@@ -267,6 +271,7 @@ table is a convention followed by people, not a guarantee.
 | Group gates (§8) | `apps/desktop/test/builtin-skill-gating.test.mjs` |
 | Usage counter shape and corruption tolerance (§8) | `apps/desktop/test/skill-usage.test.mjs` |
 | Archive state and active exclusion (§8) | `crates/host-core/src/user_skills/archive.rs` tests |
+| Lock state and write refusal (§8) | `crates/host-core/src/user_skills/lock.rs` tests |
 | Importer warnings for missing fields | `apps/desktop/electron/test/agent-skill-scan.test.mjs` |
 
 ## 11. Authoring checklist

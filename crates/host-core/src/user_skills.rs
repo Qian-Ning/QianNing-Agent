@@ -14,8 +14,11 @@ use uuid::Uuid;
 
 mod archive;
 mod document;
+mod lock;
+mod records;
 
 use self::document::{default_body, render_document};
+pub use self::records::UserSkillRecord;
 
 const MAX_SKILLS: usize = 128;
 /// Cap on a skill document (`SKILL.md`) and on any document derived from it.
@@ -31,30 +34,6 @@ pub const MAX_SKILL_PACKAGE_BYTES: usize = 16 * 1024 * 1024;
 const MAX_NAME_CHARS: usize = 120;
 const MAX_DESCRIPTION_CHARS: usize = 400;
 const SKILL_KIND: &str = "skills";
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "camelCase")]
-pub struct UserSkillRecord {
-    pub id: String,
-    pub name: String,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub level: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub project_path: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
-    pub enabled: bool,
-    #[serde(default)]
-    pub archived: bool,
-    #[serde(default)]
-    pub scope: ActivationScope,
-    pub source: String,
-    pub path: String,
-    #[serde(default)]
-    pub size_bytes: u64,
-    pub created_at: String,
-    pub updated_at: String,
-}
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -117,6 +96,7 @@ impl ImportShape {
 pub struct UserSkillRegistry {
     state: CapabilityState,
     archive: CapabilityState,
+    lock: CapabilityState,
 }
 
 /// Place a single skill file at `target`, either as a copy or a symlink.
@@ -733,6 +713,7 @@ impl UserSkillRegistry {
         Self {
             state: CapabilityState::new(data_dir, SKILL_KIND),
             archive: CapabilityState::new(data_dir, archive::ARCHIVE_KIND),
+            lock: CapabilityState::new(data_dir, lock::LOCK_KIND),
         }
     }
 
@@ -793,6 +774,7 @@ impl UserSkillRegistry {
                 .state
                 .enabled(SKILL_KIND, level, &id, effective_project);
             let archived = self.is_archived(level, &id, effective_project);
+            let locked = self.is_locked(level, &id, effective_project);
             let description = front
                 .get("description")
                 .map(|value| clip(value, MAX_DESCRIPTION_CHARS))
@@ -806,6 +788,7 @@ impl UserSkillRegistry {
                 description,
                 enabled,
                 archived,
+                locked,
                 scope,
                 source: "imported".into(),
                 path: path.to_string_lossy().to_string(),
@@ -817,6 +800,7 @@ impl UserSkillRegistry {
         let ids = records.iter().map(|record| record.id.clone()).collect();
         self.state.prune(SKILL_KIND, level, project_path, &ids)?;
         self.prune_archived(level, project_path, &ids)?;
+        self.prune_locked(level, project_path, &ids)?;
         records.sort_by(|a, b| {
             a.name
                 .to_lowercase()
@@ -1136,6 +1120,9 @@ impl UserSkillRegistry {
         let Some(record) = record else {
             return Ok(None);
         };
+        if record.locked {
+            bail!("SKILL_LOCKED: unlock this skill before editing it");
+        }
         let raw = fs::read_to_string(&record.path)?;
         let (front, old_body) = parse_front_matter(&raw);
         let name = input
@@ -1242,6 +1229,9 @@ impl UserSkillRegistry {
         let Some(record) = self.find(id, Some(level), project_path)? else {
             bail!("SKILL_INVALID: skill package target was not found");
         };
+        if record.locked {
+            bail!("SKILL_LOCKED: unlock this skill before writing its package");
+        }
         let Some(root) = package_root(&record, level, project_path)? else {
             bail!("SKILL_INVALID: package resources require a directory-shaped skill");
         };
@@ -1297,6 +1287,9 @@ impl UserSkillRegistry {
         let Some(record) = self.find(id, level, project_path)? else {
             return Ok(false);
         };
+        if record.locked {
+            bail!("SKILL_LOCKED: unlock this skill before deleting it");
+        }
         fs::remove_file(&record.path).ok();
         let level = record
             .level
