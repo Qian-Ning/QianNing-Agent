@@ -8271,3 +8271,15 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
   is pruned by the same scan as the enabled state.
 - No schema, RPC, IPC, or persisted-data change beyond the new RPC. See ADR
   0348.
+
+## 2026-12-02 — Lock a skill at the write boundary (D685)
+
+- `UserSkillRegistry` keeps a third local state file at
+  `agent-capabilities/skills-lock.json`; an explicit `false` means locked, and
+  unlock removes the key.
+- `UserSkillRecord.locked` is projected into `skills.list`; update, remove, and
+  package-resource writes fail with `SKILL_LOCKED` until unlock. Archive,
+  enablement, scope, and transfer stay allowed.
+- A global skill locks once for every project; a project skill locks for its own
+  project. Lock state prunes with the same catalog scan as archive.
+- No schema migration and no persisted document change. See ADR 0349.

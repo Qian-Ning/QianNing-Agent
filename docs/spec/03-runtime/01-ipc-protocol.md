@@ -1569,6 +1569,8 @@ one-liner.
 - `skills.setArchived({ id, archived, level, projectPath? })` — a local
   preference, not a document move; `skills.list` keeps the row, `skills.active`
   excludes it
+- `skills.setLocked({ id, locked, level, projectPath? })` — a local write guard;
+  update, remove, and package writes fail with `SKILL_LOCKED` until unlocked
 
 The list contains frontmatter-derived `name` and `description`, not the body.
 Only the description enters the prompt, and the body is fetched when the model

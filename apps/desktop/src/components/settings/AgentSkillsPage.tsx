@@ -40,9 +40,11 @@ import {
   IconDownload,
   IconFileText,
   IconFolderOpen,
+  IconLock,
   IconPencil,
   IconPlus,
   IconTrash,
+  IconUnlock,
 } from "../icons";
 import { SkillMarketPanel } from "./SkillMarketPanel";
 
@@ -98,6 +100,51 @@ function useArchiveSkill(
   );
 }
 
+function useLockSkill(
+  busyId: string | null,
+  setBusyId: (id: string | null) => void,
+  patchRow: (level: AgentCapabilityLevel, id: string, patch: Partial<UserSkillRecord>) => void,
+  levelQuery: (level: AgentCapabilityLevel) => Record<string, unknown>,
+  showToast: (message: string, options?: { variant?: "error" }) => void,
+): ArchiveRow {
+  return useCallback(
+    async (skill, level) => {
+      const key = skillRowKey(level, skill.id);
+      if (busyId === key) return;
+      const next = !skill.locked;
+      setBusyId(key);
+      patchRow(level, skill.id, { locked: next });
+      try {
+        await api.setUserSkillLocked(skill.id, next, levelQuery(level));
+      } catch (error) {
+        patchRow(level, skill.id, { locked: skill.locked });
+        showToast(error instanceof Error ? error.message : String(error), { variant: "error" });
+      } finally {
+        setBusyId(null);
+      }
+    },
+    [busyId, setBusyId, patchRow, levelQuery, showToast],
+  );
+}
+
+function lockMenuItem(
+  skill: UserSkillRecord,
+  level: AgentCapabilityLevel,
+  t: (key: string) => string,
+  lock: ArchiveRow,
+  close: () => void,
+): CapabilityMenuItem {
+  return {
+    key: "lock",
+    label: skill.locked ? t("settings.capabilityUnlock") : t("settings.capabilityLock"),
+    icon: skill.locked ? <IconUnlock size={14} /> : <IconLock size={14} />,
+    onSelect: () => {
+      close();
+      void lock(skill, level);
+    },
+  };
+}
+
 function archiveMenuItem(
   skill: UserSkillRecord,
   level: AgentCapabilityLevel,
@@ -114,6 +161,43 @@ function archiveMenuItem(
       void archive(skill, level);
     },
   };
+}
+
+type SkillFlagActions = { archive: ArchiveRow; lock: ArchiveRow };
+
+function useSkillFlags(
+  busyId: string | null,
+  setBusyId: (id: string | null) => void,
+  patchRow: (level: AgentCapabilityLevel, id: string, patch: Partial<UserSkillRecord>) => void,
+  levelQuery: (level: AgentCapabilityLevel) => Record<string, unknown>,
+  showToast: (message: string, options?: { variant?: "error" }) => void,
+): SkillFlagActions {
+  return {
+    archive: useArchiveSkill(busyId, setBusyId, patchRow, levelQuery, showToast),
+    lock: useLockSkill(busyId, setBusyId, patchRow, levelQuery, showToast),
+  };
+}
+
+function skillFlagMenuItems(
+  skill: UserSkillRecord,
+  level: AgentCapabilityLevel,
+  t: (key: string) => string,
+  flags: SkillFlagActions,
+  close: () => void,
+): CapabilityMenuItem[] {
+  return [
+    archiveMenuItem(skill, level, t, flags.archive, close),
+    lockMenuItem(skill, level, t, flags.lock, close),
+  ];
+}
+
+function skillFlagBadges(skill: UserSkillRecord, t: (key: string) => string) {
+  return (
+    <>
+      {skill.archived ? archivedBadge(t("settings.capabilityArchived")) : null}
+      {skill.locked ? archivedBadge(t("settings.capabilityLocked")) : null}
+    </>
+  );
 }
 
 function skillRowKey(level: AgentCapabilityLevel, id: string): string {
@@ -206,8 +290,7 @@ export function AgentSkillsPage() {
       setBusyId(null);
     }
   };
-
-  const archive = useArchiveSkill(busyId, setBusyId, patchRow, levelQuery, showToast);
+  const flags = useSkillFlags(busyId, setBusyId, patchRow, levelQuery, showToast);
 
   /** Where a new or imported skill lands: the filtered level, global when both. */
   const targetLevel: AgentCapabilityLevel = filter === "project" ? "project" : "global";
@@ -446,12 +529,13 @@ export function AgentSkillsPage() {
             } satisfies CapabilityMenuItem,
           ]
         : []),
-      archiveMenuItem(skill, level, t, archive, () => setMenuFor(null)),
+      ...skillFlagMenuItems(skill, level, t, flags, () => setMenuFor(null)),
       {
         key: "remove",
         label: isArmed ? t("settings.capabilityRemoveConfirm") : t("extensions.skills.remove"),
         icon: <IconTrash size={14} />,
         danger: true,
+        disabled: Boolean(skill.locked),
         onSelect: () => {
           if (isArmed) {
             setMenuFor(null);
@@ -479,7 +563,7 @@ export function AgentSkillsPage() {
             {skill.source === "imported" ? (
               <span className="agent-capability-badge">{t("settings.imported")}</span>
             ) : null}
-            {skill.archived ? archivedBadge(t("settings.capabilityArchived")) : null}
+            {skillFlagBadges(skill, t)}
           </>
         }
         description={skill.description || t("settings.noCapabilityDescription")}
@@ -490,7 +574,7 @@ export function AgentSkillsPage() {
               className="settings-icon-button"
               ariaLabel={t("extensions.skills.rowActions", { name })}
               tooltip={t("extensions.skills.edit")}
-              disabled={busy}
+              disabled={busy || Boolean(skill.locked)}
               onClick={() => void openEdit(skill, level)}
             >
               <IconPencil size={15} />

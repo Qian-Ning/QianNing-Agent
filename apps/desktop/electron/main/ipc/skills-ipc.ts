@@ -34,6 +34,20 @@ function refusalCode(kind: SkillMarketFailureKind): string | undefined {
   return undefined;
 }
 
+function skillFlagHandler(
+  getHost: () => HostProcess | null,
+  sendToRenderer: (channel: string, payload?: unknown) => void,
+  method: string,
+) {
+  return async (payload: { id: string } & Record<string, unknown>) => {
+    const host = getHost();
+    if (!host) throw new Error("host unavailable");
+    const res = await host.call(method, payload);
+    sendToRenderer(IPC.event.pluginChanged, { reason: "skill" });
+    return res;
+  };
+}
+
 /** Register user-owned skill and subagent definition channels. */
 export function registerSkillsIpc({
   registrar,
@@ -230,12 +244,11 @@ export function registerSkillsIpc({
 
   handle(
     IPC.invoke.skillSetArchived,
-    async (payload: { id: string; archived: boolean } & Partial<AgentCapabilityQuery>) => {
-      if (!host) throw new Error("host unavailable");
-      const res = await host.call("skills.setArchived", payload);
-      sendToRenderer(IPC.event.pluginChanged,{ reason: "skill" });
-      return res;
-    },
+    skillFlagHandler(getHost, sendToRenderer, "skills.setArchived"),
+  );
+  handle(
+    IPC.invoke.skillSetLocked,
+    skillFlagHandler(getHost, sendToRenderer, "skills.setLocked"),
   );
 
   handle(

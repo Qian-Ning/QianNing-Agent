@@ -140,6 +140,8 @@ export type UserSkillRecord = {
   enabled: boolean;
   /** Archived skills stay listed but leave the model-facing catalog. */
   archived?: boolean;
+  /** Locked skills refuse edit/remove/package writes until unlocked. */
+  locked?: boolean;
   scope?: ActivationScope;
   /** `created` writes a template; `imported` copies an existing document. */
   source: "created" | "imported";
