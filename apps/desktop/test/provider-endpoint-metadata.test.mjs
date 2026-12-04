@@ -127,18 +127,18 @@ test("a relay's list reads the shipped publisher's record for a known id", async
     baseUrl: "https://relay.example/v1",
   });
   const { result } = await handlersFor(t, row, {
-    data: [{ id: "claude-sonnet-4-5" }, { id: "some-private-model" }],
+    data: [{ id: "claude-sonnet-4-6" }, { id: "some-private-model" }],
   });
 
   const byId = new Map(result.models.map((model) => [model.modelId, model]));
-  const known = byId.get("claude-sonnet-4-5");
+  const known = byId.get("claude-sonnet-4-6");
   assert.equal(known.catalogSource, "models.dev", "several publishers state this id");
   // Anthropic's published window, not a median dragged down by resellers that
-  // state a smaller deployment of the same id. models.dev moved this window
-  // from 1M to 200k in the 0.19.0 catalog refresh, and the resellers still
-  // state 1,000,000 — so this value is what proves the official record won.
-  assert.equal(known.contextWindow, 200_000);
-  assert.equal(known.maxTokens, 64_000);
+  // state a smaller deployment of the same id. The current snapshot publishes
+  // 1M context and 128k output for this model; the assertion proves the
+  // official record won.
+  assert.equal(known.contextWindow, 1_000_000);
+  assert.equal(known.maxTokens, 128_000);
   assert.ok(known.capabilities.includes("tools"));
   // An id no publisher states still lands on the generic seed.
   const unknown = byId.get("some-private-model");
@@ -156,13 +156,13 @@ test("a hand-typed id on the same relay answers with the same record", async (t)
   const { lookup } = await handlersFor(t, row, { data: [] });
 
   const known = await lookup({
-    modelId: "claude-sonnet-4-5",
+    modelId: "claude-sonnet-4-6",
     baseUrl: row.baseUrl,
     vendorKey: row.vendorKey,
     providerId: row.id,
   });
   assert.ok(known.info, "a typed id the catalog knows must reach its record");
-  assert.equal(known.info.modelId, "claude-sonnet-4-5");
+  assert.equal(known.info.modelId, "claude-sonnet-4-6");
   assert.ok(known.info.capabilities.includes("tools"));
 
   // A private id stays generic, and the lookup never contacts the network.
@@ -181,9 +181,9 @@ test("a relay enriches unique/official leaves and leaves ambiguous or marker lea
     data: [
       { id: "deepseek-v4-flash" },
       { id: "mimo-v2.5-pro" },
-      { id: "mimo-v2.5-tts" },
+      { id: "qwen3-5-omni-flash" },
       { id: "gemini-2.5-pro-1m" },
-      { id: "claude-sonnet-4-5" },
+      { id: "claude-sonnet-4-6" },
     ],
   });
 
@@ -194,16 +194,16 @@ test("a relay enriches unique/official leaves and leaves ambiguous or marker lea
   assert.equal(byId.get("mimo-v2.5-pro").catalogSource, undefined);
 
   // Unique leaf still enriches.
-  const tts = byId.get("mimo-v2.5-tts");
+  const tts = byId.get("qwen3-5-omni-flash");
   assert.equal(tts.catalogSource, "models.dev");
   assert.ok(tts.capabilities.includes("audio"));
-  assert.equal(tts.contextWindow, 8_192);
+  assert.equal(tts.contextWindow, 196_608);
 
   // Official Anthropic disambiguation still enriches Claude leaves, and the
-  // window follows the shipped record (200k since the 0.19.0 refresh).
-  const claude = byId.get("claude-sonnet-4-5");
+  // window follows the shipped record (1M in the current snapshot).
+  const claude = byId.get("claude-sonnet-4-6");
   assert.equal(claude.catalogSource, "models.dev");
-  assert.equal(claude.contextWindow, 200_000);
+  assert.equal(claude.contextWindow, 1_000_000);
 
   // Marker leaf is not stripped to gemini-2.5-pro.
   assert.equal(byId.get("gemini-2.5-pro-1m").catalogSource, undefined);
