@@ -2,6 +2,16 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.5.0",
+    date: "2026-12-05",
+    highlights: [
+      "Beceri kitaplığı artık her kullanımı sayıyor ve bir beceriyi dosyalarını taşımadan arşivleyebiliyor, kilitleyebiliyor ve sabitleyebiliyor. Kilit içerik düzenlemesini engeller, arşiv beceriyi etkin katalogdan çıkarır, sabitleme ise listenin başında tutar.",
+      "Her beceri düzenlemesi önceki belgeyi saklar. Yeni tek adımlı geri alma onu geri yükler; Ayarlar menüsü bu eylemleri bir arada sunar.",
+      "Beceri paketlerini içe aktarmak daha güvenli: oluşturma, düzenleme, içe aktarma ve paket kaynak yazma gömülü kimlik bilgilerini reddeder; JavaScript/TypeScript kaynakları kabul edilmeden önce yerel yürütme, dinamik yükleme ve `process.env` için taranır.",
+      "SQLite yazmaları artık sınırlı bir bütçeyle bekliyor; büyük geri doldurmalar yeniden başlatmadan sonra kaldıkları yerden devam ediyor, baştan başlamıyor.",
+    ],
+  },
+  {
     version: "2.4.2",
     date: "2026-11-19",
     highlights: [

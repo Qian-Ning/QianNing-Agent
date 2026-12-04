@@ -2,6 +2,16 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.5.0",
+    date: "2026-12-05",
+    highlights: [
+      "A biblioteca de skills agora conta cada uso e pode arquivar, bloquear e fixar uma skill sem mover seus arquivos. O bloqueio impede edições de conteúdo, o arquivamento a remove do catálogo ativo e a fixação a mantém no topo.",
+      "Cada edição de skill preserva o documento anterior. O novo rollback em um passo o restaura, e o menu de Configurações reúne essas ações.",
+      "Importar pacotes de skills ficou mais seguro: criar, editar, importar e gravar recursos do pacote rejeitam credenciais embutidas; recursos JavaScript/TypeScript são analisados antes de aceitos para execução local, carregamento dinâmico e `process.env`.",
+      "As gravações no SQLite agora esperam com um limite; backfills grandes retomam de onde pararam após uma reinicialização, em vez de recomeçar.",
+    ],
+  },
+  {
     version: "2.4.2",
     date: "2026-11-19",
     highlights: [

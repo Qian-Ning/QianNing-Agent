@@ -2,6 +2,16 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.5.0",
+    date: "2026-12-05",
+    highlights: [
+      "Die Skill-Bibliothek zählt jetzt jede Nutzung und kann einen Skill archivieren, sperren und anheften, ohne seine Dateien zu verschieben. Eine Sperre blockiert Inhaltsänderungen, ein Archiv nimmt den Skill aus dem aktiven Katalog, und Anheften hält ihn oben.",
+      "Jede Änderung an einem Skill behält das vorherige Dokument. Die neue Ein-Schritt-Rücksetzung stellt es wieder her; das Einstellungsmenü bietet diese Aktionen zusammen an.",
+      "Skill-Pakete lassen sich sicherer importieren: Erstellen, Ändern, Importieren und Paket-Schreibvorgänge lehnen eingebettete Zugangsdaten ab; JavaScript/TypeScript-Ressourcen werden vor der Annahme auf lokale Ausführung, dynamisches Laden und `process.env` geprüft.",
+      "SQLite-Schreibvorgänge warten jetzt mit einem begrenzten Budget; große Backfills setzen nach einem Neustart an der letzten Stelle fort, statt von vorn zu beginnen.",
+    ],
+  },
+  {
     version: "2.4.2",
     date: "2026-11-19",
     highlights: [
