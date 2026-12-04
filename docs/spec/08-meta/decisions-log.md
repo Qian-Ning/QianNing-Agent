@@ -8319,3 +8319,17 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
   the provenance and authoring lanes stay no-install.
 - Local host imports remain covered by the credential scanner; the AST gate
   covers repository resources. See ADR 0352.
+
+## 2026-12-05 — Keep agent policy files lean (D689)
+
+- `AGENTS.md` drops from 1059 to 825 lines. The detailed issue, pull-request,
+  and candidate-E2E procedure stays in
+  `docs/spec/06-delivery/03-ai-development-workflow.md` R5–R7; the root keeps
+  only the non-negotiables and explicit links.
+- The root §5 multi-agent section keeps the isolation rules, the host E2E
+  environment constraint, the PR-base ancestry check, and the fixed order,
+  while removing duplicated command blocks.
+- The architecture-ratchet wording in `AGENTS.md` and `CLAUDE.md` now matches
+  ADR 0344: a branch may not add an exemption or raise a ceiling, and a numeric
+  policy limit may fall but not rise. ADR 0324 decision 4 is marked superseded.
+- `Policy-Sync` moves to `2026-12-05.1`; no runtime or schema change.

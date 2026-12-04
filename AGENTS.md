@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Policy-Sync: 2026-11-16.1
+Policy-Sync: 2026-12-05.1
 
 Mandatory rules for AI coding agents working in PI-Desktop.
 
@@ -226,9 +226,7 @@ touched — not retrofitted in a sweep.
 
 ## 5. Multi-Agent Isolation Is Mandatory
 
-Assume multiple agents work concurrently.
-
-Every development request uses:
+Assume multiple agents work concurrently. Every development request uses:
 
 ```text
 1 request = 1 branch + 1 dedicated worktree
@@ -239,109 +237,37 @@ development workspaces.
 
 ### Never
 
-* develop directly on `main`
-* develop in the primary checkout
-* merge unvalidated task code into local `main`
-* use local `main` as a temporary integration branch
-* reuse another task's worktree
-* modify another agent's branch
-* delete another agent's branch or worktree
+* develop directly on `main` or in the primary checkout
+* merge unvalidated task code into local `main`, or use it as a temporary
+  integration branch
+* reuse or modify another task's worktree or branch
 * reset or discard unrelated work
-* include unrelated changes in your task
-* depend on uncommitted work from another worktree
+* include unrelated changes or depend on another worktree's uncommitted work
 
-### Start from current `main`
+### Branch, environment, and candidate rules
 
-```bash
-git fetch origin main
+* Create the branch and worktree from current `origin/main`; keep all
+  implementation, validation, conflict resolution, and **task-candidate E2E**
+  inside that worktree.
+* Reuse the host **host E2E environment** (Node/pnpm, compatible
+  `node_modules`, Electron, Cargo targets, caches, ignored local config) by
+  reference or link. Do not run `pnpm install`, `npm install`, or create a
+  second dependency or runtime environment solely to execute E2E; isolate
+  only mutable test state. Install only when the host environment is missing
+  or incompatible, and record why.
+* Refresh before candidate validation: `git fetch origin main`; rebase a
+  private branch, and use a non-destructive integration for a shared branch.
+  Resolve conflicts in the task worktree, never in the primary checkout.
+* Before opening or updating a PR, `origin/main` must be an ancestor of the
+  request head: run `git merge-base --is-ancestor origin/main HEAD` and
+  `pnpm check:pr-base`. Do not open or update a PR that is behind
+  `origin/main`.
+* Fixed order: implement → targeted checks → commit → refresh → E2E → push →
+  PR → integration-candidate E2E → merge through repository gates. Do not
+  `merge task → local main` before E2E; the task branch is the local candidate.
 
-git worktree add \
-  -b <type>/<short-description> \
-  <worktree-path> \
-  origin/main
-
-cd <worktree-path>
-```
-
-All implementation, targeted validation, conflict resolution, and
-task-candidate E2E happen inside the task's dedicated worktree.
-
-### E2E environment reuse
-
-Task-candidate E2E runs from the dedicated request worktree but reuses the
-host development environment already provisioned in the primary checkout.
-Reuse the host Node/pnpm toolchain, compatible `node_modules`, Electron,
-Rust/Cargo targets, package-manager stores, build caches, and ignored local
-configuration by reference or link when needed.
-
-Do not run `pnpm install`, `npm install`, or create a second dependency or
-runtime environment solely to execute E2E. Keep only mutable test state
-(temporary profiles, data directories, sockets, ports, logs, and artifacts)
-isolated to the request worktree or its scratch directory. Install or rebuild
-dependencies only when the host environment is missing or incompatible, and
-record that reason. Clean CI and release runners may install from lockfiles.
-
-### Before candidate validation
-
-Refresh the task against the latest remote `main`.
-
-For a private branch that has not been pushed or shared:
-
-```bash
-git fetch origin main
-git rebase origin/main
-```
-
-If the branch has already been shared and rewriting history would be
-unsafe, do not force-push merely to rebase. Use a non-destructive
-integration strategy or rely on the PR integration candidate per § 16.
-
-Resolve conflicts inside your own worktree. Never resolve task conflicts
-by modifying the primary checkout.
-
-### Before opening or updating a PR
-
-The request head must contain the latest `origin/main`. `origin/main`
-must be an ancestor of that head:
-
-```bash
-git fetch origin main
-git merge-base --is-ancestor origin/main HEAD
-pnpm check:pr-base
-```
-
-If that fails, refresh in the task worktree (`git rebase origin/main` on
-a private branch; a non-destructive merge when rewriting history would
-be unsafe), then re-run the check. Do not open or update a PR that is
-behind `origin/main`.
-
-### Fixed delivery order
-
-```text
-1. create dedicated branch + worktree from current origin/main
-2. implement in the request worktree
-3. run targeted static/unit/integration checks
-4. review the task diff
-5. commit the task
-6. refresh the task branch against latest origin/main (`pnpm check:pr-base`)
-7. resolve conflicts inside the task worktree
-8. run required task-candidate E2E in the task worktree
-9. push the request branch
-10. open/update the PR/MR
-11. validate the PR integration candidate
-12. merge into remote main through repository gates
-13. synchronize local main
-14. remove the worktree and merged local branch
-```
-
-Do not insert `merge task → local main` between steps 6 and 8. The task
-branch itself becomes the local integration candidate by incorporating
-the latest `origin/main`. Do not open or update a PR that is behind
-`origin/main`.
-
-A task-candidate E2E result is valid only when its tested commit and
-base revision are known. The PR integration gate then protects against
-`main` changing between local candidate validation and final merge.
+An E2E result is valid only for the commit that ran, with its base revision
+known. The PR integration gate covers `main` changing before the merge.
 
 ---
 
@@ -448,9 +374,10 @@ crates/host-core/src/plans.rs
 
 These paths are the compatibility facades described in ADR 0235: they may wire
 or re-export their domain modules but must not become a second implementation.
-`scripts/check-architecture.mjs` enforces a recorded ceiling for each one, so a
-facade that grows fails the check until the ceiling is raised deliberately in
-the same change (ADR 0324).
+`scripts/check-architecture.mjs` compares the working tree with the base
+revision: a branch may not add an exemption or raise a ceiling, and a numeric
+policy limit may fall but not rise (ADR 0344). A genuinely new large file needs
+a separate maintainer baseline change.
 
 Do not use a historical God Module as the default place for new
 functionality, and do not solve one God Module by creating another.
@@ -792,187 +719,26 @@ repository.
 
 ---
 
-## 14. GitHub Issue Intake
+## 14. GitHub Intake, Pull Requests, and Candidate E2E
 
-A linked issue is an intake request, not proof that the reported
-problem exists.
+Detailed procedure lives in
+`docs/spec/06-delivery/03-ai-development-workflow.md` R5–R7. The
+non-negotiables:
 
-Before implementation:
-
-1. Fetch the issue.
-2. Read title, body, comments, labels, and state.
-3. Verify the claim against current code.
-4. For bugs, reproduce or provide concrete evidence.
-5. For features, verify the requested behavior is actually missing.
-
-For bug reports, classify:
-
-```text
-confirmed regression
-confirmed existing defect
-already fixed
-expected behavior
-environment-specific failure
-insufficient evidence
-```
-
-If the issue is invalid or already fixed, report the evidence and close
-it only when the conclusion is clear and the task authorizes issue
-management. If verification is inconclusive, report what was checked
-and leave it open. Do not implement first and investigate later.
-
----
-
-## 15. GitHub Pull Request Intake
-
-**Temporary PR type scope (effective 2026-09-26).** Outside contributions
-are limited to `perf` and `fix` pull requests. A pull request from a
-contributor without write access whose change type is `feat`, `refactor`,
-`docs`, `test`, `chore`, `build`, or `ci` is not a landing candidate:
-comment the policy in the pull request's language, then close it without
-merging, and do not reimplement it as a replacement while the restriction
-is in force. Maintainers — accounts with write access, plus the branches
-and automated agent work they direct — keep every change type. The
-restriction is lifted by removing this paragraph and R6.1 in
-`docs/spec/06-delivery/03-ai-development-workflow.md`.
-
-For a linked pull request, fetch it first. Do not replace the
-contributor's work until the review below is complete.
-
-A sound direction is not enough to land. Independently verify that the
-change must fix the reported root cause with the smallest coherent
-change:
-
-1. The reported problem is real (same bar as § 14).
-2. The diff removes that failure mode at the root — not a nearby
-   symptom, a docs-only restatement, a config contract test, or a
-   partial workaround that leaves the original path intact.
-3. Extra files, refactors, and spec theater do not compensate for an
-   incomplete fix.
-
-If (2) or (3) fail:
-
-* do not merge
-* do not approve as "direction is fine, follow up later"
-* comment with the evidence in the pull request's language
-* prefer a minimal completion of the author's approach when that
-  approach can actually reach the root cause
-* do not rewrite from scratch, force-push, or silently reimplement
-  unless the user asks to take the work over
-
-If (1)–(3) hold:
-
-* preserve the contributor's work and authorship
-* do not force-push a contributor's branch
-* do not ask them to restart for minor style / completeness issues
-* missing specs, extra tests, i18n, naming, or formatting are
-  follow-up only when they are not required to prove the root-cause
-  fix (see § 12)
-* make only minimal landing fixes when a landing blocker would
-  break `main`
-
-Do not merge a draft PR unless explicitly authorized or marked ready.
-
-Landing blockers:
-
-* build failure
-* typecheck failure
-* relevant test failure
-* required E2E failure
-* merge conflict
-* PR head does not contain the latest `origin/main`
-* data corruption risk
-* security violation
-* secret leakage
-* privilege / sandbox bypass
-* unresolved incompatible protocol change
-* does not actually fix the reported root cause
-* larger than the smallest coherent fix without a stated reason
-
-A sound idea does not override a failing landing gate.
-
-### Two validation stages
-
-```text
-Task Candidate Validation
-        ↓
-PR Integration Validation
-```
-
-Task Candidate Validation runs in the request worktree after the
-request branch incorporates the latest available `origin/main`.
-
-PR Integration Validation verifies the actual code that is about to
-land, using:
-
-* GitHub PR merge ref
-* merge queue candidate
-* equivalent synthetic merge commit
-* another trusted integration candidate produced from current target
-  `main`
-
-Do not require the task to be merged into local `main` to perform E2E.
-
-A PR head commit and an integration candidate are equivalent only when
-they produce the same executable tree against the relevant target
-`main`. If `main` changed after task-candidate validation, the old
-local result remains useful evidence but does not by itself prove the
-new integration candidate.
-
----
-
-## 16. E2E Validates Integration Candidates, Not Branch Names
-
-E2E validates executable integration state. It does **not** validate
-whether Git reports the current branch name as `main`.
-
-The invariant:
-
-```text
-latest applicable main + task changes = candidate executable state
-```
-
-not:
-
-```text
-current branch name == main
-```
-
-### 16.1 Task-candidate E2E
-
-Every code-bearing change runs relevant E2E suites against a candidate
-that contains:
-
-1. the request's commits
-2. the latest `origin/main` incorporated at candidate preparation
-3. all conflict resolutions required to combine them
-
-Normally:
-
-```bash
-git fetch origin main
-git rebase origin/main
-```
-
-then E2E from the same task worktree.
-
-Record:
-
-```text
-Task candidate:
-Base main:
-E2E suites:
-Result:
-Environment:
-```
-
-An E2E result applies only to the commit that actually ran. Do not
-modify local `main` to create this candidate.
-
-### 16.2 PR integration E2E
-
-The final landing decision uses PR integration E2E, run against the
-integration candidate defined above.
+* A linked issue is an intake request, not proof. Fetch and verify before
+  implementation; comment and close only when the conclusion is clear and
+  authorized.
+* A linked pull request lands only when it must fix the reported root cause
+  with the smallest coherent change. Preserve the contributor's work; a sound
+  direction is not enough.
+* A code-bearing change runs relevant **Task-candidate E2E** against a
+  candidate containing the request and the latest `origin/main`, before its
+  branch is pushed or a PR is opened. Do not `merge task → local main` to
+  create that candidate.
+* The landing decision uses PR integration E2E against an integration
+  candidate from the current target `main`; a result on an older candidate
+  does not prove the new one. Do not open or update a PR that is behind
+  `origin/main`.
 
 ---
 
