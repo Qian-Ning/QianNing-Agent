@@ -247,6 +247,12 @@ These are project policy rather than format rules, and they are enforced (§10):
   `skills.rollback` restores the newest snapshot and snapshots the current bytes
   first; a locked skill refuses with `SKILL_LOCKED`, and no history is
   `SKILL_NO_HISTORY`. History is not synchronized and is removed with the skill.
+- **Package code is parsed, not pattern-matched.** JavaScript/TypeScript resources
+  below a `skills/` directory must parse and must not import local-execution
+  modules (`child_process`, `vm`, `worker_threads`), build code from strings
+  (`eval`, `Function`), load modules dynamically, or read `process.env` /
+  `process.binding`. Strings and comments naming these constructs are legal; a
+  parse failure is not.
 
 ## 9. Editing an existing document
 
@@ -283,6 +289,7 @@ table is a convention followed by people, not a guarantee.
 | Lock state and write refusal (§8) | `crates/host-core/src/user_skills/lock.rs` tests |
 | Pin ordering and state (§8) | `crates/host-core/src/user_skills/pin.rs` tests |
 | Rollback history and restore (§8) | `crates/host-core/src/user_skills/history.rs` tests |
+| Skill resource AST constructs (§8) | `scripts/check-skill-resources.mjs`, `.github/workflows/skills-resource-check.yml` |
 | Importer warnings for missing fields | `apps/desktop/electron/test/agent-skill-scan.test.mjs` |
 
 ## 11. Authoring checklist

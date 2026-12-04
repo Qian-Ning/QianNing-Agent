@@ -8306,3 +8306,16 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
 - Deleting a skill removes its history. Settings exposes one menu action and
   reloads the list; there is no version browser.
 - No schema migration. See ADR 0351.
+
+## 2026-12-02 — AST gate for skill resources (D688)
+
+- `scripts/check-skill-resources.mjs` parses JavaScript/TypeScript resources
+  under any `skills/` directory with the TypeScript compiler.
+- It rejects local execution (`child_process`, `vm`, `worker_threads`, `eval`,
+   `Function`), computed module loading, `process.env`, and `process.binding`.
+  A string or comment naming one of these is not a construct and remains legal.
+- A parse failure is a problem. The gate runs in
+  `.github/workflows/skills-resource-check.yml`, a separate installing lane;
+  the provenance and authoring lanes stay no-install.
+- Local host imports remain covered by the credential scanner; the AST gate
+  covers repository resources. See ADR 0352.

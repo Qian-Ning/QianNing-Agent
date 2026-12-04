@@ -1,0 +1,52 @@
+name: Skill resource AST
+
+# A directory-shaped skill may ship JavaScript/TypeScript resources beside
+# `SKILL.md`. Parsing those needs the TypeScript compiler, so this lane installs
+# the workspace instead of sharing the no-install provenance lane.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/skills/**'
+      - 'scripts/check-skill-resources.mjs'
+      - 'scripts/check-skill-resources.test.mjs'
+      - '.github/workflows/skills-resource-check.yml'
+  pull_request:
+    paths:
+      - '**/skills/**'
+      - 'scripts/check-skill-resources.mjs'
+      - 'scripts/check-skill-resources.test.mjs'
+      - '.github/workflows/skills-resource-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: skills-resource-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  resources:
+    name: Skill resource AST
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Scan skill resources structurally
+        run: node scripts/check-skill-resources.mjs
+
+      - name: Self-test the resource scanner
+        run: node --test scripts/check-skill-resources.test.mjs

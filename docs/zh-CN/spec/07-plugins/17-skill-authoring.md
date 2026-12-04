@@ -190,6 +190,11 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
   `<skills 根>/.history/<id>/`，每个技能最多保留 10 个版本。`skills.rollback`
   恢复最新快照，并先快照当前字节；锁定技能以 `SKILL_LOCKED` 拒绝，没有历史时
   返回 `SKILL_NO_HISTORY`。历史不同步，并随技能删除。
+- **包内代码走语法树，不做文本匹配。** `skills/` 目录下的 JavaScript/TypeScript
+  资源必须能解析，且不得导入本地执行模块（`child_process`、`vm`、
+  `worker_threads`）、从字符串构造代码（`eval`、`Function`）、动态加载模块，
+  或读取 `process.env` / `process.binding`。字符串和注释里出现这些名字是合法的；
+  解析失败则不是。
 
 ## 9. 改动已有文档
 
@@ -221,6 +226,7 @@ frontmatter **可选**。没有它的文档仍是合法技能：显示名取自�
 | 锁定状态与写入拒绝（§8） | `crates/host-core/src/user_skills/lock.rs` 测试 |
 | 置顶排序与状态（§8） | `crates/host-core/src/user_skills/pin.rs` 测试 |
 | 回滚历史与恢复（§8） | `crates/host-core/src/user_skills/history.rs` 测试 |
+| 技能资源 AST 构造（§8） | `scripts/check-skill-resources.mjs`、`.github/workflows/skills-resource-check.yml` |
 | 导入器对缺字段的警告 | `apps/desktop/electron/test/agent-skill-scan.test.mjs` |
 
 ## 11. 作者自检清单
