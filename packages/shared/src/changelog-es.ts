@@ -2,6 +2,16 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.5.0",
+    date: "2026-12-05",
+    highlights: [
+      "La biblioteca de skills ahora cuenta cada uso y puede archivar, bloquear y fijar una skill sin mover sus archivos. El bloqueo impide editar el contenido, el archivo la retira del catálogo activo y fijarla la mantiene arriba.",
+      "Cada edición de una skill conserva el documento anterior. La nueva reversión de un paso lo restaura, y el menú de Ajustes reúne estas acciones.",
+      "Importar paquetes de skills es más seguro: crear, editar, importar y escribir recursos del paquete rechazan credenciales incrustadas; los recursos JavaScript/TypeScript se analizan antes de aceptarlos en busca de ejecución local, carga dinámica y `process.env`.",
+      "Las escrituras de SQLite ahora esperan con un límite; las repoblaciones grandes se reanudan donde se detuvieron tras un reinicio, en lugar de empezar de cero.",
+    ],
+  },
+  {
     version: "2.4.2",
     date: "2026-11-19",
     highlights: [

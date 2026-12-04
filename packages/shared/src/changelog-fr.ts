@@ -2,6 +2,16 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.5.0",
+    date: "2026-12-05",
+    highlights: [
+      "La bibliothèque de skills compte désormais chaque utilisation et peut archiver, verrouiller et épingler une skill sans déplacer ses fichiers. Le verrou bloque les modifications de contenu, l’archive la retire du catalogue actif et l’épinglage la garde en tête.",
+      "Chaque modification d’une skill conserve le document précédent. Le nouveau retour d’un pas le restaure, et le menu des réglages regroupe ces actions.",
+      "L’import de paquets de skills est plus sûr : la création, la modification, l’import et l’écriture des ressources du paquet refusent les identifiants intégrés ; les ressources JavaScript/TypeScript sont analysées avant acceptation pour détecter l’exécution locale, le chargement dynamique et `process.env`.",
+      "Les écritures SQLite attendent désormais avec un budget borné ; les grands remplissages reprennent après un redémarrage là où ils se sont arrêtés, au lieu de recommencer.",
+    ],
+  },
+  {
     version: "2.4.2",
     date: "2026-11-19",
     highlights: [

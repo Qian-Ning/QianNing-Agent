@@ -30,6 +30,16 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.5.0",
+    date: "2026-12-05",
+    highlights: [
+      "Skill library now counts every use and can archive, lock, and pin a skill without moving its files. A lock blocks content edits, an archive keeps the skill out of the active catalog, and a pin holds it at the top.",
+      "Every skill edit keeps the previous document. The new one-step rollback restores it, and the Settings menu groups those controls together.",
+      "Skill packages are safer to import: create, update, import, and package-resource writes reject embedded credentials; JavaScript/TypeScript resources are parsed for local execution, dynamic loading, and `process.env` before they are accepted.",
+      "SQLite writes now wait with a bounded budget, and large backfills resume from where they stopped after a restart instead of starting over.",
+    ],
+  },
+  {
     version: "2.4.2",
     date: "2026-11-19",
     highlights: [
@@ -1213,6 +1223,16 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.5.0",
+    date: "2026-12-05",
+    highlights: [
+      "技能库现在会记录每个技能的使用次数，并支持在不移动文件的前提下归档、锁定和置顶。锁定会阻止内容修改；归档会让技能退出活动目录；置顶会让它排在目录最前。",
+      "每次修改技能都会保留上一版文档。新增的一步回滚可以恢复它，设置里的菜单也把这些操作放在一起。",
+      "技能包的导入更安全：创建、修改、导入和包内资源写入都会拒绝内嵌凭据；JavaScript/TypeScript 资源在接收前会解析本地执行、动态加载和 `process.env` 等构造。",
+      "SQLite 写入现在有明确的等待上限；大表回填在重启后会从上次停下的位置继续，而不是从头再来。",
+    ],
+  },
+  {
     version: "2.4.2",
     date: "2026-11-19",
     highlights: [
@@ -2395,6 +2415,16 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.5.0",
+    date: "2026-12-05",
+    highlights: [
+      "技能庫現在會記錄每個技能的使用次數，並支援在不移動檔案的前提下封存、鎖定與置頂。鎖定會阻止內容修改；封存會讓技能退出使用中的目錄；置頂會讓它排在目錄最前。",
+      "每次修改技能都會保留上一版文件。新增的一步回復可以還原它，設定裡的選單也把這些操作放在一起。",
+      "技能包的匯入更安全：建立、修改、匯入與包內資源寫入都會拒絕內嵌憑證；JavaScript/TypeScript 資源在接收前會解析本機執行、動態載入與 `process.env` 等構造。",
+      "SQLite 寫入現在有明確的等待上限；大表回填在重新啟動後會從上次停下的位置繼續，而不是從頭再來。",
+    ],
+  },
   {
     version: "2.4.2",
     date: "2026-11-19",
