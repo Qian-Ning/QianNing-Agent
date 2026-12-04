@@ -61,6 +61,7 @@
     "check:agent-policy": "node scripts/check-agent-policy-sync.mjs",
     "check:repo-guards": "node scripts/check-repo-guards.mjs",
     "check:skill-provenance": "node scripts/check-skill-provenance.mjs",
+    "check:skill-resources": "node scripts/check-skill-resources.mjs",
     "check:pr-base": "node scripts/check-pr-base-main.mjs",
     "check:pi-dependencies": "node scripts/check-pi-dependencies.mjs",
     "check:pi-patches": "node scripts/check-pi-patches.mjs",

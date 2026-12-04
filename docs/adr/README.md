@@ -383,3 +383,4 @@ Each ADR includes:
 | 0349 | [Lock a skill at the write boundary](0349-skill-lock-state.md) | Accepted |
 | 0350 | [Pin a skill as a catalog order](0350-skill-pin-order.md) | Accepted |
 | 0351 | [One-step skill rollback](0351-skill-rollback.md) | Accepted |
+| 0352 | [AST gate for skill resources](0352-skill-resource-ast.md) | Accepted |

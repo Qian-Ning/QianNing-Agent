@@ -9,7 +9,8 @@ name: Skills check
 #
 # The check imports nothing but `node:fs`/`node:path`, so this lane needs no
 # install and no build: it finishes in seconds and cannot be broken by a
-# dependency resolution problem.
+# dependency resolution problem. Skill resource AST scanning has its own lane
+# because it needs the TypeScript compiler.
 
 on:
   push:
