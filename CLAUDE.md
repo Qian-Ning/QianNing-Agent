@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Policy-Sync: 2026-11-16.1
+Policy-Sync: 2026-12-05.1
 
 Instructions for Claude Code CLI and Claude Cowork on PI-Desktop.
 
@@ -168,7 +168,7 @@ crates/host-core/src/providers.rs
 crates/host-core/src/plans.rs
 ```
 
-New logic belongs in the domain module that owns the state or process boundary. Facades stay for compatibility only. `scripts/check-architecture.mjs` enforces a recorded ceiling on each path above and on every allowlisted exemption, so growth fails the check until a ceiling is raised deliberately in the same change (ADR 0324).
+New logic belongs in the domain module that owns the state or process boundary. Facades stay for compatibility only. `scripts/check-architecture.mjs` compares the working tree with the base revision: a branch may not add an exemption or raise a ceiling, and a numeric policy limit may fall but not rise (ADR 0344). A genuinely new large file needs a separate maintainer baseline change.
 
 Size guidance:
 

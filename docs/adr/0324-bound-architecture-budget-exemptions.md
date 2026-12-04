@@ -37,9 +37,10 @@ becoming a second implementation.
 3. The remaining AGENTS.md section 7 facades are recorded in the checker with
    their measured ceilings and are checked the same way; a facade that grows
    fails the check.
-4. Raising a ceiling is permitted, but only as a deliberate edit in the same
-   change that needs the room. The diff is the review: an exemption cannot grow
-   without a human writing the new number.
+4. **Superseded by ADR 0344.** A branch may not add an exemption or raise a
+   recorded ceiling; the base revision is authoritative, and a numeric policy
+   limit may fall but not rise. A genuinely new large file needs a separate
+   maintainer baseline change rather than a same-change permit.
 
 ## Consequences
 
