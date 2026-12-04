@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Policy-Sync: 2026-12-05.1
+Policy-Sync: 2026-12-05.2
 
 Instructions for Claude Code CLI and Claude Cowork on PI-Desktop.
 
@@ -362,5 +362,7 @@ When unsure which layer owns a concern, follow the frozen process model and exis
 Write every hard rule as trigger + action + check, and keep the reason it exists — the failure it prevented, dated when known.
 
 `AGENTS.md` is injected in full into every agent session, so its length is a recurring cost. Adding a rule is an invitation to remove one that the model already infers from code, that has never influenced a decision, or that is obsolete. When a rule is superseded or disproven, delete it in the same change — no "deprecated" markers, no tombstones; a tombstone keeps the dead rule in context forever.
+
+Both files stay within their line budgets (AGENTS.md 900, CLAUDE.md 450), enforced by `pnpm check:agent-policy`. Move detail into the delivery spec instead of raising the cap.
 
 Every change to either file bumps `Policy-Sync` in both and passes `pnpm check:agent-policy`.

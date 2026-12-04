@@ -29,6 +29,9 @@ import path from "node:path";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const failures = [];
+const MAX_POLICY_LINES = { "AGENTS.md": 900, "CLAUDE.md": 450 };
+
+const countLines = (text) => text.trimEnd().split(/\r?\n/).length;
 
 const read = (relPath) => {
   try {
@@ -50,6 +53,20 @@ const agentsRaw = read("AGENTS.md");
 const claudeRaw = read("CLAUDE.md");
 const agents = agentsRaw ? normalize(agentsRaw) : "";
 const claude = claudeRaw ? normalize(claudeRaw) : "";
+
+for (const [relPath, text] of [
+  ["AGENTS.md", agentsRaw],
+  ["CLAUDE.md", claudeRaw],
+]) {
+  if (!text) continue;
+  const lines = countLines(text);
+  const maxLines = MAX_POLICY_LINES[relPath];
+  if (lines > maxLines) {
+    failures.push(
+      `${relPath}: ${lines} lines exceeds the ${maxLines}-line policy budget. Move detail to docs/spec/06-delivery/03-ai-development-workflow.md instead of raising the cap.`,
+    );
+  }
+}
 
 // Shared non-negotiables. Each anchor is a distinctive phrase (or alternate
 // phrases) that must remain true in both the authoritative policy and the

@@ -8333,3 +8333,13 @@ must keep splitting are covered by `markdown-blocks.test.mjs`.
   ADR 0344: a branch may not add an exemption or raise a ceiling, and a numeric
   policy limit may fall but not rise. ADR 0324 decision 4 is marked superseded.
 - `Policy-Sync` moves to `2026-12-05.1`; no runtime or schema change.
+
+## 2026-12-05 — Enforce the agent policy line budget (D690)
+
+- `pnpm check:agent-policy` now rejects `AGENTS.md` above 900 physical lines
+  and `CLAUDE.md` above 450.
+- The cap protects the context cost of a file injected into every agent
+  session. Detail belongs in
+  `docs/spec/06-delivery/03-ai-development-workflow.md`; the cap is not raised
+  for more prose.
+- `Policy-Sync` moves to `2026-12-05.2`. No runtime or schema change.

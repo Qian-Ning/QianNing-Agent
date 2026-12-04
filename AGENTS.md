@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Policy-Sync: 2026-12-05.1
+Policy-Sync: 2026-12-05.2
 
 Mandatory rules for AI coding agents working in PI-Desktop.
 
@@ -821,5 +821,8 @@ not actually executed.
 * When a rule is superseded or disproven, delete it in the same change.
   Do not leave "deprecated" markers or tombstone entries; a tombstone
   keeps the dead rule in context forever.
+* This file stays at or below **900 lines** and `CLAUDE.md` at or below
+  **450**; `pnpm check:agent-policy` enforces both. Move detail into the
+  delivery spec instead of raising the cap.
 * Every change here bumps `Policy-Sync` in both this file and
   `CLAUDE.md`, and passes `pnpm check:agent-policy`.
