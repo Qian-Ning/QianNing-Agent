@@ -268,7 +268,14 @@ function Get-UninstallEntries {
     # electron-builder's default uninstallDisplayName is
     # "${productName} ${version}", so the Add/Remove entry is not the bare
     # product name. Accept both forms and still require one entry per version.
-    Where-Object { $_.DisplayName -eq $AppName -or $_.DisplayName -like "$AppName *" } |
+    # A wildcard Get-ItemProperty can return a key that has no DisplayName at
+    # all; read the property by name instead of dereferencing a missing member.
+    ForEach-Object {
+      $displayName = $_.PSObject.Properties['DisplayName']
+      if ($displayName -and ($displayName.Value -eq $AppName -or $displayName.Value -like "$AppName *")) {
+        $_
+      }
+    } |
     Select-Object DisplayName, DisplayVersion, InstallLocation, UninstallString, PSChildName)
 }
 
