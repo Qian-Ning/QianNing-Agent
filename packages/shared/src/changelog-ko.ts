@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.5.1",
+    date: "2026-12-05",
+    highlights: [
+      "연결 페이지의 경고 배너에 제대로 된 안쪽 여백이 생겨 아이콘, 문구, 작업 버튼이 가장자리에 붙지 않습니다.",
+      "내장 테마 줄이 스크롤바를 숨기는 대신 자동으로 줄바꿈됩니다. 모든 테마가 화면에 남아 있으며 좁은 창에서도 마지막 항목을 누를 수 있습니다.",
+      "새 내장 팔레트 다섯 가지 — Sea Salt, Celadon, Graphite, Dusk, Indigo — 가 추가되어 테마 그리드가 열두 항목이 되고 줄 오른쪽의 빈 공간이 채워집니다.",
+    ],
+  },
+  {
     version: "2.5.0",
     date: "2026-12-05",
     highlights: [

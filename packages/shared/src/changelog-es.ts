@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.5.1",
+    date: "2026-12-05",
+    highlights: [
+      "El aviso de conexiones ahora tiene un margen interior real: el icono, el texto y el botón de acción ya no tocan los bordes.",
+      "La fila de temas integrados ahora se ajusta en varias líneas en lugar de ocultar su barra de desplazamiento; todos los temas siguen visibles y se pueden pulsar, incluso en ventanas estrechas.",
+      "Cinco paletas integradas nuevas — Sea Salt, Celadon, Graphite, Dusk e Indigo — llevan la cuadrícula a doce entradas y llenan el lado vacío de la fila.",
+    ],
+  },
+  {
     version: "2.5.0",
     date: "2026-12-05",
     highlights: [

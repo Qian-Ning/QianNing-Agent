@@ -30,6 +30,15 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.5.1",
+    date: "2026-12-05",
+    highlights: [
+      "The connections warning now has proper padding, with the icon, copy, and action button spaced instead of touching the edges.",
+      "The built-in skin rail wraps instead of hiding its scrollbar: every theme stays on screen and can be clicked, including at narrow widths.",
+      "Five new built-in palettes — Sea Salt, Celadon, Graphite, Dusk, and Indigo — bring the theme grid to twelve entries and fill the empty side of the row.",
+    ],
+  },
+  {
     version: "2.5.0",
     date: "2026-12-05",
     highlights: [
@@ -1223,6 +1232,15 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.5.1",
+    date: "2026-12-05",
+    highlights: [
+      "连接页的提示条补上了正常内边距，图标、正文和按钮不再贴着边缘。",
+      "内置主题轨道改为自动换行，不再隐藏滚动条；所有主题都在屏幕内，窄窗口下也能直接点到最后一项。",
+      "新增海盐、青瓷、石墨、暮霞、靛青五套内置配色，主题网格增至十二项，右侧空白被填满。",
+    ],
+  },
+  {
     version: "2.5.0",
     date: "2026-12-05",
     highlights: [
@@ -2415,6 +2433,15 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.5.1",
+    date: "2026-12-05",
+    highlights: [
+      "連線頁的提示列補上正常內距，圖示、內文和按鈕不再貼著邊緣。",
+      "內建主題軌道改為自動換行，不再隱藏捲軸；所有主題都在畫面內，窄視窗下也能直接點到最後一項。",
+      "新增海鹽、青瓷、石墨、暮霞、靛青五套內建配色，主題格狀清單增至十二項，右側空白被填滿。",
+    ],
+  },
   {
     version: "2.5.0",
     date: "2026-12-05",

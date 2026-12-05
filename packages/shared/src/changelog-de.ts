@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.5.1",
+    date: "2026-12-05",
+    highlights: [
+      "Der Verbindungshinweis hat jetzt echten Innenabstand: Symbol, Text und Aktionsknopf stehen nicht mehr am Rand.",
+      "Die Spur der integrierten Themes bricht jetzt um, statt ihre Bildlaufleiste zu verstecken; jedes Theme bleibt sichtbar und anklickbar, auch in schmalen Fenstern.",
+      "Fünf neue integrierte Paletten – Sea Salt, Celadon, Graphite, Dusk und Indigo – bringen das Raster auf zwölf Einträge und füllen die leere Seite der Reihe.",
+    ],
+  },
+  {
     version: "2.5.0",
     date: "2026-12-05",
     highlights: [
