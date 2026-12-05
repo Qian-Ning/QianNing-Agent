@@ -26,6 +26,7 @@ const settingsType = await read("../../../packages/shared/src/types/settings.ts"
 const skinsShared = await read("../../../packages/shared/src/skins.ts");
 const indexHtml = await read("../index.html");
 const skinsCss = await read("../src/styles/skins.css");
+const skinCenterCss = await read("../src/styles/skin-center.css");
 const enLocale = await read("../../../packages/i18n/src/locales/en/index.ts");
 const zhLocale = await read("../../../packages/i18n/src/locales/zh-CN/index.ts");
 const globals = await read("../src/styles/globals.css");
@@ -198,6 +199,17 @@ test("skin styling is wired and the skins i18n namespace exists in en and zh-CN"
   }
   // nav.skins label present.
   assert.match(enLocale, /skins: "Skins"/);
+});
+
+test("the skin rail wraps instead of hiding the last tile", () => {
+  const rail = /\.sk-rail\s*\{([^}]*)\}/.exec(skinCenterCss)?.[1] ?? "";
+  const tile = /\.sk-tile\s*\{([^}]*)\}/.exec(skinCenterCss)?.[1] ?? "";
+  assert.match(rail, /flex-wrap:\s*wrap/);
+  assert.match(rail, /overflow:\s*visible/);
+  assert.doesNotMatch(rail, /overflow-x:\s*auto/);
+  assert.doesNotMatch(rail, /scroll-snap-type/);
+  assert.match(tile, /flex:\s*1 1 132px/);
+  assert.match(tile, /min-width:\s*120px/);
 });
 
 test("the skin center page components exist on disk", async () => {
