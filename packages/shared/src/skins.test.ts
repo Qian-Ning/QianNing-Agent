@@ -32,6 +32,14 @@ describe("skins", () => {
     expect(BUILTIN_SKINS.map((skin) => skin.id)).not.toContain("qianning");
   });
 
+  it("ships twelve rows including follow-theme, with unique preset ids and names", () => {
+    expect(BUILTIN_SKINS).toHaveLength(12);
+    const presets = BUILTIN_SKINS.filter((skin) => skin.id !== NO_SKIN_ID);
+    expect(presets).toHaveLength(11);
+    expect(new Set(presets.map((skin) => skin.id)).size).toBe(presets.length);
+    expect(new Set(presets.map((skin) => skin.name)).size).toBe(presets.length);
+  });
+
   it("resolves fox and light bases to their color scheme", () => {
     expect(skinBaseScheme("fox")).toBe("dark");
     expect(skinBaseScheme("dark")).toBe("dark");
