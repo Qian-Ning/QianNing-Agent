@@ -106,6 +106,70 @@
   font-size: var(--text-sm);
 }
 
+/* The off-switch notice is a destination-level instruction, not a row label:
+   it owns its inset, a quiet warning surface, and a single action. Without this
+   block the Panel inherits no padding and the sentence starts on the rounded
+   edge, which is what the old `flex` + `gap` markup did. */
+.connections-switch-off {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in oklab, var(--ds-warning) 24%, var(--ds-border-subtle));
+  border-radius: var(--radius-lg-plus);
+  background: color-mix(in oklab, var(--ds-warning) 6%, var(--ds-tile));
+}
+
+.connections-switch-off-icon {
+  display: flex;
+  height: 32px;
+  width: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--ds-warning) 12%, transparent);
+  color: var(--ds-warning);
+}
+
+.connections-switch-off-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  line-height: var(--leading-body);
+}
+
+.connections-switch-off-title {
+  color: var(--ds-text-primary);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.connections-switch-off-body {
+  overflow-wrap: anywhere;
+  color: var(--ds-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.connections-switch-off-action {
+  align-self: center;
+  justify-self: end;
+}
+
+@media (max-width: 720px) {
+  .connections-switch-off {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .connections-switch-off-action {
+    grid-column: 2;
+    justify-self: start;
+  }
+}
+
 .dest-row-actions {
   display: flex;
   flex-wrap: wrap;

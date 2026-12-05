@@ -38,7 +38,7 @@ import {
   SettingsToggle,
 } from "../components/ui";
 import { PhoneConnections } from "../components/connections/PhoneConnections";
-import { IconLink, IconPlus, IconServer } from "../components/icons";
+import { IconInfo, IconLink, IconPlus, IconServer } from "../components/icons";
 
 /**
  * The Connections destination (ADR 0320, `04-ux/01-ui-ia.md` §3.6): one surface
@@ -482,13 +482,20 @@ function DesktopConnectionsPage() {
         </div>
 
       {!switchOn ? (
-        <Panel className="mb-4 flex items-center gap-3">
-          <span className="dest-row-meta min-w-0 flex-1">
-            <span className="font-medium">{t("connections.switchOffTitle")}</span>{" "}
-            <span className="text-text-secondary">{t("connections.switchOffBody")}</span>
+        <Panel className="connections-switch-off">
+          <span className="connections-switch-off-icon" aria-hidden>
+            <IconInfo size={16} />
           </span>
+          <div className="connections-switch-off-copy">
+            <span className="connections-switch-off-title">
+              {t("connections.switchOffTitle")}
+            </span>
+            <span className="connections-switch-off-body">
+              {t("connections.switchOffBody")}
+            </span>
+          </div>
           <Button
-            className="flex-none"
+            className="connections-switch-off-action"
             size="sm"
             onClick={() => {
               setSettingsTab("ai");
