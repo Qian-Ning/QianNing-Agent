@@ -1,0 +1,104 @@
+# ADR 0353: Per-conversation git worktree isolation
+
+- Status: Accepted for implementation
+- Date: 2026-12-05
+- Deciders: QianNing Agent maintainers
+
+## Context
+
+Every conversation currently runs in its project's real working directory. Two
+conversations on the same project therefore edit the same files, and an agent
+that half-completes a task leaves the project dirty even when the user never
+approved the change. The permission gate protects individual writes from the
+user's confirmation policy, but it does not separate one conversation's writes
+from another's or from the user's own checkout.
+
+A git worktree is the smallest isolation primitive that preserves the existing
+agent contract: the session still has an ordinary filesystem path, ordinary
+`git` commands work, and no runtime has to learn a new tool. The isolation is
+path-level, not a sandbox; this record fixes that boundary explicitly.
+
+## Decision
+
+1. **Opt-in per conversation, never a silent default.** `session.create` accepts
+   `worktree: true`. The new-session path that sets it is a project-level
+   action; a session that does not request it keeps today's behaviour byte for
+   byte. A later global/project default is a separate setting, not part of this
+   slice.
+2. **Session identity and effective cwd are separate.** `projectPath` remains
+   the real project root for grouping, project memory, skills, plugins, and
+   workspace lists. A session gains optional `worktree` metadata; the agent
+   runtime resolves its working directory from `worktree.path` when present,
+   otherwise from `projectPath`. Code that groups sessions by `projectPath`
+   therefore does not create a phantom project for every checkout.
+3. **The checkout lives outside the project.** Metadata is stored in a new
+   schema-v28 table `session_worktrees` keyed by session id, with
+   `root`, `path`, `branch`, `base_branch`, `base_commit`, `state`,
+   `created_at`, and `merged_at`. The checkout path is
+   `<data_dir>/worktrees/<session_id>`, short enough for the Windows path limit
+   and outside the user's project. Branch names are
+   `qianning/worktree-<slug>-<short-session-id>`.
+4. **Creation is from a committed base, not from a dirty tree.** Creation
+   resolves the project root, current branch, and HEAD, then runs
+   `git worktree add -b <branch> <path> <base-commit>`. Uncommitted changes and
+   untracked files are not copied; the worktree starts at HEAD. If creation
+   fails, no session row is written and no half-created checkout is left behind.
+   The v1 checkout carries no dependency bootstrap: a project whose build needs
+   `node_modules` or `.env` must install or copy those itself. A later
+   `.qianning/worktree.json` setup contract can add links and setup commands
+   without changing the session model.
+5. **Merge never puts the real checkout into a conflicted state.** The merge
+   operation runs only when the session is idle and the project root is on
+   `base_branch` with no conflicting uncommitted changes. It checkpoints the
+   worktree, merges `base_branch` into the worktree, and resolves any conflict
+   there. Only after the worktree contains the base does the host merge it into
+   the project with `git merge --squash` and create one commit. A conflict in
+   the project aborts the merge and leaves the worktree intact; the project
+   working tree is restored. The v1 UI offers the squash commit only; `--no-ff`
+   and apply-without-commit are follow-ups.
+6. **Discard is explicit and destructive.** `worktree.discard` force-removes the
+   checkout and deletes its branch after the UI has confirmed the file count.
+   Deleting a session performs the same cleanup. A startup sweep marks missing
+   checkouts `orphaned` and `git worktree prune` removes stale registrations;
+   it never guesses that an orphan is safe to delete.
+7. **RPC surface.** Add `worktree.status`, `worktree.merge`, and
+   `worktree.discard` to host RPC, plus `session.create.worktree`. `status`
+   returns branch, base, changed files, ahead count, project dirtiness, and a
+   blocked reason. New IPC channels mirror those three operations; the phone
+   client does not gain them in this slice.
+8. **Isolation boundary.** This guarantees that writes made by the agent through
+   its tools and its normal working directory land in the checkout, and that the
+   real project is unchanged until the user merges. It does **not** stop Bash
+   from `cd`-ing elsewhere or writing an absolute path outside the checkout, and
+   it does not isolate ports, databases, caches, or external services. The UI
+   calls this an independent worktree, never a sandbox.
+
+## Consequences
+
+- Two conversations on the same project can run concurrently without sharing
+  their working tree, and a failed run can be discarded without cleaning the
+  user's checkout.
+- A worktree costs disk space and a branch per conversation; it is removed on
+  merge, discard, or session deletion.
+- Dependencies and ignored files are absent from a fresh checkout. The first
+  slice surfaces that limitation instead of silently linking `node_modules` into
+  the user's real project.
+- Merge is a host operation, not an agent tool. It is auditable, bounded, and
+  runs only from the UI.
+- Sessions created before schema v28 have no `worktree` field and behave exactly
+  as before.
+- A session's `projectPath` and its effective cwd can differ; every launch path
+  must resolve the worktree field rather than reading `projectPath` directly.
+
+## Alternatives considered
+
+- **Run two conversations in one checkout with per-file locks.** Rejected: file
+  locks do not cover renames, generated files, build outputs, or a Bash command
+  that writes outside the locked set.
+- **Copy the project directory per conversation.** Rejected: it breaks git
+  history, duplicates large ignored trees, and cannot merge with git semantics.
+- **A container per conversation.** Rejected for this slice: it changes the
+  runtime contract, requires image and volume management, and is too large for
+  the first isolation step. The path-level boundary is stated honestly instead.
+- **Make every new conversation isolated by default.** Rejected: it changes
+  existing expectations and dependency setup for users who did not ask for it.
