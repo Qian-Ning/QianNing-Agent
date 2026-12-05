@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -198,6 +199,18 @@ export function createHeadlessLaunchResolver(options: HeadlessLaunchResolverOpti
     return { modelConfig, capabilities: capabilitiesFromModelConfig(modelConfig), storedModel };
   }
 
+  function activeWorktreePath(
+    session: Record<string, unknown>,
+    projectPath: string | undefined,
+  ): string | undefined {
+    const worktree = session.worktree && typeof session.worktree === "object"
+      ? (session.worktree as { state?: string; path?: string })
+      : undefined;
+    return worktree?.state === "active" && worktree.path && existsSync(worktree.path)
+      ? worktree.path
+      : projectPath;
+  }
+
   async function getSecret(providerId: string): Promise<string | undefined> {
     const secret = await requireHost().call<{ value?: string }>("providers.getSecret", { id: providerId });
     return secret?.value;
@@ -256,6 +269,9 @@ export function createHeadlessLaunchResolver(options: HeadlessLaunchResolverOpti
     );
     const projectPath =
       typeof session.projectPath === "string" && session.projectPath.trim() ? session.projectPath.trim() : undefined;
+    // The worktree is the working directory; the real project still owns
+    // memory, skills, and plugin selection (ADR 0353).
+    const workingPath = activeWorktreePath(session, projectPath);
     let projectMemory: string | undefined;
     let workspaceRootsGuide: string | undefined;
     if (projectPath) {
@@ -359,7 +375,7 @@ export function createHeadlessLaunchResolver(options: HeadlessLaunchResolverOpti
     return {
       providerId: provider.id,
       modelId,
-      projectPath,
+      projectPath: workingPath,
       sidecarParams: {
         sessionId,
         mode: normalizeMode(overrides.mode ?? sessionMode ?? defaultMode ?? "agent"),
@@ -369,7 +385,7 @@ export function createHeadlessLaunchResolver(options: HeadlessLaunchResolverOpti
         commandShell,
         scratchDir: join(dataDir, "scratch", sessionId),
         attachmentsDir: join(dataDir, "attachments"),
-        projectPath,
+        projectPath: workingPath,
         projectMemory,
         workspaceRootsGuide,
         provider: {

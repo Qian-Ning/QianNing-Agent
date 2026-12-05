@@ -209,6 +209,24 @@ transcript-file line first, index transaction second.
   source persistence remains untouched; a message-scoped snapshot ends
   inclusively at the selected message
 
+### 4.1 Opt-in worktree sessions (ADR 0353)
+
+A session created with `worktree: true` keeps its real `projectPath` for
+grouping, project memory, skills, and plugin selection, and records a
+`session_worktrees` row (schema v28) with `root`, `path`, `branch`,
+`base_branch`, `base_commit`, `state`, `created_at`, and `merged_at`. The
+effective working directory is `worktree.path` only while `state` is
+`active`; a merged, discarded, or orphaned checkout falls back to the project.
+
+Creation inserts the session row first, then creates the checkout. If checkout
+creation fails the session row is deleted and no metadata is left. Session
+deletion force-removes the checkout and branch before the row cascade. Merge
+and discard are host operations, not agent tools: merge runs only while the
+session is idle, the project is on the base branch and clean, and the worktree
+has absorbed the current base; conflicts remain in the worktree and the project
+is left untouched. The checkout path is outside the project, so this is path-level
+isolation, not a sandbox.
+
 ## 5. Acceptance
 
 1. Busy session cannot start second concurrent turn

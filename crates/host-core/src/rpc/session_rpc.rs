@@ -5,7 +5,7 @@ use super::{
 use super::{rpc_err, AppState, JsonRpcError};
 use crate::sessions::UiMessage;
 use crate::transcripts::CompactionRecord;
-use crate::{scratch, sessions, turn_queue};
+use crate::{scratch, sessions, turn_queue, worktree};
 use serde_json::{json, Value};
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -71,10 +71,42 @@ pub(super) async fn handle(
                         .get("owner")
                         .and_then(|v| v.as_str())
                         .map(str::to_string),
+                    worktree: params
+                        .get("worktree")
+                        .and_then(Value::as_bool)
+                        .unwrap_or(false),
                 },
             )
             .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?;
             Ok(json!({ "session": session }))
+        }
+        "worktree.status" => {
+            let session_id = worktree_session_id(&params)?;
+            let st = state.lock().await;
+            let status = worktree::status(&st.db, &session_id)
+                .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?;
+            match status {
+                Some(status) => Ok(json!({ "worktree": status })),
+                None => Err(rpc_err(1007, "session has no worktree", "NOT_FOUND")),
+            }
+        }
+        "worktree.merge" => {
+            let session_id = worktree_session_id(&params)?;
+            let message = params
+                .get("message")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            let st = state.lock().await;
+            let worktree = worktree::merge(&st.db, &session_id, message)
+                .map_err(|e| rpc_err(1008, e.to_string(), "CONFLICT"))?;
+            Ok(json!({ "worktree": worktree }))
+        }
+        "worktree.discard" => {
+            let session_id = worktree_session_id(&params)?;
+            let st = state.lock().await;
+            let worktree = worktree::discard(&st.db, &session_id)
+                .map_err(|e| rpc_err(1008, e.to_string(), "CONFLICT"))?;
+            Ok(json!({ "worktree": worktree }))
         }
         "session.fork" => {
             let session_id = params
@@ -121,6 +153,13 @@ pub(super) async fn handle(
                 }
                 sessions::MoveSessionProjectResult::Busy => {
                     return Err(rpc_err(1008, "session is running", "CONFLICT"))
+                }
+                sessions::MoveSessionProjectResult::Worktree => {
+                    return Err(rpc_err(
+                        1008,
+                        "merge or discard the worktree before moving the session",
+                        "CONFLICT",
+                    ))
                 }
             };
             Ok(json!({ "session": session }))
@@ -724,4 +763,13 @@ pub(super) async fn handle(
             "NOT_FOUND",
         )),
     }
+}
+
+fn worktree_session_id(params: &Value) -> Result<String, JsonRpcError> {
+    params
+        .get("sessionId")
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .filter(|id| !id.is_empty())
+        .ok_or_else(|| rpc_err(1002, "sessionId required", "INVALID_PARAMS"))
 }

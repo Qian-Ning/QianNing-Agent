@@ -107,6 +107,33 @@ export type SessionIpcDependencies = {
   skillsRevision?: () => string;
 };
 
+type WorktreeInvoke = (
+  channel: string,
+  fn: (...args: any[]) => Promise<any>,
+) => void;
+
+/** Worktree IPC is split out so the session handler stays inside its budget. */
+function registerWorktreeIpc(
+  invoke: WorktreeInvoke,
+  getHost: () => HostProcess | null,
+): void {
+  invoke(IPC.invoke.worktreeStatus, async (input = {}) => {
+    const host = getHost();
+    if (!host) throw new Error("host unavailable");
+    return host.call("worktree.status", input);
+  });
+  invoke(IPC.invoke.worktreeMerge, async (input = {}) => {
+    const host = getHost();
+    if (!host) throw new Error("host unavailable");
+    return host.call("worktree.merge", input);
+  });
+  invoke(IPC.invoke.worktreeDiscard, async (input = {}) => {
+    const host = getHost();
+    if (!host) throw new Error("host unavailable");
+    return host.call("worktree.discard", input);
+  });
+}
+
 export function registerSessionIpc({
   registrar,
   getHost,
@@ -132,7 +159,7 @@ export function registerSessionIpc({
       return fn(...args);
     });
   };
-
+  registerWorktreeIpc(handle, getHost);
   handle(IPC.invoke.sessionSearch, async (input) => {
     if (!host) throw new Error("host unavailable");
     return searchSessionsAcrossSources(host, sidecar, input);

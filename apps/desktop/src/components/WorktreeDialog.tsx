@@ -1,0 +1,216 @@
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { SessionSummary, WorktreeStatus } from "@pi-desktop/shared";
+import { api } from "../lib/api";
+import { useBlockingOverlay } from "../lib/blocking-overlay";
+import { portalToBody } from "../lib/portal-visibility";
+import { Button } from "./ui";
+import { IconBranch, IconCheck, IconClose, IconTrash } from "./icons";
+
+function errorMessage(caught: unknown): string {
+  return caught instanceof Error ? caught.message : String(caught);
+}
+
+/**
+ * Review and close an opt-in conversation worktree (ADR 0353).
+ *
+ * The dialog is deliberately a merge gate, not a diff viewer: it lists what
+ * changed and why a merge is blocked. The real project is only touched when
+ * the user presses Merge, and a conflict keeps the checkout for inspection.
+ */
+export function WorktreeDialog({
+  session,
+  onClose,
+  onDone,
+}: {
+  session: SessionSummary;
+  onClose: () => void;
+  onDone: () => void | Promise<void>;
+}) {
+  useBlockingOverlay();
+  const { t } = useTranslation();
+  const [status, setStatus] = useState<WorktreeStatus | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const worktree = status?.worktree ?? session.worktree;
+
+  useEffect(() => {
+    let cancelled = false;
+    void api
+      .worktreeStatus(session.id)
+      .then((next) => {
+        if (!cancelled) setStatus(next);
+      })
+      .catch((caught: unknown) => {
+        if (!cancelled) setError(errorMessage(caught));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [session.id]);
+
+  const run = async (operation: "merge" | "discard") => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (operation === "merge") {
+        await api.mergeWorktree(session.id);
+      } else {
+        await api.discardWorktree(session.id);
+      }
+      await onDone();
+      onClose();
+    } catch (caught) {
+      setError(errorMessage(caught));
+      if (operation === "discard") setConfirmDiscard(false);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const blockedReason = status?.blockedReason;
+
+  const dialog = (
+    <div
+      className="overlay project-instructions-dialog-overlay"
+      role="presentation"
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !busy) onClose();
+      }}
+    >
+      <div
+        className="dialog project-instructions-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="worktree-dialog-title"
+        tabIndex={-1}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="project-instructions-dialog-head">
+          <div>
+            <h2 id="worktree-dialog-title" className="project-instructions-dialog-title">
+              <IconBranch size={17} aria-hidden />
+              {t("worktree.title", { defaultValue: "Independent worktree" })}
+            </h2>
+            <div className="project-instructions-dialog-project">{session.title}</div>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            aria-label={t("worktree.close", { defaultValue: "Close" })}
+            disabled={busy}
+            onClick={onClose}
+          >
+            <IconClose size={16} />
+          </Button>
+        </div>
+
+        {worktree ? (
+          <div className="project-delete-dialog-body">
+            <dl className="worktree-dialog-meta">
+              <dt>{t("worktree.branch", { defaultValue: "Branch" })}</dt>
+              <dd>
+                <code>{worktree.branch}</code>
+              </dd>
+              <dt>{t("worktree.path", { defaultValue: "Checkout" })}</dt>
+              <dd>
+                <code>{worktree.path}</code>
+              </dd>
+              <dt>{t("worktree.ahead", { defaultValue: "Commits ahead" })}</dt>
+              <dd>{status?.ahead ?? "—"}</dd>
+            </dl>
+
+            <p className="project-memory-dialog-description">
+              {t("worktree.hint", {
+                defaultValue:
+                  "Merging writes one squash commit to the project. Conflicts are resolved in this checkout first.",
+              })}
+            </p>
+
+            {blockedReason ? (
+              <p className="project-delete-dialog-warning">
+                {t("worktree.blocked", { defaultValue: "Merge blocked" })}：{blockedReason}
+              </p>
+            ) : null}
+
+            <div className="worktree-dialog-files">
+              <h3 className="project-memory-dialog-section-title">
+                {t("worktree.files", { defaultValue: "Changed files" })}
+              </h3>
+              {status?.files.length ? (
+                <ul className="worktree-dialog-file-list">
+                  {status.files.slice(0, 80).map((file) => (
+                    <li key={file}>
+                      <code>{file}</code>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="project-memory-dialog-hint">
+                  {t("worktree.none", { defaultValue: "No changed files yet." })}
+                </p>
+              )}
+            </div>
+
+            {error ? <p className="project-delete-dialog-warning">{error}</p> : null}
+          </div>
+        ) : (
+          <div className="project-delete-dialog-body">
+            <p className="project-memory-dialog-description">
+              {error ??
+                t("worktree.missing", {
+                  defaultValue: "This worktree is no longer present.",
+                })}
+            </p>
+          </div>
+        )}
+
+        <div className="project-instructions-dialog-actions">
+          <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
+            {t("worktree.close", { defaultValue: "Close" })}
+          </Button>
+          {worktree?.state === "active" ? (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={busy}
+                onClick={() => {
+                  if (!confirmDiscard) {
+                    setConfirmDiscard(true);
+                    return;
+                  }
+                  void run("discard");
+                }}
+              >
+                <IconTrash size={14} />
+                {busy
+                  ? t("worktree.discarding", { defaultValue: "Discarding…" })
+                  : confirmDiscard
+                    ? t("worktree.discardConfirm", {
+                        defaultValue: "Discard changes?",
+                      })
+                    : t("worktree.discard", { defaultValue: "Discard worktree" })}
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                disabled={busy || !status?.canMerge}
+                onClick={() => void run("merge")}
+              >
+                <IconCheck size={14} />
+                {busy
+                  ? t("worktree.merging", { defaultValue: "Merging…" })
+                  : t("worktree.merge", { defaultValue: "Merge into project" })}
+              </Button>
+            </>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+
+  return typeof document === "undefined" ? dialog : portalToBody(dialog);
+}

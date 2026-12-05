@@ -110,6 +110,7 @@ import type {
   UserSubagentRecord,
   SubagentDefinition,
   WorkspaceDiff,
+  WorktreeStatus,
   AppMenuCommand,
   AppNotification,
   NativeMenuAction,
@@ -637,10 +638,23 @@ export const api = {
       ...result,
       sessions: result.sessions.map(normalizeSession),
     })),
-  createSession: (input?: Partial<SessionSummary>) =>
+  createSession: (input?: Partial<Omit<SessionSummary, "worktree">> & { worktree?: boolean }) =>
     invoke<{ session: SessionSummary }>(IPC.invoke.sessionCreate, input ?? {}).then(
       (result) => ({ ...result, session: normalizeSession(result.session) }),
     ),
+  worktreeStatus: (sessionId: string) =>
+    invoke<{ worktree: WorktreeStatus }>(IPC.invoke.worktreeStatus, { sessionId }).then(
+      (result) => result.worktree,
+    ),
+  mergeWorktree: (sessionId: string, message?: string) =>
+    invoke<{ worktree: SessionSummary["worktree"] }>(IPC.invoke.worktreeMerge, {
+      sessionId,
+      message,
+    }).then((result) => result.worktree),
+  discardWorktree: (sessionId: string) =>
+    invoke<{ worktree: SessionSummary["worktree"] }>(IPC.invoke.worktreeDiscard, {
+      sessionId,
+    }).then((result) => result.worktree),
   forkSession: (sessionId: string, title?: string, throughMessageId?: string) =>
     invoke<{ session: SessionDetail }>(IPC.invoke.sessionFork, {
       sessionId,

@@ -2768,6 +2768,7 @@ sklm: {
   "project": {
     "open": "Abrir proyecto",
     "openFolder": "Abrir carpeta",
+    "newIsolatedTask": "Nueva tarea aislada",
     "none": "Sin proyecto",
     "clear": "Borrar proyecto",
     "title": "Proyectos",
@@ -3836,6 +3837,24 @@ sklm: {
     "removedBoth": "{{label}} eliminado: destino y host.",
     "removedHostOnly": "{{label}} eliminado: solo host.",
     "removedTargetOnly": "{{label}} eliminado: solo destino.",
+  },
+  worktree: {
+    "open": "Árbol de trabajo…",
+    "title": "Árbol de trabajo independiente",
+    "branch": "Rama",
+    "path": "Checkout",
+    "ahead": "Commits por delante",
+    "files": "Archivos modificados",
+    "none": "Aún no hay archivos modificados.",
+    "blocked": "Fusión bloqueada",
+    "hint": "La fusión escribe un commit squash en el proyecto. Los conflictos se resuelven primero en este checkout.",
+    "merge": "Fusionar al proyecto",
+    "merging": "Fusionando…",
+    "discard": "Descartar árbol de trabajo",
+    "discarding": "Descartando…",
+    "discardConfirm": "¿Descartar cambios?",
+    "close": "Cerrar",
+    "missing": "Este árbol de trabajo ya no existe.",
   },
 } satisfies EnglishCatalog;
 

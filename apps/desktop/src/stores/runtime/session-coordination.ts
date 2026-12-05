@@ -36,6 +36,7 @@ import { switchWorkPanelSession } from "../slices/work-panel-slice";
 export type PersistSessionOptions = {
   intent?: number;
   projectPath?: string | null;
+  worktree?: boolean;
   draftConfiguration?: DraftSessionConfiguration | null;
 };
 
@@ -318,6 +319,7 @@ export function createSessionCoordination({
         providerId: inherited.providerId,
         modelId: inherited.modelId,
         projectPath: projectPath ?? undefined,
+        worktree: options.worktree === true,
       });
     } catch (error) {
       if (previousSessionId && runtime.navigationIntentIsCurrent(active)) {

@@ -137,6 +137,10 @@ export const IPC = {
     sessionRename: "pi-desktop/session/rename",
     /** Set or clear a conversation's own system prompt (schema v20). */
     sessionSetSystemPrompt: "pi-desktop/session/setSystemPrompt",
+    /** Opt-in git worktree lifecycle (ADR 0353). */
+    worktreeStatus: "pi-desktop/worktree/status",
+    worktreeMerge: "pi-desktop/worktree/merge",
+    worktreeDiscard: "pi-desktop/worktree/discard",
     sessionSkillsRevision: "pi-desktop/session/skillsRevision",
     /**
      * Saved prompt shelf (ADR 0310). A reusable library of prompt *source

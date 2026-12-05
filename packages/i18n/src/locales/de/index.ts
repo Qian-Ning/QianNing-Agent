@@ -2768,6 +2768,7 @@ sklm: {
   "project": {
     "open": "Projekt öffnen",
     "openFolder": "Ordner öffnen",
+    "newIsolatedTask": "Neue isolierte Aufgabe",
     "none": "Kein Projekt",
     "clear": "Projekt löschen",
     "title": "Projekte",
@@ -3836,6 +3837,24 @@ sklm: {
     "removedBoth": "{{label}} entfernt: Ziel und Host.",
     "removedHostOnly": "{{label}} entfernt: nur Host.",
     "removedTargetOnly": "{{label}} entfernt: nur Ziel.",
+  },
+  worktree: {
+    "open": "Worktree öffnen…",
+    "title": "Unabhängiger Worktree",
+    "branch": "Branch",
+    "path": "Checkout",
+    "ahead": "Commits voraus",
+    "files": "Geänderte Dateien",
+    "none": "Noch keine geänderten Dateien.",
+    "blocked": "Merge blockiert",
+    "hint": "Ein Merge schreibt einen Squash-Commit ins Projekt. Konflikte werden zuerst in diesem Checkout gelöst.",
+    "merge": "Ins Projekt mergen",
+    "merging": "Merging…",
+    "discard": "Worktree verwerfen",
+    "discarding": "Verwerfen…",
+    "discardConfirm": "Änderungen verwerfen?",
+    "close": "Schließen",
+    "missing": "Dieser Worktree ist nicht mehr vorhanden.",
   },
 } satisfies EnglishCatalog;
 

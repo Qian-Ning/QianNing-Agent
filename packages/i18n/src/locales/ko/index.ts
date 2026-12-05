@@ -2784,6 +2784,7 @@ sklm: {
   project: {
     open: "프로젝트 열기",
     openFolder: "폴더 열기",
+    newIsolatedTask: "새 격리 작업",
     none: "프로젝트 없음",
     clear: "프로젝트 지우기",
     title: "프로젝트",
@@ -3876,6 +3877,24 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     removedBoth: "{{label}} 제거됨: 대상과 호스트.",
     removedHostOnly: "{{label}} 제거됨: 호스트만.",
     removedTargetOnly: "{{label}} 제거됨: 대상만.",
+  },
+  worktree: {
+    open: "워크트리…",
+    title: "독립 워크트리",
+    branch: "브랜치",
+    path: "체크아웃",
+    ahead: "앞선 커밋",
+    files: "변경된 파일",
+    none: "아직 변경된 파일이 없습니다.",
+    blocked: "병합 차단됨",
+    hint: "병합은 프로젝트에 squash 커밋 하나를 기록합니다. 충돌은 이 체크아웃에서 먼저 해결됩니다.",
+    merge: "프로젝트로 병합",
+    merging: "병합 중…",
+    discard: "워크트리 버리기",
+    discarding: "버리는 중…",
+    discardConfirm: "변경 사항을 버릴까요?",
+    close: "닫기",
+    missing: "이 워크트리는 더 이상 존재하지 않습니다.",
   },
 } satisfies EnglishCatalog;
 

@@ -67,6 +67,7 @@ import { ProjectEditDialog } from "./ProjectEditDialog";
 import { useArmedDelete } from "../hooks/use-armed-delete";
 import { ProjectDeleteDialog } from "./ProjectDeleteDialog";
 import { SessionRenameDialog } from "./SessionRenameDialog";
+import { WorktreeDialog } from "./WorktreeDialog";
 import {
   IconArchive,
   IconArchiveRestore,
@@ -216,6 +217,66 @@ function compareOptionalDate(
   return descending ? b - a : a - b;
 }
 
+function worktreeProjectMenuItem(
+  entry: ProjectEntry,
+  t: (key: string, options?: { defaultValue?: string }) => string,
+  newSession: (options?: { projectPath?: string | null; worktree?: boolean }) => Promise<void>,
+  closeMenus: (restoreFocus?: boolean) => void,
+) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      data-action="new-worktree-task"
+      onClick={() => {
+        closeMenus(false);
+        void newSession({ projectPath: entry.path, worktree: true });
+      }}
+    >
+      <IconBranch size={14} />
+      {t("project.newIsolatedTask", { defaultValue: "New isolated task" })}
+    </button>
+  );
+}
+
+function worktreeSessionMenuItem(
+  session: SessionSummary,
+  t: (key: string, options?: { defaultValue?: string }) => string,
+  closeMenus: (restoreFocus?: boolean) => void,
+  setWorktreeFor: (session: SessionSummary | null) => void,
+) {
+  if (session.worktree?.state !== "active") return null;
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      data-action="open-worktree"
+      onClick={() => {
+        closeMenus(false);
+        setWorktreeFor(session);
+      }}
+    >
+      <IconBranch size={14} />
+      {t("worktree.open", { defaultValue: "Worktree…" })}
+    </button>
+  );
+}
+
+function worktreeDialogFor(
+  session: SessionSummary,
+  onClose: () => void,
+) {
+  return (
+    <WorktreeDialog
+      session={session}
+      onClose={onClose}
+      onDone={() => {
+        void useAppStore.getState().refreshSessions();
+      }}
+    />
+  );
+}
+
 export function Sidebar({
   onToggleSidebar,
   sidebarToggleShortcut,
@@ -244,7 +305,6 @@ export function Sidebar({
     only the two that work, so a tap never lands on a shell.
   */
   const phoneSurface = document.documentElement.dataset.surface === "mobile";
-
   const { t } = useTranslation();
   const sessions = useAppStore((s) => s.sessions);
   const activeSessionId = useAppStore((s) => s.activeSessionId);
@@ -265,7 +325,6 @@ export function Sidebar({
   const navBack = useAppStore((s) => s.navBack);
   const canNavBack = useAppStore((s) => s.canNavBack);
   const page = useAppStore((s) => s.page);
-
   /**
    * On a phone the sidebar is an overlay, so any navigation inside it has to
    * give the screen back. Desktop keeps the rail open — there is room for it.
@@ -306,10 +365,10 @@ export function Sidebar({
   const showToast = useAppStore((s) => s.showToast);
   const setSettingsTab = useAppStore((s) => s.setSettingsTab);
   const settingsTab = useAppStore((s) => s.settingsTab);
-
   const [sortOpen, setSortOpen] = useState(false);
   const [sessionMenu, setSessionMenu] = useState<string | null>(null);
   const [renameFor, setRenameFor] = useState<SessionSummary | null>(null);
+  const [worktreeFor, setWorktreeFor] = useState<SessionSummary | null>(null);
   const [editProjectFor, setEditProjectFor] = useState<ProjectEntry | null>(null);
   const [deleteProjectFor, setDeleteProjectFor] = useState<ProjectEntry | null>(null);
   // Which row menu item is armed for its second, confirming click.
@@ -338,7 +397,6 @@ export function Sidebar({
   const [draggingProjectKey, setDraggingProjectKey] = useState<string | null>(null);
   const [dropIndicator, setDropIndicator] = useState<{ key: string; insertAfter: boolean } | null>(null);
   const [windowFocused, setWindowFocused] = useState(true);
-
   const menuTriggerRef = useRef<HTMLButtonElement | null>(null);
   const menuFirstItemRef = useRef<HTMLButtonElement | null>(null);
   const sessionPrefetchTimerRef = useRef<number | undefined>(undefined);
@@ -2125,6 +2183,7 @@ export function Sidebar({
                 {t("nav.renameTask", { defaultValue: "Rename task" })}
               </button>
             ) : null}
+            {worktreeSessionMenuItem(session, t, closeMenus, setWorktreeFor)}
             <button
               type="button"
               role="menuitem"
@@ -2215,6 +2274,7 @@ export function Sidebar({
               <IconFolder size={14} />
               {t("project.openFolder", { defaultValue: "Open folder" })}
             </button>
+            {worktreeProjectMenuItem(entry, t, newSession, closeMenus)}
             <button
               type="button"
               role="menuitem"
@@ -2582,6 +2642,7 @@ export function Sidebar({
           onError={reportError}
         />
       ) : null}
+      {worktreeFor ? worktreeDialogFor(worktreeFor, () => setWorktreeFor(null)) : null}
       {editProjectFor ? (
         <ProjectEditDialog
           project={editProjectFor}

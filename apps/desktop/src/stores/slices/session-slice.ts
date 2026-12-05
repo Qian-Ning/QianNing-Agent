@@ -87,6 +87,7 @@ export type SessionSliceDependencies = StoreAccess & {
   persistSessionAndSelect: (options: {
     intent: number;
     projectPath?: string | null;
+    worktree?: boolean;
     draftConfiguration?: DraftSessionConfiguration | null;
   }) => Promise<string | null>;
 };
@@ -473,13 +474,12 @@ export function createSessionSlice({
         options && "projectPath" in options
           ? options.projectPath ?? null
           : get().workspace?.path ?? null;
-      const scopeKey = runtime.newSessionScopeKey(requestedProjectPath);
+      const scopeKey = runtime.newSessionScopeKey(requestedProjectPath) + (options?.worktree === true ? ":worktree" : "");
       const pending = runtime.pendingNewSessionRequests.get(scopeKey);
       if (pending) {
         await pending;
         return;
       }
-
       const intent = runtime.beginNavigationIntent();
       const request = (async () => {
         if (
@@ -499,13 +499,13 @@ export function createSessionSlice({
           await get().clearProject({ navigationIntent: intent });
           if (!runtime.navigationIntentIsCurrent(intent)) return;
         }
-
         const latest = runtime.latestSessionInScope(
           get().sessions,
           requestedProjectPath,
           get().sessionMeta,
         );
         if (
+          !options?.worktree &&
           latest &&
           sessionIsReusableEmpty(latest, {
             running: get().runningSessions[latest.id] === true,
@@ -521,6 +521,7 @@ export function createSessionSlice({
         await persistSessionAndSelect({
           intent,
           projectPath: requestedProjectPath,
+          worktree: options?.worktree === true,
           draftConfiguration: null,
         });
       })();

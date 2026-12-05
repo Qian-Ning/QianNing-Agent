@@ -2758,6 +2758,7 @@ sklm: {
   project: {
     open: "開啟專案",
     openFolder: "開啟資料夾",
+    newIsolatedTask: "新建隔離任務",
     none: "無專案",
     clear: "關閉專案",
     title: "專案",
@@ -3829,6 +3830,24 @@ sklm: {
     removedBoth: "已移除 {{label}}：目標與 Host。",
     removedHostOnly: "已移除 {{label}}：僅 Host。",
     removedTargetOnly: "已移除 {{label}}：僅目標。",
+  },
+  worktree: {
+    open: "工作樹…",
+    title: "獨立工作樹",
+    branch: "分支",
+    path: "檢出目錄",
+    ahead: "領先提交",
+    files: "變更的檔案",
+    none: "還沒有變更檔案。",
+    blocked: "合併被封鎖",
+    hint: "合併會向專案寫入一個 squash 提交；衝突先在目前工作樹中解決。",
+    merge: "合併到專案",
+    merging: "正在合併…",
+    discard: "捨棄工作樹",
+    discarding: "正在捨棄…",
+    discardConfirm: "捨棄變更？",
+    close: "關閉",
+    missing: "此工作樹已不存在。",
   },
 } satisfies EnglishCatalog;
 

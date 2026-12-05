@@ -1,0 +1,125 @@
+//! Git lifecycle tests for opt-in conversation worktrees.
+
+use super::*;
+
+use crate::sessions::{create_session_with_options, SessionCreateOptions};
+use std::path::Path;
+use std::process::Command;
+
+fn git(dir: &Path, args: &[&str]) {
+    let output = Command::new("git")
+        .current_dir(dir)
+        .args(args)
+        .output()
+        .unwrap_or_else(|error| panic!("git {}: {error}", args.join(" ")));
+    assert!(
+        output.status.success(),
+        "git {} failed: {}",
+        args.join(" "),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+fn repo(dir: &Path) {
+    std::fs::create_dir_all(dir).unwrap();
+    git(dir, &["init", "-b", "main"]);
+    git(dir, &["config", "user.email", "test@example.com"]);
+    git(dir, &["config", "user.name", "Test"]);
+    std::fs::write(dir.join("README.md"), "base\n").unwrap();
+    git(dir, &["add", "README.md"]);
+    git(dir, &["commit", "-m", "base"]);
+}
+
+fn create(db: &Database, project: &Path) -> crate::sessions::SessionSummary {
+    create_session_with_options(
+        db,
+        SessionCreateOptions {
+            title: Some("Worktree task".into()),
+            project_path: Some(project.to_string_lossy().into_owned()),
+            worktree: true,
+            ..Default::default()
+        },
+    )
+    .unwrap()
+}
+
+#[test]
+fn worktree_lifecycle_merges_into_the_real_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create(&db, &project);
+    let worktree = session.worktree.expect("worktree metadata");
+    assert_eq!(worktree.state, STATE_ACTIVE);
+
+    std::fs::write(Path::new(&worktree.path).join("feature.txt"), "work\n").unwrap();
+    let status = status(&db, &session.id).unwrap().unwrap();
+    assert!(status.files.iter().any(|file| file == "feature.txt"));
+    assert!(status.can_merge);
+    assert!(!Path::new(&project).join("feature.txt").exists());
+
+    let merged = merge(&db, &session.id, "test feature").unwrap();
+    assert_eq!(merged.state, STATE_MERGED);
+    assert_eq!(
+        std::fs::read_to_string(project.join("feature.txt"))
+            .unwrap()
+            .trim(),
+        "work"
+    );
+    assert!(!Path::new(&worktree.path).exists());
+}
+
+#[test]
+fn missing_checkout_is_marked_orphaned_on_boot() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    let db_path = dir.path().join("test.sqlite");
+    let session_id = {
+        let db = Database::open(&db_path).unwrap();
+        let session = create(&db, &project);
+        let worktree = session.worktree.expect("worktree metadata");
+        std::fs::remove_dir_all(&worktree.path).unwrap();
+        session.id
+    };
+
+    let db = Database::open(&db_path).unwrap();
+    let worktree = find(&db, &session_id).unwrap().unwrap();
+    assert_eq!(worktree.state, STATE_ORPHANED);
+}
+
+#[test]
+fn active_worktree_session_cannot_be_moved_to_another_project() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    let other = dir.path().join("other");
+    repo(&project);
+    std::fs::create_dir_all(&other).unwrap();
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create(&db, &project);
+
+    let outcome =
+        crate::sessions::move_session_project(&db, &session.id, other.to_string_lossy().as_ref())
+            .unwrap();
+    assert!(matches!(
+        outcome,
+        crate::sessions::MoveSessionProjectResult::Worktree
+    ));
+}
+
+#[test]
+fn worktree_discard_removes_the_checkout_and_branch() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create(&db, &project);
+    let worktree = session.worktree.expect("worktree metadata");
+    std::fs::write(Path::new(&worktree.path).join("scratch.txt"), "x\n").unwrap();
+
+    let discarded = discard(&db, &session.id).unwrap();
+    assert_eq!(discarded.state, STATE_DISCARDED);
+    assert!(!Path::new(&worktree.path).exists());
+    assert!(!git_ok(&project, &["rev-parse", "--verify", &worktree.branch]).unwrap());
+}
