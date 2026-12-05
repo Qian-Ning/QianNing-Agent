@@ -12,8 +12,8 @@
       applying it will look like.
 
   Geometry rules: one radius scale (12/16/20), one rail gap (12), one tile width
-  (152 desktop / 132 phone). No literal line-heights — the token guard runs on
-  this file.
+  ceiling (152 desktop / 132 phone, fluid down to 120). No literal line-heights —
+  the token guard runs on this file.
 */
 
 .sk-page {
@@ -184,19 +184,20 @@
   color: var(--ds-text-tertiary, var(--ds-text-secondary));
 }
 
+/* A rail must never hide a skin behind a hidden scrollbar. The old rail was a
+   single horizontal strip with its scrollbar suppressed; at the 980px page
+   cap six 152px tiles did not fit, so the last tile sat off-screen and could
+   not be clicked with a mouse. Wrap instead, and let the tiles share the row
+   down to 120px before starting a new one: six tiles become 144px at the
+   desktop cap and still fit on one row, while narrower surfaces wrap cleanly. */
 .sk-rail {
   display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
   gap: 12px;
   margin: 0 -2px;
   padding: 4px 2px 6px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-padding-left: 2px;
-  scroll-snap-type: x proximity;
-}
-
-.sk-rail::-webkit-scrollbar {
-  display: none;
+  overflow: visible;
 }
 
 /* --- tile --- */
@@ -204,10 +205,11 @@
 .sk-tile {
   display: flex;
   width: 152px;
-  flex: 0 0 152px;
+  min-width: 120px;
+  max-width: 152px;
+  flex: 1 1 132px;
   flex-direction: column;
   gap: 6px;
-  scroll-snap-align: start;
 }
 
 .sk-tile-hit {
@@ -1046,14 +1048,13 @@
   bottom: 10px;
 }
 
-/* The rail bleeds off the right edge by design. The fade says "more to the
-   right" instead of leaving a thumbnail looking accidentally clipped. */
+/* Wrapping replaces the old right-edge bleed and fade: there is no hidden
+   remainder to advertise now, and the mask would fade the last visible tile.
+   Keep the same gap and the phone's 132px tile width. */
 :root[data-surface="mobile"] .sk-rail {
   gap: 10px;
-  margin-right: -16px;
-  padding-right: 16px;
-  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0, rgba(0, 0, 0, 1) calc(100% - 52px), rgba(0, 0, 0, 0));
-  mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 0, rgba(0, 0, 0, 1) calc(100% - 52px), rgba(0, 0, 0, 0));
+  margin-right: -2px;
+  padding-right: 2px;
 }
 
 :root[data-surface="mobile"] .sk-tile {
@@ -1233,7 +1234,6 @@
   background: transparent;
   text-align: left;
   cursor: pointer;
-  scroll-snap-align: start;
 }
 
 /* The tile is the photograph's average colour, not a thumbnail: shipping the
