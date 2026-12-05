@@ -239,6 +239,38 @@ export function ConnectionsPage() {
   return <DesktopConnectionsPage />;
 }
 
+/**
+ * The off-switch notice is its own block: the destination page already carries
+ * the list, editor, and dialogs, and this banner owns only one sentence and one
+ * action. Keeping it separate also keeps the page inside the function-length
+ * budget the architecture check enforces.
+ */
+function ConnectionsSwitchOffNotice({ onOpenSettings }: { onOpenSettings: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Panel className="connections-switch-off">
+      <span className="connections-switch-off-icon" aria-hidden>
+        <IconInfo size={16} />
+      </span>
+      <div className="connections-switch-off-copy">
+        <span className="connections-switch-off-title">
+          {t("connections.switchOffTitle")}
+        </span>
+        <span className="connections-switch-off-body">
+          {t("connections.switchOffBody")}
+        </span>
+      </div>
+      <Button
+        className="connections-switch-off-action"
+        size="sm"
+        onClick={onOpenSettings}
+      >
+        {t("connections.openSettings")}
+      </Button>
+    </Panel>
+  );
+}
+
 function DesktopConnectionsPage() {
   const { t } = useTranslation();
   const settings = useAppStore((s) => s.settings);
@@ -482,29 +514,12 @@ function DesktopConnectionsPage() {
         </div>
 
       {!switchOn ? (
-        <Panel className="connections-switch-off">
-          <span className="connections-switch-off-icon" aria-hidden>
-            <IconInfo size={16} />
-          </span>
-          <div className="connections-switch-off-copy">
-            <span className="connections-switch-off-title">
-              {t("connections.switchOffTitle")}
-            </span>
-            <span className="connections-switch-off-body">
-              {t("connections.switchOffBody")}
-            </span>
-          </div>
-          <Button
-            className="connections-switch-off-action"
-            size="sm"
-            onClick={() => {
-              setSettingsTab("ai");
-              setPage("settings");
-            }}
-          >
-            {t("connections.openSettings")}
-          </Button>
-        </Panel>
+        <ConnectionsSwitchOffNotice
+          onOpenSettings={() => {
+            setSettingsTab("ai");
+            setPage("settings");
+          }}
+        />
       ) : null}
 
       {profiles === null ? (
