@@ -10,6 +10,12 @@
 # tag) it builds the release APK with the same script a maintainer would run
 # locally and attaches it under the name the updater looks for.
 #
+# The release workflow calls this as a reusable workflow instead of relying on
+# `release: [published]`: GitHub suppresses that event for releases created by
+# GITHUB_TOKEN, so the release workflow's own `gh release edit --draft=false`
+# never triggered this file. The `release` trigger stays for releases created
+# by a person in the UI; `workflow_call` is the path our tag runs use.
+#
 # The build is signed with the debug keystore the project configures for
 # sideloading, so it needs no signing secret.
 
@@ -18,6 +24,12 @@ name: Android APK
 on:
   release:
     types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag whose APK should be built and attached
+        required: true
+        type: string
   workflow_dispatch:
     inputs:
       tag:

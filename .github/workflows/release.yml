@@ -828,3 +828,17 @@ jobs:
             echo "::warning::withdrawing $feed from $TAG after a failed public audit"
             gh release delete-asset "$TAG" "$feed" --yes || true
           done <<< "$feeds"
+
+  android-apk:
+    name: Build and attach the Android APK
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: publish
+    permissions:
+      contents: write
+    # Reusable call, not a `release: [published]` listener: GitHub suppresses
+    # that event when the release was created with GITHUB_TOKEN (the publish job
+    # above does exactly that), so the separate Android workflow never saw our
+    # tags and 2.5.1 shipped with no APK.
+    uses: ./.github/workflows/android-apk.yml
+    with:
+      tag: ${{ github.ref_name }}
