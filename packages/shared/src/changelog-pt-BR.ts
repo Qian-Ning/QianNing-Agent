@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.5.1",
+    date: "2026-12-05",
+    highlights: [
+      "O aviso de conexões agora tem preenchimento interno de verdade: ícone, texto e botão de ação não ficam mais colados nas bordas.",
+      "A faixa de temas integrados agora quebra em várias linhas em vez de esconder a barra de rolagem; todos os temas continuam visíveis e clicáveis, mesmo em janelas estreitas.",
+      "Cinco novas paletas integradas — Sea Salt, Celadon, Graphite, Dusk e Indigo — levam a grade a doze entradas e preenchem o lado vazio da linha.",
+    ],
+  },
+  {
     version: "2.5.0",
     date: "2026-12-05",
     highlights: [

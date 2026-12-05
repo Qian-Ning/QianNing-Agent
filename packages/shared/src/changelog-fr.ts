@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.5.1",
+    date: "2026-12-05",
+    highlights: [
+      "Le bandeau de connexion a désormais de vraies marges intérieures : l’icône, le texte et le bouton d’action ne touchent plus les bords.",
+      "La rangée de thèmes intégrés passe désormais à la ligne au lieu de masquer sa barre de défilement ; tous les thèmes restent visibles et cliquables, même dans une fenêtre étroite.",
+      "Cinq nouvelles palettes intégrées — Sea Salt, Celadon, Graphite, Dusk et Indigo — portent la grille à douze entrées et remplissent le côté vide de la rangée.",
+    ],
+  },
+  {
     version: "2.5.0",
     date: "2026-12-05",
     highlights: [

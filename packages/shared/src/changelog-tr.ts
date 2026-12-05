@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.5.1",
+    date: "2026-12-05",
+    highlights: [
+      "Bağlantı uyarısı artık gerçek iç boşluğa sahip: simge, metin ve eylem düğmesi kenarlara yapışmıyor.",
+      "Yerleşik tema şeridi artık kaydırma çubuğunu gizlemek yerine alt satıra geçiyor; tüm temalar ekranda kalıyor ve dar pencerelerde de son öğe tıklanabiliyor.",
+      "Beş yeni yerleşik palet — Sea Salt, Celadon, Graphite, Dusk ve Indigo — tema ızgarasını on iki öğeye çıkarıyor ve satırın boş tarafını dolduruyor.",
+    ],
+  },
+  {
     version: "2.5.0",
     date: "2026-12-05",
     highlights: [
