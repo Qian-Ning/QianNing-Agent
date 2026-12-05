@@ -10,6 +10,7 @@ const [
   desktopPackageSource,
   linuxPackageWorkflowSource,
   mirrorToCnbWorkflowSource,
+  androidApkWorkflowSource,
   agentRuntimePackageSource,
   i18nPackageSource,
   pluginSdkPackageSource,
@@ -26,6 +27,7 @@ const [
   read("../package.json"),
   read("../../../.github/workflows/linux-package.yml"),
   read("../../../.github/workflows/mirror-to-cnb.yml"),
+  read("../../../.github/workflows/android-apk.yml"),
   read("../../../packages/agent-runtime/package.json"),
   read("../../../packages/i18n/package.json"),
   read("../../../packages/plugin-sdk/package.json"),
@@ -400,6 +402,27 @@ test("release workflow publishes the Linux ASAR beside installers", () => {
   assert.match(
     releaseAsarScriptSource,
     /QianNing-Agent-\$\{releaseVersion\}-linux-x64\.asar/,
+  );
+});
+
+test("release workflow calls the Android APK lane after publishing", () => {
+  // A release created with GITHUB_TOKEN does not emit `release: [published]`,
+  // so the old listener never ran for our tags. The release workflow must call
+  // the reusable lane directly, after the release exists.
+  assert.match(
+    releaseWorkflowSource,
+    /android-apk:[\s\S]*?needs: publish[\s\S]*?uses: \.\/\.github\/workflows\/android-apk\.yml/,
+    "the release workflow calls the Android APK workflow after publish",
+  );
+  assert.match(
+    androidApkWorkflowSource,
+    /workflow_call:[\s\S]*?tag:[\s\S]*?type: string/,
+    "the Android workflow exposes a reusable tag input",
+  );
+  assert.match(
+    androidApkWorkflowSource,
+    /release:\s+types:\s+\[published\]/,
+    "manual UI releases still trigger the lane",
   );
 });
 
