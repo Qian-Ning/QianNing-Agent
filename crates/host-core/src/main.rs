@@ -56,6 +56,7 @@ mod secrets;
 mod session_collaboration;
 mod session_grants;
 mod session_search;
+mod session_summary;
 mod sessions;
 mod skill_secrets;
 mod state;
@@ -66,6 +67,7 @@ mod turn_queue;
 mod user_skills;
 mod user_subagents;
 mod workspace;
+mod worktree;
 
 use std::sync::Arc;
 use tokio::sync::Mutex;

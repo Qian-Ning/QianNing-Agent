@@ -173,6 +173,7 @@ fn spawn(db: &Database, input: &Value) -> Result<Value> {
             // A spawned worker is created by the host's collaboration path,
             // which names no principal: it stays host-local (ADR 0325).
             owner: None,
+            worktree: false,
         },
     )?;
     db.conn().execute("INSERT INTO session_collaboration_links(session_id,created_by_session_id,plugin_id,created_at) VALUES(?1,?2,?3,?4)",params![created.id,source,plugin,now_ms()])?;

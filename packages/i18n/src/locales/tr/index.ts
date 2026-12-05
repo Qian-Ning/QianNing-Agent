@@ -2774,6 +2774,7 @@ sklm: {
   project: {
     open: "Proje aç",
     openFolder: "Klasörü aç",
+    newIsolatedTask: "Yeni yalıtılmış görev",
     none: "Proje yok",
     clear: "Projeyi temizle",
     title: "Projeler",
@@ -3866,6 +3867,24 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     removedBoth: "{{label}} kaldırıldı: hedef ve host.",
     removedHostOnly: "{{label}} kaldırıldı: yalnızca host.",
     removedTargetOnly: "{{label}} kaldırıldı: yalnızca hedef.",
+  },
+  worktree: {
+    open: "Çalışma ağacı…",
+    title: "Bağımsız çalışma ağacı",
+    branch: "Dal",
+    path: "Checkout",
+    ahead: "İlerideki commit",
+    files: "Değişen dosyalar",
+    none: "Henüz değişen dosya yok.",
+    blocked: "Birleştirme engellendi",
+    hint: "Birleştirme projeye tek bir squash commit yazar. Çakışmalar önce bu checkout içinde çözülür.",
+    merge: "Projeye birleştir",
+    merging: "Birleştiriliyor…",
+    discard: "Çalışma ağacını at",
+    discarding: "Atılıyor…",
+    discardConfirm: "Değişiklikler atılsın mı?",
+    close: "Kapat",
+    missing: "Bu çalışma ağacı artık mevcut değil.",
   },
 } satisfies EnglishCatalog;
 

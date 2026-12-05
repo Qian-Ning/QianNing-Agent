@@ -1,8 +1,9 @@
 # ADR 0353: Per-conversation git worktree isolation
 
-- Status: Accepted for implementation
+- Status: Accepted
 - Date: 2026-12-05
 - Deciders: QianNing Agent maintainers
+- Implementation: schema v28, `crates/host-core/src/worktree.rs`, session worktree RPC, and the project/session menus
 
 ## Context
 

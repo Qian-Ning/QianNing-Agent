@@ -83,6 +83,22 @@ CREATE TABLE session_grants (
   granted_at  INTEGER NOT NULL,
   PRIMARY KEY (session_id, tool_name)
 );
+-- One row per conversation whose files live in an opt-in git worktree
+-- (ADR 0353). `root` stays the real project for grouping and project context;
+-- `path` is the checkout the agent runs in. `state` is active, merged,
+-- discarded, or orphaned; the row is kept after cleanup as an audit trail.
+CREATE TABLE session_worktrees (
+  session_id  TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
+  root        TEXT NOT NULL,
+  path        TEXT NOT NULL,
+  branch      TEXT NOT NULL,
+  base_branch TEXT NOT NULL,
+  base_commit TEXT NOT NULL,
+  state       TEXT NOT NULL DEFAULT 'active',
+  created_at  INTEGER NOT NULL,
+  merged_at   INTEGER
+);
+CREATE INDEX idx_session_worktrees_path ON session_worktrees(path);
 CREATE INDEX idx_sessions_updated ON sessions(updated_at DESC);
 CREATE INDEX idx_sessions_project ON sessions(project_id) WHERE project_id IS NOT NULL;
 CREATE INDEX idx_sessions_deleted ON sessions(deleted_at) WHERE deleted_at IS NOT NULL;

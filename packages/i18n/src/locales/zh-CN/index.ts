@@ -2758,6 +2758,7 @@ sklm: {
   project: {
     open: "打开项目",
     openFolder: "打开文件夹",
+    newIsolatedTask: "新建隔离任务",
     none: "无项目",
     clear: "关闭项目",
     title: "项目",
@@ -3831,6 +3832,24 @@ sklm: {
     removedBoth: "已移除 {{label}}：目标与 Host。",
     removedHostOnly: "已移除 {{label}}：仅 Host。",
     removedTargetOnly: "已移除 {{label}}：仅目标。",
+  },
+  worktree: {
+    open: "工作树…",
+    title: "独立工作树",
+    branch: "分支",
+    path: "检出目录",
+    ahead: "领先提交",
+    files: "更改的文件",
+    none: "还没有更改文件。",
+    blocked: "合并被阻止",
+    hint: "合并会向项目写入一个 squash 提交；冲突先在当前工作树中解决。",
+    merge: "合并到项目",
+    merging: "正在合并…",
+    discard: "丢弃工作树",
+    discarding: "正在丢弃…",
+    discardConfirm: "丢弃更改？",
+    close: "关闭",
+    missing: "此工作树已不存在。",
   },
 } satisfies EnglishCatalog;
 

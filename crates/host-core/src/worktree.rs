@@ -1,0 +1,602 @@
+//! Opt-in per-conversation git worktrees (ADR 0353).
+//!
+//! A worktree is a real checkout of the project at a committed base. The
+//! conversation keeps the project root for grouping and project context, but
+//! the agent runs in this checkout. The module owns the whole lifecycle:
+//! create, status, merge, discard, and cleanup after session deletion.
+//!
+//! This is path-level isolation, not a sandbox. Bash can still write outside
+//! the checkout with an absolute path; the merge path is the only operation
+//! that touches the real project.
+
+use std::path::Path;
+use std::process::Command;
+
+use anyhow::{anyhow, Context, Result};
+use rusqlite::{params, OptionalExtension};
+use serde::{Deserialize, Serialize};
+
+use crate::db::{ms_to_ts, now_ms, Database};
+
+pub const STATE_ACTIVE: &str = "active";
+pub const STATE_MERGED: &str = "merged";
+pub const STATE_DISCARDED: &str = "discarded";
+pub const STATE_ORPHANED: &str = "orphaned";
+
+/// Validate that a project can host a worktree before the session row and its
+/// project row are written. This prevents a non-git folder from leaving an
+/// empty project entry behind when creation fails later.
+pub fn preflight(project_path: &str) -> Result<()> {
+    let root = git_stdout(Path::new(project_path), &["rev-parse", "--show-toplevel"])?;
+    let branch = git_stdout(Path::new(&root), &["rev-parse", "--abbrev-ref", "HEAD"])?;
+    if branch == "HEAD" {
+        return Err(anyhow!(
+            "cannot create a worktree from a detached HEAD; check out a branch first"
+        ));
+    }
+    git_stdout(Path::new(&root), &["rev-parse", "HEAD"])?;
+    Ok(())
+}
+
+/// Create the checkout after the session row exists. A failure deletes the
+/// just-created session so a failed launch does not leave an empty task.
+pub fn attach_session(
+    db: &Database,
+    session_id: &str,
+    project_path: &str,
+) -> Result<SessionWorktree> {
+    match create(db, session_id, project_path) {
+        Ok(worktree) => Ok(worktree),
+        Err(error) => {
+            let _ = db
+                .conn()
+                .execute("DELETE FROM sessions WHERE id = ?1", params![session_id]);
+            Err(error)
+        }
+    }
+}
+
+/// Map the joined summary columns to the optional worktree metadata.
+pub fn from_summary_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Option<SessionWorktree>> {
+    let root: Option<String> = row.get(13)?;
+    Ok(root.map(|root| SessionWorktree {
+        root,
+        path: row.get(14).unwrap_or_default(),
+        branch: row.get(15).unwrap_or_default(),
+        base_branch: row.get(16).unwrap_or_default(),
+        base_commit: row.get(17).unwrap_or_default(),
+        state: row.get(18).unwrap_or_default(),
+        created_at: ms_to_ts(row.get::<_, i64>(19).unwrap_or_default()),
+        merged_at: row
+            .get::<_, Option<i64>>(20)
+            .unwrap_or_default()
+            .map(ms_to_ts),
+    }))
+}
+
+/// A session with a live checkout has a root bound to that checkout's base
+/// repository, so changing projects would leave the worktree detached.
+pub fn blocks_project_move(db: &Database, session_id: &str) -> Result<bool> {
+    Ok(find(db, session_id)?.is_some_and(|worktree| worktree.state == STATE_ACTIVE))
+}
+
+/// Metadata stored for a conversation's checkout. The checkout itself is not
+/// part of SQLite; a missing directory is reported as `orphaned` rather than
+/// silently treated as a normal session.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionWorktree {
+    pub root: String,
+    pub path: String,
+    pub branch: String,
+    pub base_branch: String,
+    pub base_commit: String,
+    pub state: String,
+    pub created_at: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub merged_at: Option<String>,
+}
+
+/// Read-only status shown before merge or discard.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorktreeStatus {
+    pub worktree: SessionWorktree,
+    /// Files changed relative to the base commit, including uncommitted work.
+    pub files: Vec<String>,
+    /// Commits on the worktree branch that are not on the base commit.
+    pub ahead: i64,
+    /// The user's real project has uncommitted changes.
+    pub project_dirty: bool,
+    /// The project is not on the branch the worktree was based on.
+    pub project_branch_mismatch: bool,
+    /// The session has a running turn and must not be merged or discarded.
+    pub session_running: bool,
+    pub can_merge: bool,
+    /// Human-readable reason when `can_merge` is false.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub blocked_reason: Option<String>,
+}
+
+/// Create a checkout for `session_id` and persist its metadata.
+///
+/// The session row may not exist yet. On any failure the checkout is removed
+/// and the metadata row is not written; a half-created worktree must never
+/// survive a failed session creation.
+pub fn create(db: &Database, session_id: &str, project_path: &str) -> Result<SessionWorktree> {
+    let root = git_stdout(Path::new(project_path), &["rev-parse", "--show-toplevel"])?;
+    let base_branch = git_stdout(Path::new(&root), &["rev-parse", "--abbrev-ref", "HEAD"])?;
+    let base_commit = git_stdout(Path::new(&root), &["rev-parse", "HEAD"])?;
+    if base_branch == "HEAD" {
+        return Err(anyhow!(
+            "cannot create a worktree from a detached HEAD; check out a branch first"
+        ));
+    }
+    let branch = branch_name(&root, session_id);
+    let path = db.data_dir.join("worktrees").join(session_id);
+    if path.exists() {
+        return Err(anyhow!("worktree path already exists: {}", path.display()));
+    }
+    std::fs::create_dir_all(db.data_dir.join("worktrees")).with_context(|| {
+        format!(
+            "create worktree parent {}",
+            db.data_dir.join("worktrees").display()
+        )
+    })?;
+
+    let created = (|| -> Result<SessionWorktree> {
+        git_stdout(
+            Path::new(&root),
+            &[
+                "worktree",
+                "add",
+                "-b",
+                &branch,
+                path.to_str()
+                    .ok_or_else(|| anyhow!("non-UTF-8 worktree path"))?,
+                &base_commit,
+            ],
+        )?;
+        let worktree = SessionWorktree {
+            root: root.clone(),
+            path: path.to_string_lossy().into_owned(),
+            branch,
+            base_branch,
+            base_commit,
+            state: STATE_ACTIVE.to_string(),
+            created_at: ms_to_ts(now_ms()),
+            merged_at: None,
+        };
+        insert_row(db, session_id, &worktree)?;
+        Ok(worktree)
+    })();
+
+    if created.is_err() {
+        let _ = remove_checkout(
+            Path::new(&root),
+            Path::new(&path),
+            Some(&branch_name(&root, session_id)),
+        );
+    }
+    created
+}
+
+/// Load the worktree row for a session. The row is kept after cleanup as an
+/// audit trail, so callers must check `state` before acting.
+pub fn find(db: &Database, session_id: &str) -> Result<Option<SessionWorktree>> {
+    db.conn()
+        .prepare_cached(
+            "SELECT root, path, branch, base_branch, base_commit, state, created_at, merged_at
+             FROM session_worktrees WHERE session_id = ?1",
+        )?
+        .query_row(params![session_id], row_to_worktree)
+        .optional()
+        .map_err(Into::into)
+}
+
+/// Status for the worktree panel and merge preflight.
+pub fn status(db: &Database, session_id: &str) -> Result<Option<WorktreeStatus>> {
+    let Some(mut worktree) = find(db, session_id)? else {
+        return Ok(None);
+    };
+    let checkout = Path::new(&worktree.path);
+    if worktree.state == STATE_ACTIVE && !checkout.is_dir() {
+        mark_state(db, session_id, STATE_ORPHANED)?;
+        worktree.state = STATE_ORPHANED.to_string();
+    }
+
+    let files = changed_files(checkout, &worktree.base_commit).unwrap_or_default();
+    let ahead = checkout_ahead(checkout, &worktree.base_commit).unwrap_or(0);
+    let project_dirty = project_dirty(Path::new(&worktree.root)).unwrap_or(false);
+    let project_branch = git_stdout(
+        Path::new(&worktree.root),
+        &["rev-parse", "--abbrev-ref", "HEAD"],
+    )
+    .unwrap_or_default();
+    let project_branch_mismatch = project_branch != worktree.base_branch;
+    let session_running = crate::sessions::session_has_running_turn(db, session_id)?;
+
+    let blocked_reason = if worktree.state != STATE_ACTIVE {
+        Some(format!("worktree is {}", worktree.state))
+    } else if !checkout.is_dir() {
+        Some("worktree checkout is missing".to_string())
+    } else if session_running {
+        Some("stop the running turn before merging".to_string())
+    } else if project_dirty {
+        Some("the project has uncommitted changes".to_string())
+    } else if project_branch_mismatch {
+        Some(format!(
+            "project is on {}; worktree was based on {}",
+            project_branch, worktree.base_branch
+        ))
+    } else {
+        None
+    };
+
+    Ok(Some(WorktreeStatus {
+        files,
+        ahead,
+        project_dirty,
+        project_branch_mismatch,
+        session_running,
+        can_merge: blocked_reason.is_none(),
+        blocked_reason,
+        worktree,
+    }))
+}
+
+/// Merge the checkout into the real project using a squash commit.
+///
+/// Preconditions are checked before the project is touched. The base branch is
+/// merged into the worktree first; a conflict there leaves the project alone.
+/// Only after that does the project receive a squash merge. On a project
+/// conflict the merge is aborted and the worktree is preserved.
+pub fn merge(db: &Database, session_id: &str, message: &str) -> Result<SessionWorktree> {
+    let status = status(db, session_id)?.ok_or_else(|| anyhow!("session has no worktree"))?;
+    if let Some(reason) = status.blocked_reason {
+        return Err(anyhow!(reason));
+    }
+    let worktree = status.worktree;
+
+    // Checkpoint uncommitted work so the merge has a commit to reason about.
+    checkpoint(Path::new(&worktree.path), message)?;
+
+    // Bring the worktree up to the current base first. Conflicts stay in the
+    // worktree and the real project is not touched yet.
+    let merge_base = git_stdout(
+        Path::new(&worktree.path),
+        &[
+            "-c",
+            "user.name=QianNing Agent",
+            "-c",
+            "user.email=worktree@qianning.local",
+            "merge",
+            "--no-edit",
+            &worktree.base_branch,
+        ],
+    );
+    if let Err(error) = merge_base {
+        let conflicts = git_stdout(
+            Path::new(&worktree.path),
+            &["diff", "--name-only", "--diff-filter=U"],
+        )
+        .unwrap_or_default();
+        return Err(anyhow!(
+            "worktree could not absorb the latest base branch: {error}{}",
+            if conflicts.is_empty() {
+                String::new()
+            } else {
+                format!(" (conflicts: {conflicts})")
+            }
+        ));
+    }
+
+    // Squash the worktree into the project. This is the only write to the real
+    // project, and a conflict is aborted before any commit is created.
+    let squash = git_stdout(
+        Path::new(&worktree.root),
+        &["merge", "--squash", &worktree.branch],
+    );
+    if let Err(error) = squash {
+        let _ = git_stdout(Path::new(&worktree.root), &["merge", "--abort"]);
+        let _ = git_stdout(Path::new(&worktree.root), &["reset", "--merge"]);
+        return Err(anyhow!("project merge failed: {error}"));
+    }
+
+    let commit_message = if message.trim().is_empty() {
+        format!("merge worktree {}", worktree.branch)
+    } else {
+        message.trim().to_string()
+    };
+    // A base merge with no file changes is already a no-op for the project.
+    if git_ok(Path::new(&worktree.root), &["diff", "--cached", "--quiet"])? {
+        remove_checkout(
+            Path::new(&worktree.root),
+            Path::new(&worktree.path),
+            Some(&worktree.branch),
+        )?;
+        mark_state_with_merge_time(db, session_id, STATE_MERGED)?;
+        let mut merged = worktree;
+        merged.state = STATE_MERGED.to_string();
+        merged.merged_at = Some(ms_to_ts(now_ms()));
+        return Ok(merged);
+    }
+    let commit = git_stdout(
+        Path::new(&worktree.root),
+        &[
+            "-c",
+            "user.name=QianNing Agent",
+            "-c",
+            "user.email=worktree@qianning.local",
+            "commit",
+            "-m",
+            &commit_message,
+        ],
+    );
+    if let Err(error) = commit {
+        let _ = git_stdout(Path::new(&worktree.root), &["reset", "--merge"]);
+        return Err(anyhow!("project commit failed: {error}"));
+    }
+
+    remove_checkout(
+        Path::new(&worktree.root),
+        Path::new(&worktree.path),
+        Some(&worktree.branch),
+    )?;
+    mark_state_with_merge_time(db, session_id, STATE_MERGED)?;
+    let mut merged = worktree;
+    merged.state = STATE_MERGED.to_string();
+    merged.merged_at = Some(ms_to_ts(now_ms()));
+    Ok(merged)
+}
+
+/// Remove the checkout and branch. Refuses while a turn is running.
+pub fn discard(db: &Database, session_id: &str) -> Result<SessionWorktree> {
+    let worktree = find(db, session_id)?.ok_or_else(|| anyhow!("session has no worktree"))?;
+    if worktree.state != STATE_ACTIVE && worktree.state != STATE_ORPHANED {
+        return Ok(worktree);
+    }
+    if crate::sessions::session_has_running_turn(db, session_id)? {
+        return Err(anyhow!("stop the running turn before discarding"));
+    }
+    remove_checkout(
+        Path::new(&worktree.root),
+        Path::new(&worktree.path),
+        Some(&worktree.branch),
+    )?;
+    mark_state(db, session_id, STATE_DISCARDED)?;
+    let mut discarded = worktree;
+    discarded.state = STATE_DISCARDED.to_string();
+    Ok(discarded)
+}
+
+/// Best-effort cleanup used when a session is deleted. Errors are logged by
+/// the caller; they must not prevent the session row from being removed.
+pub fn remove_for_session(db: &Database, session_id: &str) {
+    let Ok(Some(worktree)) = find(db, session_id) else {
+        return;
+    };
+    if worktree.state == STATE_ACTIVE || worktree.state == STATE_ORPHANED {
+        let _ = remove_checkout(
+            Path::new(&worktree.root),
+            Path::new(&worktree.path),
+            Some(&worktree.branch),
+        );
+    }
+}
+
+/// Mark active rows whose checkout disappeared as orphaned. This is a boot
+/// repair, so it never deletes a branch: a path can be temporarily unavailable
+/// (an unmounted drive or a moved data directory), and guessing would destroy
+/// work the user still expects to find.
+pub fn sweep_orphans(db: &Database) -> Result<()> {
+    let mut stmt = db
+        .conn()
+        .prepare_cached("SELECT session_id, path FROM session_worktrees WHERE state = ?1")?;
+    let rows = stmt.query_map(params![STATE_ACTIVE], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+    })?;
+    for row in rows {
+        let (session_id, path) = row?;
+        if !Path::new(&path).is_dir() {
+            mark_state(db, &session_id, STATE_ORPHANED)?;
+        }
+    }
+    Ok(())
+}
+
+fn insert_row(db: &Database, session_id: &str, worktree: &SessionWorktree) -> Result<()> {
+    db.conn()
+        .prepare_cached(
+            "INSERT INTO session_worktrees
+                (session_id, root, path, branch, base_branch, base_commit, state, created_at, merged_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, NULL)",
+        )?
+        .execute(params![
+            session_id,
+            worktree.root,
+            worktree.path,
+            worktree.branch,
+            worktree.base_branch,
+            worktree.base_commit,
+            worktree.state,
+            now_ms(),
+        ])?;
+    Ok(())
+}
+
+fn mark_state(db: &Database, session_id: &str, state: &str) -> Result<()> {
+    db.conn()
+        .prepare_cached("UPDATE session_worktrees SET state = ?1 WHERE session_id = ?2")?
+        .execute(params![state, session_id])?;
+    Ok(())
+}
+
+fn mark_state_with_merge_time(db: &Database, session_id: &str, state: &str) -> Result<()> {
+    db.conn()
+        .prepare_cached(
+            "UPDATE session_worktrees SET state = ?1, merged_at = ?2 WHERE session_id = ?3",
+        )?
+        .execute(params![state, now_ms(), session_id])?;
+    Ok(())
+}
+
+fn row_to_worktree(row: &rusqlite::Row<'_>) -> rusqlite::Result<SessionWorktree> {
+    let created_at: i64 = row.get(6)?;
+    let merged_at: Option<i64> = row.get(7)?;
+    Ok(SessionWorktree {
+        root: row.get(0)?,
+        path: row.get(1)?,
+        branch: row.get(2)?,
+        base_branch: row.get(3)?,
+        base_commit: row.get(4)?,
+        state: row.get(5)?,
+        created_at: ms_to_ts(created_at),
+        merged_at: merged_at.map(ms_to_ts),
+    })
+}
+
+fn checkpoint(checkout: &Path, message: &str) -> Result<()> {
+    git_stdout(checkout, &["add", "-A"])?;
+    let has_staged = !git_ok(checkout, &["diff", "--cached", "--quiet"])?;
+    if has_staged {
+        let commit_message = if message.trim().is_empty() {
+            "checkpoint before merge"
+        } else {
+            message.trim()
+        };
+        git_stdout(
+            checkout,
+            &[
+                "-c",
+                "user.name=QianNing Agent",
+                "-c",
+                "user.email=worktree@qianning.local",
+                "commit",
+                "-m",
+                commit_message,
+            ],
+        )?;
+    }
+    Ok(())
+}
+
+fn changed_files(checkout: &Path, base_commit: &str) -> Result<Vec<String>> {
+    let mut files = git_stdout(checkout, &["diff", "--name-only", base_commit])?
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .map(ToOwned::to_owned)
+        .collect::<Vec<_>>();
+    files.extend(
+        git_stdout(checkout, &["ls-files", "--others", "--exclude-standard"])?
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty())
+            .map(ToOwned::to_owned),
+    );
+    files.sort();
+    files.dedup();
+    Ok(files)
+}
+
+fn checkout_ahead(checkout: &Path, base_commit: &str) -> Result<i64> {
+    let output = git_stdout(
+        checkout,
+        &["rev-list", "--count", &format!("{base_commit}..HEAD")],
+    )?;
+    output
+        .trim()
+        .parse::<i64>()
+        .context("parse worktree ahead count")
+}
+
+fn project_dirty(root: &Path) -> Result<bool> {
+    Ok(
+        !git_stdout(root, &["status", "--porcelain", "--untracked-files=all"])?
+            .trim()
+            .is_empty(),
+    )
+}
+
+fn branch_name(root: &str, session_id: &str) -> String {
+    let project_slug = Path::new(root)
+        .file_name()
+        .and_then(|name| name.to_str())
+        .map(slug)
+        .map(|slug| slug.chars().take(40).collect::<String>())
+        .filter(|slug| !slug.is_empty())
+        .unwrap_or_else(|| "task".to_string());
+    let short = session_id.get(..8).unwrap_or(session_id);
+    format!("qianning/worktree-{project_slug}-{short}")
+}
+
+fn slug(value: &str) -> String {
+    value
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() {
+                c.to_ascii_lowercase()
+            } else {
+                '-'
+            }
+        })
+        .collect::<String>()
+        .trim_matches('-')
+        .to_string()
+}
+
+fn remove_checkout(root: &Path, path: &Path, branch: Option<&str>) -> Result<()> {
+    let removed = if path.exists() {
+        git_stdout(
+            root,
+            &[
+                "worktree",
+                "remove",
+                "--force",
+                path.to_string_lossy().as_ref(),
+            ],
+        )
+    } else {
+        git_stdout(root, &["worktree", "prune"])
+    };
+    removed?;
+    if let Some(branch) = branch {
+        let _ = git_ok(root, &["branch", "-D", branch]);
+    }
+    Ok(())
+}
+
+fn git_stdout(cwd: &Path, args: &[&str]) -> Result<String> {
+    let output = Command::new("git")
+        .current_dir(cwd)
+        .args(args)
+        .output()
+        .with_context(|| format!("run git {} in {}", args.join(" "), cwd.display()))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        return Err(anyhow!(
+            "git {} failed in {}: {}{}{}",
+            args.join(" "),
+            cwd.display(),
+            stderr.trim(),
+            if stderr.trim().is_empty() { "" } else { " " },
+            stdout.trim()
+        ));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+}
+
+fn git_ok(cwd: &Path, args: &[&str]) -> Result<bool> {
+    let output = Command::new("git")
+        .current_dir(cwd)
+        .args(args)
+        .output()
+        .with_context(|| format!("run git {} in {}", args.join(" "), cwd.display()))?;
+    Ok(output.status.success())
+}
+
+#[cfg(test)]
+#[path = "worktree_tests.rs"]
+mod tests;

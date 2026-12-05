@@ -2788,6 +2788,7 @@ sklm: {
   project: {
     open: "Open project",
     openFolder: "Open folder",
+    newIsolatedTask: "New isolated task",
     none: "No project",
     clear: "Clear project",
     title: "Projects",
@@ -3882,6 +3883,24 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     removedBoth: "{{label}} removed: target and host.",
     removedHostOnly: "{{label}} removed: host only.",
     removedTargetOnly: "{{label}} removed: target only.",
+  },
+  worktree: {
+    open: "Worktree…",
+    title: "Independent worktree",
+    branch: "Branch",
+    path: "Checkout",
+    ahead: "Commits ahead",
+    files: "Changed files",
+    none: "No changed files yet.",
+    blocked: "Merge blocked",
+    hint: "Merging writes one squash commit to the project. Conflicts are resolved in this checkout first.",
+    merge: "Merge into project",
+    merging: "Merging…",
+    discard: "Discard worktree",
+    discarding: "Discarding…",
+    discardConfirm: "Discard changes?",
+    close: "Close",
+    missing: "This worktree is no longer present.",
   },
 } as const;
 

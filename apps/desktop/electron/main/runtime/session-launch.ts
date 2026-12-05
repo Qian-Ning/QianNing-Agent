@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import {
   ErrorCodes as SharedErrorCodes,
@@ -94,6 +95,16 @@ export function redactionLaunchParams(
   return settings.redaction?.enabled === true ? { dir: join(dataDir, "redaction") } : undefined;
 }
 
+function sessionWorkingPath(
+  session: { worktree?: { state?: string; path?: string } },
+  projectPath: string | undefined,
+): string | undefined {
+  return session.worktree?.state === "active" && session.worktree.path
+    && existsSync(session.worktree.path)
+    ? session.worktree.path
+    : projectPath;
+}
+
 export function createSessionLaunchRuntime({
   runtimeState,
   logger,
@@ -135,7 +146,6 @@ export function createSessionLaunchRuntime({
       return [];
     }
   }
-
   /** The user's own skills, filtered to the ones a session on this project sees. */
   async function activeUserSkills(
     projectPath: string | undefined,
@@ -397,6 +407,7 @@ export function createSessionLaunchRuntime({
       typeof session.projectPath === "string" && session.projectPath.trim()
         ? session.projectPath.trim()
         : undefined;
+    const workingPath = sessionWorkingPath(session, projectPath);
     // Persona precedence: the conversation's own prompt (schema v20) if it
     // sets one, otherwise the built-in default. The conversation prompt is the
     // only editable persona scope; a blank or whitespace-only value means "no
@@ -637,7 +648,7 @@ export function createSessionLaunchRuntime({
     return {
       providerId: provider.id,
       modelId,
-      projectPath,
+      projectPath: workingPath,
       sidecarParams: {
         sessionId,
         mode: normalizeMode(
@@ -651,7 +662,7 @@ export function createSessionLaunchRuntime({
         commandShell,
         scratchDir: join(dataDir, "scratch", sessionId),
         attachmentsDir: join(dataDir, "attachments"),
-        projectPath,
+        projectPath: workingPath,
         systemPrompt,
         projectMemory,
         workspaceRootsGuide,

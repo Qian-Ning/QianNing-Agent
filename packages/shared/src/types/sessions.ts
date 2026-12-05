@@ -23,6 +23,37 @@ export type SessionCapabilities = {
   canRefresh: boolean;
 };
 
+/**
+ * Opt-in git checkout metadata for one conversation (ADR 0353).
+ *
+ * `root` stays the real project for grouping and project context; `path` is
+ * the checkout the agent runs in. `state` is `active`, `merged`, `discarded`,
+ * or `orphaned`. A non-active state means the checkout is gone and the session
+ * falls back to `projectPath`.
+ */
+export type SessionWorktree = {
+  root: string;
+  path: string;
+  branch: string;
+  baseBranch: string;
+  baseCommit: string;
+  state: "active" | "merged" | "discarded" | "orphaned";
+  createdAt: string;
+  mergedAt?: string;
+};
+
+/** Merge/discard preflight for an opt-in worktree (ADR 0353). */
+export type WorktreeStatus = {
+  worktree: SessionWorktree;
+  files: string[];
+  ahead: number;
+  projectDirty: boolean;
+  projectBranchMismatch: boolean;
+  sessionRunning: boolean;
+  canMerge: boolean;
+  blockedReason?: string;
+};
+
 export type SessionSummary = {
   id: string;
   /** Which app owns this session's transcript. Omitted means `desktop`. */
@@ -35,6 +66,8 @@ export type SessionSummary = {
   /** Number of messages in the current canonical transcript. */
   messageCount: number;
   projectPath?: string;
+  /** Present only for an opt-in worktree session (ADR 0353). */
+  worktree?: SessionWorktree;
   modelId?: string;
   providerId?: string;
   mode: Mode;

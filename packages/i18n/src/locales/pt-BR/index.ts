@@ -2731,6 +2731,7 @@ export const ptBR = {
   project: {
     open: "Abrir projeto",
     openFolder: "Abrir pasta",
+    newIsolatedTask: "Nova tarefa isolada",
     none: "Sem projeto",
     clear: "Limpar projeto",
     title: "Projetos",
@@ -3799,6 +3800,24 @@ export const ptBR = {
     removedBoth: "{{label}} removido: destino e host.",
     removedHostOnly: "{{label}} removido: apenas host.",
     removedTargetOnly: "{{label}} removido: apenas destino.",
+  },
+  worktree: {
+    open: "Worktree…",
+    title: "Worktree independente",
+    branch: "Branch",
+    path: "Checkout",
+    ahead: "Commits à frente",
+    files: "Arquivos alterados",
+    none: "Nenhum arquivo alterado ainda.",
+    blocked: "Merge bloqueado",
+    hint: "O merge grava um commit squash no projeto. Conflitos são resolvidos primeiro neste checkout.",
+    merge: "Mesclar no projeto",
+    merging: "Mesclando…",
+    discard: "Descartar worktree",
+    discarding: "Descartando…",
+    discardConfirm: "Descartar alterações?",
+    close: "Fechar",
+    missing: "Este worktree não existe mais.",
   },
 } satisfies EnglishCatalog;
 

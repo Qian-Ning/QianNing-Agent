@@ -11,6 +11,9 @@ use std::sync::{Mutex, OnceLock};
 
 use crate::transcripts::{self, CompactionRecord, MessageRecord, RevisionRecord};
 
+pub(crate) use crate::session_summary::summary_from_row;
+pub use crate::session_summary::SessionSummary;
+
 mod fork_files;
 mod model_system;
 mod usage;
@@ -54,7 +57,7 @@ pub fn is_valid_thinking_level(level: &str) -> bool {
     THINKING_LEVELS.contains(&level)
 }
 
-fn default_thinking_level() -> String {
+pub(crate) fn default_thinking_level() -> String {
     "off".to_string()
 }
 
@@ -66,7 +69,7 @@ pub fn is_valid_permission_mode(mode: &str) -> bool {
     PERMISSION_MODES.contains(&mode)
 }
 
-fn default_permission_mode() -> String {
+pub(crate) fn default_permission_mode() -> String {
     "inherit".to_string()
 }
 
@@ -90,43 +93,6 @@ fn validate_thinking_level(level: &str) -> Result<()> {
             THINKING_LEVELS.join(", ")
         ))
     }
-}
-
-/// Wire format is unchanged from v1: RFC3339 timestamps, `projectPath`
-/// resolved from the projects table, flat tool fields on messages. Storage is
-/// schema v7 (D119): transcript content lives in per-session JSONL files and
-/// SQLite keeps session metadata plus per-message index rows (`seq`, `text`
-/// for FTS, promoted filter columns).
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct SessionSummary {
-    pub id: String,
-    pub title: String,
-    /// Number of messages in the current canonical transcript. This is the
-    /// current value of the session's last_seq allocator after rewrites.
-    #[serde(default)]
-    pub message_count: i64,
-    pub project_path: Option<String>,
-    pub model_id: Option<String>,
-    pub provider_id: Option<String>,
-    pub mode: String,
-    #[serde(default = "default_thinking_level")]
-    pub thinking_level: String,
-    #[serde(default = "default_permission_mode")]
-    pub permission_mode: String,
-    /// Per-conversation system prompt. `None` keeps the built-in persona (or a
-    /// project/global `SYSTEM.md`); a value replaces the persona for this
-    /// session's turns only.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub system_prompt: Option<String>,
-    /// The owning principal's `subject` (ADR 0325). `None` means the row has no
-    /// recorded owner — it predates the column or a path created it without
-    /// naming a principal — and is admitted only to a principal holding the
-    /// `owner` role.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub owner: Option<String>,
-    pub updated_at: String,
-    pub created_at: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1180,27 +1146,12 @@ fn session_created_at(db: &Database, session_id: &str) -> Result<String> {
 const SUMMARY_SELECT: &str =
     "SELECT s.id, s.title, s.last_seq, p.path, s.model_id, s.provider_id, s.mode,
             s.thinking_level, s.permission_mode, s.system_prompt, s.updated_at, s.created_at,
-            s.owner
+            s.owner,
+            w.root, w.path, w.branch, w.base_branch, w.base_commit, w.state,
+            w.created_at, w.merged_at
      FROM sessions s LEFT JOIN projects p ON p.id = s.project_id
+     LEFT JOIN session_worktrees w ON w.session_id = s.id
      WHERE s.deleted_at IS NULL";
-
-pub(crate) fn summary_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<SessionSummary> {
-    Ok(SessionSummary {
-        id: row.get(0)?,
-        title: row.get(1)?,
-        message_count: row.get(2)?,
-        project_path: row.get(3)?,
-        model_id: row.get(4)?,
-        provider_id: row.get(5)?,
-        mode: row.get(6)?,
-        thinking_level: row.get(7)?,
-        permission_mode: row.get(8)?,
-        system_prompt: row.get(9)?,
-        updated_at: ms_to_ts(row.get(10)?),
-        created_at: ms_to_ts(row.get(11)?),
-        owner: row.get(12)?,
-    })
-}
 
 // ---- sessions ---------------------------------------------------------------
 
@@ -1276,6 +1227,8 @@ pub struct SessionCreateOptions {
     pub system_prompt: Option<String>,
     /// The owning principal's `subject` (ADR 0325); `None` records no owner.
     pub owner: Option<String>,
+    /// Create an opt-in git worktree and run the conversation there (ADR 0353).
+    pub worktree: bool,
 }
 
 pub fn create_session_with_thinking(
@@ -1299,6 +1252,7 @@ pub fn create_session_with_thinking(
             permission_mode: None,
             system_prompt: None,
             owner: None,
+            worktree: false,
         },
     )
 }
@@ -1322,6 +1276,7 @@ pub fn create_session_with_options(
         permission_mode,
         system_prompt,
         owner,
+        worktree,
     } = options;
     let now = now_ms();
     let id = Uuid::new_v4().to_string();
@@ -1333,6 +1288,13 @@ pub fn create_session_with_options(
     validate_permission_mode(&permission_mode)?;
     let system_prompt = normalize_session_system_prompt(system_prompt.as_deref())?;
     let owner = normalize_session_owner(owner.as_deref());
+    if worktree {
+        let path = project_path
+            .as_deref()
+            .filter(|path| !path.trim().is_empty())
+            .ok_or_else(|| anyhow!("a worktree session needs a project path"))?;
+        crate::worktree::preflight(path)?;
+    }
     let project_id = match project_path
         .as_deref()
         .filter(|path| !path.trim().is_empty())
@@ -1344,6 +1306,9 @@ pub fn create_session_with_options(
         Some(id) => db.project_path(id)?,
         None => None,
     };
+    if worktree && project_path.is_none() {
+        return Err(anyhow!("a worktree session needs a project path"));
+    }
     db.conn()
         .prepare_cached(
             "INSERT INTO sessions (
@@ -1364,6 +1329,15 @@ pub fn create_session_with_options(
             owner,
             now
         ])?;
+    let created_worktree = if worktree {
+        Some(crate::worktree::attach_session(
+            db,
+            &id,
+            project_path.as_deref().unwrap_or_default(),
+        )?)
+    } else {
+        None
+    };
     Ok(SessionSummary {
         id,
         title,
@@ -1376,6 +1350,7 @@ pub fn create_session_with_options(
         permission_mode,
         system_prompt,
         owner,
+        worktree: created_worktree,
         updated_at: ms_to_ts(now),
         created_at: ms_to_ts(now),
     })
@@ -1855,6 +1830,7 @@ pub fn fork_session_through(
         permission_mode: source.summary.permission_mode,
         system_prompt: source.summary.system_prompt,
         owner: None,
+        worktree: None,
         updated_at: created_at.clone(),
         created_at,
     };
@@ -1940,6 +1916,9 @@ pub fn configure_session_with_thinking(
 }
 
 pub fn delete_session(db: &Database, id: &str) -> Result<bool> {
+    // The checkout is outside SQLite, so remove it before the row cascade
+    // (ADR 0353). A cleanup failure must not strand the session row.
+    crate::worktree::remove_for_session(db, id);
     let n = db
         .conn()
         .prepare_cached("DELETE FROM sessions WHERE id = ?1")?
@@ -1980,6 +1959,7 @@ pub enum MoveSessionProjectResult {
     Moved(Box<SessionSummary>),
     NotFound,
     Busy,
+    Worktree,
 }
 
 /// Move an idle session to another project.
@@ -1999,6 +1979,9 @@ pub fn move_session_project(
     }
     if session_has_running_turn(db, id)? {
         return Ok(MoveSessionProjectResult::Busy);
+    }
+    if crate::worktree::blocks_project_move(db, id)? {
+        return Ok(MoveSessionProjectResult::Worktree);
     }
     let project_id = db.ensure_project(project_path, false)?;
     db.conn()
@@ -5137,6 +5120,7 @@ mod tests {
             permission_mode: "inherit".into(),
             system_prompt: None,
             owner: None,
+            worktree: None,
             created_at: "2025-01-01T00:00:00Z".into(),
             updated_at: "2025-01-02T00:00:00Z".into(),
         };
@@ -5189,6 +5173,7 @@ mod tests {
             permission_mode: "inherit".into(),
             system_prompt: None,
             owner: None,
+            worktree: None,
             created_at: "2025-01-01T00:00:00Z".into(),
             updated_at: "2025-01-01T00:00:00Z".into(),
         };
@@ -5939,6 +5924,7 @@ mod tests {
             permission_mode: "inherit".into(),
             system_prompt: None,
             owner: None,
+            worktree: None,
             created_at: "2025-01-01T00:00:00Z".into(),
             updated_at: "2025-01-01T00:00:00Z".into(),
         };
