@@ -3898,6 +3898,8 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     none: "No changed files yet.",
     blocked: "Merge blocked",
     hint: "Merging writes one squash commit to the project. Conflicts are resolved in this checkout first.",
+    mergeMessage: "Merge commit message",
+    mergeMessagePlaceholder: "Optional; defaults to the session title.",
     diff: "Show diff",
     hideDiff: "Hide diff",
     diffLoading: "Loading diff…",

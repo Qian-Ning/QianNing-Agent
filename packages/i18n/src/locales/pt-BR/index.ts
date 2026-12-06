@@ -3815,6 +3815,8 @@ export const ptBR = {
     none: "Nenhum arquivo alterado ainda.",
     blocked: "Merge bloqueado",
     hint: "O merge grava um commit squash no projeto. Conflitos são resolvidos primeiro neste checkout.",
+    mergeMessage: "Mensagem do commit de merge",
+    mergeMessagePlaceholder: "Opcional; usa o título da sessão por padrão.",
     diff: "Mostrar diff",
     hideDiff: "Ocultar diff",
     diffLoading: "Carregando diff…",

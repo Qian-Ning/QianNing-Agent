@@ -3852,6 +3852,8 @@ sklm: {
     "none": "Aucun fichier modifié pour l’instant.",
     "blocked": "Fusion bloquée",
     "hint": "La fusion écrit un commit squash dans le projet. Les conflits sont d’abord résolus dans ce checkout.",
+    "mergeMessage": "Message du commit de fusion",
+    "mergeMessagePlaceholder": "Facultatif ; utilise le titre de la session par défaut.",
     "diff": "Afficher le diff",
     "hideDiff": "Masquer le diff",
     "diffLoading": "Chargement du diff…",

@@ -37,7 +37,7 @@ test("the project menu creates an isolated session", () => {
 test("the worktree dialog gates merge on host status", () => {
   assert.match(dialog, /api\s*\.worktreeStatus\(session\.id\)/);
   assert.match(dialog, /disabled=\{busy \|\| !status\?\.canMerge\}/);
-  assert.match(dialog, /api\.mergeWorktree\(session\.id\)/);
+  assert.match(dialog, /api\.mergeWorktree\(session\.id, mergeMessage\.trim\(\) \|\| undefined\)/);
   assert.match(dialog, /api\.discardWorktree\(session\.id\)/);
   assert.match(dialog, /api\.openWorktree\(sessionId\)/);
   assert.match(dialog, /api\.prepareWorktree\(sessionId\)/);

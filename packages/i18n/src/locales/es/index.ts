@@ -3852,6 +3852,8 @@ sklm: {
     "none": "Aún no hay archivos modificados.",
     "blocked": "Fusión bloqueada",
     "hint": "La fusión escribe un commit squash en el proyecto. Los conflictos se resuelven primero en este checkout.",
+    "mergeMessage": "Mensaje del commit de merge",
+    "mergeMessagePlaceholder": "Opcional; usa el título de la sesión por defecto.",
     "diff": "Mostrar diff",
     "hideDiff": "Ocultar diff",
     "diffLoading": "Cargando diff…",

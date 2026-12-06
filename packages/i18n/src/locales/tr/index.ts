@@ -3882,6 +3882,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     none: "Henüz değişen dosya yok.",
     blocked: "Birleştirme engellendi",
     hint: "Birleştirme projeye tek bir squash commit yazar. Çakışmalar önce bu checkout içinde çözülür.",
+    mergeMessage: "Birleştirme commit mesajı",
+    mergeMessagePlaceholder: "İsteğe bağlı; varsayılan olarak oturum başlığı kullanılır.",
     diff: "Farkı göster",
     hideDiff: "Farkı gizle",
     diffLoading: "Fark yükleniyor…",

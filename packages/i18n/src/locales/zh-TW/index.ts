@@ -3845,6 +3845,8 @@ sklm: {
     none: "還沒有變更檔案。",
     blocked: "合併被封鎖",
     hint: "合併會向專案寫入一個 squash 提交；衝突先在目前工作樹中解決。",
+    mergeMessage: "合併提交訊息",
+    mergeMessagePlaceholder: "可選；預設使用工作階段標題。",
     diff: "檢視差異",
     hideDiff: "隱藏差異",
     diffLoading: "正在載入差異…",

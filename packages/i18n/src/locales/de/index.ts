@@ -3852,6 +3852,8 @@ sklm: {
     "none": "Noch keine geänderten Dateien.",
     "blocked": "Merge blockiert",
     "hint": "Ein Merge schreibt einen Squash-Commit ins Projekt. Konflikte werden zuerst in diesem Checkout gelöst.",
+    "mergeMessage": "Merge-Commit-Nachricht",
+    "mergeMessagePlaceholder": "Optional; standardmäßig der Sitzungstitel.",
     "diff": "Diff anzeigen",
     "hideDiff": "Diff ausblenden",
     "diffLoading": "Diff wird geladen…",

@@ -3847,6 +3847,8 @@ sklm: {
     none: "还没有更改文件。",
     blocked: "合并被阻止",
     hint: "合并会向项目写入一个 squash 提交；冲突先在当前工作树中解决。",
+    mergeMessage: "合并提交信息",
+    mergeMessagePlaceholder: "可选；默认使用会话标题。",
     diff: "查看差异",
     hideDiff: "隐藏差异",
     diffLoading: "正在加载差异…",
