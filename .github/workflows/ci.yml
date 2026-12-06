@@ -165,6 +165,42 @@ jobs:
         # display open and the step sat here until the job's own limit killed it.
         run: timeout 600 xvfb-run --auto-servernum pnpm test:e2e:media-poster-frame
 
+  worktree-e2e:
+    name: Worktree isolation E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the app
+        run: pnpm build:js
+
+      - name: Build the host binary
+        # The scenario starts a real host, creates a worktree through
+        # session.create, then lets the app boot against the same data directory.
+        run: pnpm build:host
+
+      - name: Install the Electron binary
+        run: node apps/desktop/node_modules/electron/install.js
+
+      - name: Run the worktree scenario
+        env:
+          ELECTRON_DISABLE_SANDBOX: "1"
+          PI_DESKTOP_HOST_BIN: target/release/pi-desktop-host-core
+        # The scenario prints every PASS in a few seconds; the bound catches a
+        # stray X client that would otherwise hold the display until the job limit.
+        run: timeout 600 xvfb-run --auto-servernum pnpm test:e2e:worktree
+
   rust:
     name: Rust host-core format / lint / test
     runs-on: ubuntu-latest

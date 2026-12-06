@@ -16280,3 +16280,26 @@ renderer's durable transcript reads. No real model or provider is contacted.
   sixteen must be rejected, spanning skill documents and plugin manifests, and
   one pins that a lowercase `@pi-desktop` identifier stays legal so the rule
   cannot be satisfied by stripping internal names.
+
+
+### E2E-267: Worktree lifecycle through the real IPC and host
+
+- **Preconditions**: A built desktop application, a built host binary, and a
+  throwaway git repository with one commit. No existing profile or installed
+  application is used.
+- **Steps**: 1) Start the host against a temporary data directory and create an
+  isolated session with `worktree: true`. 2) Write one file inside the returned
+  checkout. 3) Launch the built application against the same data directory and
+  profile. 4) Select the session row, open the session menu, choose the worktree
+  action. 5) Show the diff and assert it contains the new file. 6) Merge, then
+  assert the file exists in the real repository and the checkout was removed.
+- **Expected**: The sidebar marks the isolated row, the review dialog shows the
+  branch and checkout path, the diff includes the worktree change, and the merge
+  writes one project file while removing the checkout. A missing `worktree.*`
+  RPC route fails here even though the session creation itself succeeds.
+- **Specs linked**: `03-runtime/06-host-rpc-protocol.md`,
+  `03-runtime/10-session-state-machine.md`, `adr/0353-worktree-isolation.md`
+- **Acceptance**: C (worktree lifecycle)
+- **Milestone**: M6+
+- **Status**: Automated (`scripts/e2e-worktree.mjs`, `pnpm test:e2e:worktree`,
+  and the `worktree-e2e` CI job)

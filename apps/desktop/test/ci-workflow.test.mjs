@@ -112,6 +112,24 @@ test("the poster-frame E2E job boots the built app with a display", () => {
   );
 });
 
+test("the worktree E2E job builds both sides and runs under a display", () => {
+  const start = ciWorkflowSource.indexOf("  worktree-e2e:");
+  assert.notEqual(start, -1, "the worktree-e2e job is missing");
+  const next = ciWorkflowSource.indexOf("\n  rust:", start);
+  assert.notEqual(next, -1, "the rust job should follow the worktree-e2e job");
+  const block = ciWorkflowSource.slice(start, next);
+  assert.match(block, /run: pnpm build:js/, "the job builds the renderer and main bundle");
+  assert.match(block, /run: pnpm build:host/, "the job builds the host binary");
+  assert.match(
+    block,
+    /run: node apps\/desktop\/node_modules\/electron\/install\.js/,
+    "the job installs the Electron binary",
+  );
+  assert.match(block, /PI_DESKTOP_HOST_BIN: target\/release\/pi-desktop-host-core/);
+  assert.match(block, /xvfb-run --auto-servernum pnpm test:e2e:worktree/);
+  assert.match(block, /ELECTRON_DISABLE_SANDBOX/);
+});
+
 test("CI compiles and runs the host-core tests on Windows", () => {
   // `#[cfg(windows)]` test modules are removed before compilation on the Linux
   // runner, so nothing under them had ever been built for the platform it

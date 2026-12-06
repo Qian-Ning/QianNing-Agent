@@ -11,7 +11,7 @@ import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-const [sidebar, dialog, api, protocol, sessionIpc, sessionSlice, projectDialog, hoverCard, enLocale, schema, sessionTypes] =
+const [sidebar, dialog, api, protocol, sessionIpc, sessionSlice, projectDialog, hoverCard, rpcMod, enLocale, schema, sessionTypes] =
   await Promise.all([
     read("../src/components/Sidebar.tsx"),
     read("../src/components/WorktreeDialog.tsx"),
@@ -21,6 +21,7 @@ const [sidebar, dialog, api, protocol, sessionIpc, sessionSlice, projectDialog, 
     read("../src/stores/slices/session-slice.ts"),
     read("../src/components/ProjectEditDialog.tsx"),
     read("../src/features/sessions/SessionHoverCard.tsx"),
+    read("../../../crates/host-core/src/rpc/mod.rs"),
     read("../../../packages/i18n/src/locales/en/index.ts"),
     read("../../../crates/host-core/src/db/schema.rs"),
     read("../../../packages/shared/src/types/sessions.ts"),
@@ -36,6 +37,8 @@ test("the project menu creates an isolated session", () => {
 
 test("the worktree dialog gates merge on host status", () => {
   assert.match(dialog, /api\s*\.worktreeStatus\(session\.id\)/);
+  assert.match(dialog, /data-action="worktree-diff"/);
+  assert.match(dialog, /data-action="worktree-merge"/);
   assert.match(dialog, /disabled=\{busy \|\| !status\?\.canMerge\}/);
   assert.match(dialog, /api\.mergeWorktree\(session\.id, mergeMessage\.trim\(\) \|\| undefined\)/);
   assert.match(dialog, /api\.discardWorktree\(session\.id\)/);
@@ -84,6 +87,13 @@ test("the project dialog and hover card surface isolation", () => {
   assert.match(enLocale, /worktreeDefault:/);
   assert.match(enLocale, /worktreeDefaultUnavailable:/);
   assert.match(enLocale, /badge: "Worktree"/);
+});
+
+test("worktree RPC methods reach the session handler", () => {
+  assert.match(
+    rpcMod,
+    /method\.starts_with\("session\."\) \|\| method\.starts_with\("worktree\."\)/,
+  );
 });
 
 test("the schema and shared type agree on the worktree metadata", () => {
