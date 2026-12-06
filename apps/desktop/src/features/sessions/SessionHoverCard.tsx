@@ -16,6 +16,19 @@ import {
 } from "./session-collaboration-view";
 import type { SessionHoverCardData } from "./useSessionHoverCard";
 
+function renderWorktreeTag(
+  worktree: SessionHoverCardData["session"]["worktree"],
+  label: string,
+) {
+  if (!worktree) return null;
+  return (
+    <span className="sidebar-session-hover-card-tag" title={worktree.branch}>
+      <IconBranch size={12} aria-hidden />
+      {label}
+    </span>
+  );
+}
+
 export function SessionHoverCard({
   card,
   runningSessions,
@@ -143,6 +156,7 @@ export function SessionHoverCard({
             {t("sessionCollaboration.sessionTask")}
           </span>
         ) : null}
+        {renderWorktreeTag(session.worktree, t("worktree.badge", { defaultValue: "Worktree" }))}
         <span className="sidebar-session-hover-card-tag sidebar-session-hover-card-tag-accent">{t(modeKey)}</span>
         <span className="sidebar-session-hover-card-status" data-status={readState === "ready" ? summary?.status : readState}>
           {readState === "ready" && summary

@@ -31,6 +31,8 @@ export type ProjectMeta = {
   pinned?: boolean;
   archived?: boolean;
   collapsed?: boolean;
+  /** New tasks in this project start in an isolated worktree. */
+  worktreeDefault?: boolean;
   order?: number;
 };
 export type SidebarPreferences = {
@@ -130,11 +132,13 @@ function cleanProjectMeta(value: unknown): Record<string, ProjectMeta> {
     const pinned = bool(raw.pinned);
     const archived = bool(raw.archived);
     const collapsed = bool(raw.collapsed);
+    const worktreeDefault = bool(raw.worktreeDefault);
     const order = manualOrder(raw.order);
     if (name !== undefined) item.name = name;
     if (pinned !== undefined) item.pinned = pinned;
     if (archived !== undefined) item.archived = archived;
     if (collapsed !== undefined) item.collapsed = collapsed;
+    if (worktreeDefault) item.worktreeDefault = true;
     if (order !== undefined) item.order = order;
     if (Object.keys(item).length) output[path] = item;
   }
@@ -239,6 +243,14 @@ export function projectIsArchived(path: string, meta: Record<string, ProjectMeta
 export function projectIsCollapsed(path: string, meta: Record<string, ProjectMeta>): boolean {
   const key = normalizeProjectPath(path);
   return !!key && meta[key]?.collapsed === true;
+}
+
+export function projectUsesWorktreeDefault(
+  path: string,
+  meta: Record<string, ProjectMeta>,
+): boolean {
+  const key = normalizeProjectPath(path);
+  return !!key && meta[key]?.worktreeDefault === true;
 }
 
 export type SidebarProject = Pick<ProjectWorkspace, "path" | "name" | "branch"> & {

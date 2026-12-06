@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ProjectGroupRecord, ProjectGroupRoot } from "@pi-desktop/shared";
 import { api } from "../lib/api";
 import { MAX_PROJECT_NAME_CHARS } from "../lib/sidebar-preferences";
-import { Button, TooltipButton } from "./ui";
+import { Button, SettingsToggle, TooltipButton } from "./ui";
 import {
   IconClose,
   IconFolder,
@@ -42,13 +42,15 @@ function samePath(left: string, right: string) {
 
 export function ProjectEditDialog({
   project,
+  worktreeDefault: initialWorktreeDefault,
   onClose,
   onSaved,
   onError,
 }: {
   project: ProjectEditTarget;
+  worktreeDefault?: boolean;
   onClose: () => void;
-  onSaved: (group: ProjectGroupRecord) => void;
+  onSaved: (group: ProjectGroupRecord, worktreeDefault: boolean) => void;
   onError: (error: unknown) => void;
 }) {
   const { t } = useTranslation();
@@ -61,13 +63,13 @@ export function ProjectEditDialog({
   const [primaryPath, setPrimaryPath] = useState(project.path);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [worktreeDefault, setWorktreeDefault] = useState(initialWorktreeDefault === true);
   const [folderPickerBusy, setFolderPickerBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const busyRef = useRef(false);
   const folderPickerInFlightRef = useRef(false);
   const reportLoadError = useEffectEvent((error: unknown) => onError(error));
-
   useEffect(() => {
     let cancelled = false;
     void api
@@ -105,7 +107,6 @@ export function ProjectEditDialog({
       cancelled = true;
     };
   }, [project.groupId, project.path, t]);
-
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
@@ -141,7 +142,6 @@ export function ProjectEditDialog({
       if (previouslyFocused?.isConnected) previouslyFocused.focus();
     };
   }, [onClose]);
-
   const addFolders = async () => {
     if (busyRef.current || folderPickerInFlightRef.current) return;
     folderPickerInFlightRef.current = true;
@@ -162,7 +162,6 @@ export function ProjectEditDialog({
       setFolderPickerBusy(false);
     }
   };
-
   // Promoting a folder only changes which selected root is primary; the host
   // stores the primary root first, and the rows below follow that order.
   const promoteFolder = (path: string) => {
@@ -175,7 +174,6 @@ export function ProjectEditDialog({
     primaryPath,
     ...folders.filter((path) => !samePath(path, primaryPath)),
   ];
-
   const submit = async () => {
     const trimmedName = name.trim();
     if (!group || loading || !trimmedName || busyRef.current) return;
@@ -184,7 +182,7 @@ export function ProjectEditDialog({
     setBusy(true);
     try {
       const result = await api.updateProjectGroup(group.id, trimmedName, folders, primaryPath);
-      onSaved(result.group);
+      onSaved(result.group, worktreeDefault);
       onClose();
     } catch (error) {
       onError(error);
@@ -365,6 +363,8 @@ export function ProjectEditDialog({
                 </span>
               </button>
             </section>
+
+            <ProjectWorktreeDefaultField checked={worktreeDefault} disabled={loading || busy} onChange={() => setWorktreeDefault((current) => !current)} />
           </div>
 
           <div className="project-create-dialog-actions">
@@ -392,4 +392,39 @@ export function ProjectEditDialog({
   );
 
   return typeof document === "undefined" ? dialog : portalToBody(dialog);
+}
+
+function ProjectWorktreeDefaultField({
+  checked,
+  disabled,
+  onChange,
+}: {
+  checked: boolean;
+  disabled: boolean;
+  onChange: () => void;
+}) {
+  const { t } = useTranslation();
+  const label = t("project.worktreeDefault", {
+    defaultValue: "New tasks use an isolated worktree",
+  });
+  return (
+    <section className="project-create-dialog-section" aria-labelledby="project-edit-worktree-heading">
+      <div className="project-create-dialog-section-head">
+        <h3 id="project-edit-worktree-heading" className="project-create-dialog-section-title">
+          {label}
+        </h3>
+        <SettingsToggle
+          checked={checked}
+          label={label}
+          disabled={disabled}
+          onChange={onChange}
+        />
+      </div>
+      <p className="project-edit-dialog-description">
+        {t("project.worktreeDefaultHint", {
+          defaultValue: "New tasks start in a separate git worktree; merge when ready.",
+        })}
+      </p>
+    </section>
+  );
 }

@@ -193,6 +193,24 @@ function clearLocalSessionState(
   });
 }
 
+function setProjectWorktreeMeta(
+  path: string,
+  enabled: boolean,
+  set: ProjectSliceDependencies["set"],
+  get: ProjectSliceDependencies["get"],
+  persist: ProjectSliceDependencies["persistCurrentSidebar"],
+): void {
+  const key = normalizeProjectPath(path);
+  if (!key) return;
+  set((state) => ({
+    projectMeta: {
+      ...state.projectMeta,
+      [key]: { ...(state.projectMeta[key] || {}), worktreeDefault: enabled },
+    },
+  }));
+  persist(get);
+}
+
 export function createProjectSlice({
   get,
   set,
@@ -237,6 +255,7 @@ export function createProjectSlice({
   | "restoreProject"
   | "restoreProjects"
   | "setProjectCollapsed"
+  | "setProjectWorktree"
   | "toggleProjectCollapsed"
   | "setProjectSort"
   | "reorderProjects"
@@ -722,12 +741,11 @@ export function createProjectSlice({
     },
 
     toggleProjectCollapsed: (path) => get().setProjectCollapsed(path),
-
+    setProjectWorktree: (path, enabled) => setProjectWorktreeMeta(path, enabled, set, get, persistCurrentSidebar),
     setProjectSort: (sort) => {
       set({ projectSort: sort });
       persistCurrentSidebar(get);
     },
-
     reorderProjects: (paths) => {
       const orderedKeys: string[] = [];
       const seen = new Set<string>();

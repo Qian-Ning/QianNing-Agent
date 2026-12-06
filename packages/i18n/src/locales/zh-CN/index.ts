@@ -2821,6 +2821,8 @@ sklm: {
     reorder: "调整“{{name}}”顺序",
     editTitle: "编辑项目",
     editDescription: "调整项目名称和文件夹。",
+    worktreeDefault: "新任务使用独立工作树",
+    worktreeDefaultHint: "新任务在独立的 git 工作树中启动，准备好后再合并。",
     editAction: "保存更改",
     editSaving: "保存中…",
     editCancel: "取消",
@@ -3835,6 +3837,7 @@ sklm: {
   },
   worktree: {
     open: "工作树…",
+    badge: "工作树",
     title: "独立工作树",
     branch: "分支",
     path: "检出目录",

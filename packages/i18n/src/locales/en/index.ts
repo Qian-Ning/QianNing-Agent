@@ -2851,6 +2851,8 @@ sklm: {
     reorder: "Reorder {{name}}",
     editTitle: "Edit project",
     editDescription: "Update this project's name and folders.",
+    worktreeDefault: "New tasks use an isolated worktree",
+    worktreeDefaultHint: "New tasks start in a separate git worktree; merge when ready.",
     editAction: "Save changes",
     editSaving: "Saving…",
     editCancel: "Cancel",
@@ -3886,6 +3888,7 @@ importConfirm: "Imported extensions run inside the agent process with the same a
   },
   worktree: {
     open: "Worktree…",
+    badge: "Worktree",
     title: "Independent worktree",
     branch: "Branch",
     path: "Checkout",

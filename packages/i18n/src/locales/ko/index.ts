@@ -2847,6 +2847,8 @@ sklm: {
     reorder: "{{name}} 순서 변경",
     editTitle: "프로젝트 편집",
     editDescription: "프로젝트 이름과 폴더를 수정하세요.",
+    worktreeDefault: "새 작업은 격리된 워크트리를 사용합니다",
+    worktreeDefaultHint: "새 작업은 별도의 git 워트리에서 시작되며, 준비되면 병합합니다.",
     editAction: "변경 사항 저장",
     editSaving: "저장 중…",
     editCancel: "취소",
@@ -3880,6 +3882,7 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
   },
   worktree: {
     open: "워크트리…",
+    badge: "워크트리",
     title: "독립 워크트리",
     branch: "브랜치",
     path: "체크아웃",

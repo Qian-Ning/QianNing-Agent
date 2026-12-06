@@ -29,6 +29,7 @@ import {
   sessionMatchesProject,
 } from "../../lib/sidebar-session-groups";
 import {
+  projectUsesWorktreeDefault,
   sessionIsArchived,
   sessionIsPinned,
   type SessionMeta,
@@ -474,12 +475,10 @@ export function createSessionSlice({
         options && "projectPath" in options
           ? options.projectPath ?? null
           : get().workspace?.path ?? null;
-      const scopeKey = runtime.newSessionScopeKey(requestedProjectPath) + (options?.worktree === true ? ":worktree" : "");
+      const worktree = options?.worktree ?? projectUsesWorktreeDefault(requestedProjectPath ?? "", get().projectMeta);
+      const scopeKey = runtime.newSessionScopeKey(requestedProjectPath) + (worktree ? ":worktree" : "");
       const pending = runtime.pendingNewSessionRequests.get(scopeKey);
-      if (pending) {
-        await pending;
-        return;
-      }
+      if (pending) { await pending; return; }
       const intent = runtime.beginNavigationIntent();
       const request = (async () => {
         if (
@@ -505,7 +504,7 @@ export function createSessionSlice({
           get().sessionMeta,
         );
         if (
-          !options?.worktree &&
+          !worktree &&
           latest &&
           sessionIsReusableEmpty(latest, {
             running: get().runningSessions[latest.id] === true,
@@ -521,7 +520,7 @@ export function createSessionSlice({
         await persistSessionAndSelect({
           intent,
           projectPath: requestedProjectPath,
-          worktree: options?.worktree === true,
+          worktree,
           draftConfiguration: null,
         });
       })();

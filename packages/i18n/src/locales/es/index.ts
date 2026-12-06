@@ -2831,6 +2831,8 @@ sklm: {
     "reorder": "Reordenar {{name}}",
     "editTitle": "Editar proyecto",
     "editDescription": "Actualiza el nombre y las carpetas del proyecto.",
+    "worktreeDefault": "Las tareas nuevas usan un worktree aislado",
+    "worktreeDefaultHint": "Las tareas nuevas se inician en un worktree git separado; fusiona cuando esté listo.",
     "editAction": "Guardar cambios",
     "editSaving": "Guardando…",
     "editCancel": "Cancelar",
@@ -3840,6 +3842,7 @@ sklm: {
   },
   worktree: {
     "open": "Árbol de trabajo…",
+    "badge": "Worktree",
     "title": "Árbol de trabajo independiente",
     "branch": "Rama",
     "path": "Checkout",

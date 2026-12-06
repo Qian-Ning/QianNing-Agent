@@ -2794,6 +2794,8 @@ export const ptBR = {
     reorder: "Reordenar {{name}}",
     editTitle: "Editar projeto",
     editDescription: "Atualize o nome e as pastas deste projeto.",
+    worktreeDefault: "Tarefas novas usam um worktree isolado",
+    worktreeDefaultHint: "Tarefas novas começam em um worktree git separado; faça merge quando estiver pronto.",
     editAction: "Salvar alterações",
     editSaving: "Salvando…",
     editCancel: "Cancelar",
@@ -3803,6 +3805,7 @@ export const ptBR = {
   },
   worktree: {
     open: "Worktree…",
+    badge: "Worktree",
     title: "Worktree independente",
     branch: "Branch",
     path: "Checkout",
