@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.6.0",
+    date: "2026-12-06",
+    highlights: [
+      "Yeni görevler yalıtılmış bir git worktree içinde çalışabilir: diff'i inceleyin, checkout'u açın, bağımlılıkları yükleyin ve tek bir squash commit olarak birleştirin ya da worktree'yi atın.",
+      "Bir proje yeni görevleri için yalıtılmış worktree'yi varsayılan yapabilir; yalıtılmış oturumlar kenar çubuğunda ve hover kartında işaretlenir.",
+      "Yeni bir checkout, sabit bir lockfile listesinden bağımlılıkları Node yaşam döngüsü betikleri kapalı olarak yükleyebilir; desteklenmeyen proje türleri manuel kalır.",
+    ],
+  },
+  {
     version: "2.5.1",
     date: "2026-12-05",
     highlights: [

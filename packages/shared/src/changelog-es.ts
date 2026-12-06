@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.6.0",
+    date: "2026-12-06",
+    highlights: [
+      "Las tareas nuevas pueden ejecutarse en un worktree git aislado: revisa el diff, abre el checkout, instala dependencias y luego fusiona con un único commit squash o descarta el worktree.",
+      "Un proyecto puede usar worktrees aislados por defecto para sus tareas nuevas; las sesiones aisladas se marcan en la barra lateral y en la tarjeta flotante.",
+      "Un checkout nuevo puede instalar dependencias desde una lista fija de lockfiles con los scripts de ciclo de vida de Node desactivados; los tipos de proyecto no compatibles siguen siendo manuales.",
+    ],
+  },
+  {
     version: "2.5.1",
     date: "2026-12-05",
     highlights: [
