@@ -2644,11 +2644,10 @@ export function Sidebar({
       ) : null}
       {worktreeFor ? worktreeDialogFor(worktreeFor, () => setWorktreeFor(null)) : null}
       {editProjectFor ? (
-        <ProjectEditDialog
-          project={editProjectFor}
+        <ProjectEditDialog project={editProjectFor} worktreeDefault={editProjectFor.meta.worktreeDefault === true}
           onClose={() => setEditProjectFor(null)}
-          onSaved={(group) => {
-            editProjectEntry(editProjectFor, group.name);
+          onSaved={(group, worktreeDefault) => {
+            editProjectEntry(editProjectFor, group.name); useAppStore.getState().setProjectWorktree(group.primaryPath, worktreeDefault);
             // A promoted primary owns the group name from now on, so the entry
             // that opens there later already carries it.
             if (

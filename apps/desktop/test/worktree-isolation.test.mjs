@@ -11,13 +11,16 @@ import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-const [sidebar, dialog, api, protocol, sessionIpc, enLocale, schema, sessionTypes] =
+const [sidebar, dialog, api, protocol, sessionIpc, sessionSlice, projectDialog, hoverCard, enLocale, schema, sessionTypes] =
   await Promise.all([
     read("../src/components/Sidebar.tsx"),
     read("../src/components/WorktreeDialog.tsx"),
     read("../src/lib/api.ts"),
     read("../../../packages/shared/src/protocol.ts"),
     read("../electron/main/ipc/session-ipc.ts"),
+    read("../src/stores/slices/session-slice.ts"),
+    read("../src/components/ProjectEditDialog.tsx"),
+    read("../src/features/sessions/SessionHoverCard.tsx"),
     read("../../../packages/i18n/src/locales/en/index.ts"),
     read("../../../crates/host-core/src/db/schema.rs"),
     read("../../../packages/shared/src/types/sessions.ts"),
@@ -56,6 +59,23 @@ test("open checkout stays inside the data directory", () => {
   assert.match(sessionIpc, /relativePath\.startsWith\("\.\."\)/);
   assert.match(sessionIpc, /isAbsolute\(relativePath\)/);
   assert.match(sessionIpc, /shell\.openPath\(checkout\)/);
+});
+
+test("the project default is resolved before session creation", () => {
+  assert.match(sessionSlice, /projectUsesWorktreeDefault\(/);
+  assert.match(sessionSlice, /options\?\.worktree \?\?/);
+  assert.match(sessionSlice, /const worktree =/);
+  assert.match(sessionSlice, /worktree,/);
+  assert.doesNotMatch(sessionSlice, /await request;\s+await request;/);
+});
+
+test("the project dialog and hover card surface isolation", () => {
+  assert.match(projectDialog, /SettingsToggle/);
+  assert.match(projectDialog, /worktreeDefault: initialWorktreeDefault/);
+  assert.match(projectDialog, /New tasks start in a separate git worktree/);
+  assert.match(hoverCard, /session\.worktree/);
+  assert.match(enLocale, /worktreeDefault:/);
+  assert.match(enLocale, /badge: "Worktree"/);
 });
 
 test("the schema and shared type agree on the worktree metadata", () => {

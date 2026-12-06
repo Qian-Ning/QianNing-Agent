@@ -24,8 +24,9 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
 1. **Opt-in per conversation, never a silent default.** `session.create` accepts
    `worktree: true`. The new-session path that sets it is a project-level
    action; a session that does not request it keeps today's behaviour byte for
-   byte. A later global/project default is a separate setting, not part of this
-   slice.
+   byte. A project may opt in its future tasks from Project Edit (a
+   renderer-local preference); an explicit per-session flag still wins, and a
+   global default remains a separate setting outside this slice.
 2. **Session identity and effective cwd are separate.** `projectPath` remains
    the real project root for grouping, project memory, skills, plugins, and
    workspace lists. A session gains optional `worktree` metadata; the agent

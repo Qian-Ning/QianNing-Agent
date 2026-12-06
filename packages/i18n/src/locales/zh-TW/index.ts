@@ -2821,6 +2821,8 @@ sklm: {
     reorder: "調整「{{name}}」順序",
     editTitle: "編輯專案",
     editDescription: "調整專案名稱與資料夾。",
+    worktreeDefault: "新任務使用獨立工作樹",
+    worktreeDefaultHint: "新任務在獨立的 git 工作樹中啟動，準備好後再合併。",
     editAction: "儲存變更",
     editSaving: "儲存中…",
     editCancel: "取消",
@@ -3833,6 +3835,7 @@ sklm: {
   },
   worktree: {
     open: "工作樹…",
+    badge: "工作樹",
     title: "獨立工作樹",
     branch: "分支",
     path: "檢出目錄",

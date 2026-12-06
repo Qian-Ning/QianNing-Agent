@@ -7,6 +7,7 @@ import {
   projectIsArchived,
   projectIsCollapsed,
   projectIsPinned,
+  projectUsesWorktreeDefault,
   normalizeProjectName,
   saveSidebarPreferences,
   saveSidebarWidth,
@@ -114,7 +115,7 @@ test("project display names are trimmed, persisted, and bounded by Unicode chara
     saveSidebarPreferences({
       sessionMeta: {},
       projectMeta: {
-        "/work/api/": { name: "  API workspace  ", pinned: true },
+        "/work/api/": { name: "  API workspace  ", pinned: true, worktreeDefault: true },
         "/work/invalid": { name: "界".repeat(81), archived: true },
       },
       projectSort: "recent",
@@ -125,7 +126,10 @@ test("project display names are trimmed, persisted, and bounded by Unicode chara
     assert.deepEqual(loaded.projectMeta["/work/api"], {
       name: "API workspace",
       pinned: true,
+      worktreeDefault: true,
     });
+    assert.equal(projectUsesWorktreeDefault("/work/api", loaded.projectMeta), true);
+    assert.equal(projectUsesWorktreeDefault("/work/invalid", loaded.projectMeta), false);
     assert.deepEqual(loaded.projectMeta["/work/invalid"], { archived: true });
   } finally {
     globalThis.localStorage = previousStorage;

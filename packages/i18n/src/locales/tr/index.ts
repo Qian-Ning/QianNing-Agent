@@ -2837,6 +2837,8 @@ sklm: {
     reorder: "{{name}} sırasını değiştir",
     editTitle: "Projeyi düzenle",
     editDescription: "Proje adını ve klasörlerini güncelleyin.",
+    worktreeDefault: "Yeni görevler yalıtılmış worktree kullanır",
+    worktreeDefaultHint: "Yeni görevler ayrı bir git worktree içinde başlar; hazır olduğunda birleştirin.",
     editAction: "Değişiklikleri kaydet",
     editSaving: "Kaydediliyor…",
     editCancel: "İptal",
@@ -3870,6 +3872,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
   },
   worktree: {
     open: "Çalışma ağacı…",
+    badge: "Worktree",
     title: "Bağımsız çalışma ağacı",
     branch: "Dal",
     path: "Checkout",
