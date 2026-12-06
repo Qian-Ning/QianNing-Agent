@@ -20,6 +20,40 @@ function errorMessage(caught: unknown): string {
  * checkout for inspection.
  */
 
+function WorktreePrepareButton({ sessionId }: { sessionId: string }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const prepare = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const result = await api.prepareWorktree(sessionId);
+      setMessage(t("worktree.prepareDone", { command: result.command, defaultValue: "Dependencies installed." }));
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Button type="button" variant="ghost" disabled={busy} onClick={() => void prepare()}>
+        {busy
+          ? t("worktree.preparing", { defaultValue: "Installing dependencies…" })
+          : t("worktree.prepare", { defaultValue: "Install dependencies" })}
+      </Button>
+      {message ? <p className="project-delete-dialog-warning">{message}</p> : null}
+      {error ? <p className="project-delete-dialog-warning">{error}</p> : null}
+    </>
+  );
+}
+
 function WorktreeOpenButton({ sessionId }: { sessionId: string }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -245,6 +279,7 @@ export function WorktreeDialog({
 
             <WorktreeDiffPreview sessionId={session.id} />
             <WorktreeOpenButton sessionId={session.id} />
+            <WorktreePrepareButton sessionId={session.id} />
 
             {error ? <p className="project-delete-dialog-warning">{error}</p> : null}
           </div>

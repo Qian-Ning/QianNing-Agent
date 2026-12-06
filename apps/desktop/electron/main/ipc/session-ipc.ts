@@ -23,6 +23,7 @@ import {
 import type { AgentSidecar } from "../agent-sidecar";
 import type { HostProcess } from "../host-process";
 import type { Logger } from "../logger";
+import { prepareWorktree } from "./worktree-prepare";
 import type { PersistenceOutbox } from "../persistence-outbox";
 import type { PluginRuntime } from "../plugin-runtime";
 import { readSessionCollaboration } from "../services/session-collaboration";
@@ -112,6 +113,23 @@ type WorktreeInvoke = (
   fn: (...args: any[]) => Promise<any>,
 ) => void;
 
+/** Resolve a worktree checkout from host metadata and enforce the data-dir boundary. */
+async function worktreeCheckout(
+  host: HostProcess,
+  dataDir: string,
+  input: object,
+): Promise<string> {
+  const status = await host.call<{ worktree?: { path?: string } }>("worktree.status", input);
+  const checkout = status.worktree?.path?.trim();
+  if (!checkout) throw new Error("worktree checkout unavailable");
+  const root = resolve(dataDir, "worktrees");
+  const relativePath = relative(root, resolve(checkout));
+  if (!relativePath || relativePath.startsWith("..") || isAbsolute(relativePath)) {
+    throw new Error("worktree checkout is outside the data directory");
+  }
+  return checkout;
+}
+
 /** Worktree IPC is split out so the session handler stays inside its budget. */
 function registerWorktreeIpc(
   invoke: WorktreeInvoke,
@@ -131,17 +149,15 @@ function registerWorktreeIpc(
   invoke(IPC.invoke.worktreeOpen, async (input = {}) => {
     const host = getHost();
     if (!host) throw new Error("host unavailable");
-    const status = await host.call<{ worktree?: { path?: string } }>("worktree.status", input);
-    const checkout = status.worktree?.path?.trim();
-    if (!checkout) throw new Error("worktree checkout unavailable");
-    const root = resolve(dataDir, "worktrees");
-    const relativePath = relative(root, resolve(checkout));
-    if (!relativePath || relativePath.startsWith("..") || isAbsolute(relativePath)) {
-      throw new Error("worktree checkout is outside the data directory");
-    }
+    const checkout = await worktreeCheckout(host, dataDir, input);
     const openError = await shell.openPath(checkout);
     if (openError) throw new Error(openError);
     return { ok: true, path: checkout };
+  });
+  invoke(IPC.invoke.worktreePrepare, async (input = {}) => {
+    const host = getHost();
+    if (!host) throw new Error("host unavailable");
+    return prepareWorktree(await worktreeCheckout(host, dataDir, input));
   });
   invoke(IPC.invoke.worktreeMerge, async (input = {}) => {
     const host = getHost();

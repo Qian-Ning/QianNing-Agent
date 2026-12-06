@@ -70,7 +70,9 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    blocked reason; `diff` returns a capped unified diff for review. New IPC
    channels mirror those operations and add `worktree.open`, which reveals the
    checkout in the OS file manager only after checking it is under the data
-   directory; the phone client does not gain them in this slice.
+   directory, plus `worktree.prepare`, which runs one fixed dependency command
+   with lifecycle scripts disabled; the phone client does not gain them in this
+   slice.
 8. **Isolation boundary.** This guarantees that writes made by the agent through
    its tools and its normal working directory land in the checkout, and that the
    real project is unchanged until the user merges. It does **not** stop Bash
@@ -85,9 +87,9 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
   user's checkout.
 - A worktree costs disk space and a branch per conversation; it is removed on
   merge, discard, or session deletion.
-- Dependencies and ignored files are absent from a fresh checkout. The first
-  slice surfaces that limitation instead of silently linking `node_modules` into
-  the user's real project.
+- Dependencies and ignored files are absent from a fresh checkout. The dialog
+  can run one fixed, script-disabled dependency install when it recognises the
+  lockfile; other setup stays manual and the limitation is not hidden.
 - Merge is a host operation, not an agent tool. It is auditable, bounded, and
   runs only from the UI.
 - Sessions created before schema v28 have no `worktree` field and behave exactly

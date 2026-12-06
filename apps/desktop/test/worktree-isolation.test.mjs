@@ -38,23 +38,27 @@ test("the worktree dialog gates merge on host status", () => {
   assert.match(dialog, /api\.mergeWorktree\(session\.id\)/);
   assert.match(dialog, /api\.discardWorktree\(session\.id\)/);
   assert.match(dialog, /api\.openWorktree\(sessionId\)/);
+  assert.match(dialog, /api\.prepareWorktree\(sessionId\)/);
 });
 
 test("the new channels are declared and used through api.ts", () => {
   assert.match(protocol, /worktreeStatus: "pi-desktop\/worktree\/status"/);
   assert.match(protocol, /worktreeDiff: "pi-desktop\/worktree\/diff"/);
   assert.match(protocol, /worktreeOpen: "pi-desktop\/worktree\/open"/);
+  assert.match(protocol, /worktreePrepare: "pi-desktop\/worktree\/prepare"/);
   assert.match(protocol, /worktreeMerge: "pi-desktop\/worktree\/merge"/);
   assert.match(protocol, /worktreeDiscard: "pi-desktop\/worktree\/discard"/);
   assert.match(api, /worktreeStatus: \(sessionId: string\)/);
   assert.match(api, /worktreeDiff: \(sessionId: string\)/);
   assert.match(api, /openWorktree: \(sessionId: string\)/);
+  assert.match(api, /prepareWorktree: \(sessionId: string\)/);
   assert.match(api, /mergeWorktree: \(sessionId: string/);
   assert.match(api, /discardWorktree: \(sessionId: string/);
 });
 
 test("open checkout stays inside the data directory", () => {
   assert.match(sessionIpc, /worktreeOpen/);
+  assert.match(sessionIpc, /worktreePrepare/);
   assert.match(sessionIpc, /relative\(root, resolve\(checkout\)\)/);
   assert.match(sessionIpc, /relativePath\.startsWith\("\.\."\)/);
   assert.match(sessionIpc, /isAbsolute\(relativePath\)/);

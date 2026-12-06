@@ -655,6 +655,8 @@ export const api = {
     invoke<{ ok: boolean; path: string }>(IPC.invoke.worktreeOpen, { sessionId }).then(
       (result) => result.path,
     ),
+  prepareWorktree: (sessionId: string) =>
+    invoke<{ command: string; output: string }>(IPC.invoke.worktreePrepare, { sessionId }),
   mergeWorktree: (sessionId: string, message?: string) =>
     invoke<{ worktree: SessionSummary["worktree"] }>(IPC.invoke.worktreeMerge, {
       sessionId,
