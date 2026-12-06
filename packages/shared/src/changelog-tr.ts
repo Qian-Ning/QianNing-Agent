@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.6.1",
+    date: "2026-12-06",
+    highlights: [
+      "Otomatik worktree hazırlığı artık Node, Cargo ve Go ile sınırlı; Python kurulumları manuel checkout yolunda kalır, böylece tek tıkla işlem build backend kodunu çalıştırmaz.",
+      "Bir proje git dalı yüklenene kadar yalıtılmış worktree varsayılanını açamaz; zaten açık olan projeler yine de kapatabilir.",
+      "Worktree inceleme iletişim kutusu artık her zaman host varsayılanını kullanmak yerine isteğe bağlı bir squash commit mesajı kabul ediyor.",
+    ],
+  },
+  {
     version: "2.6.0",
     date: "2026-12-06",
     highlights: [

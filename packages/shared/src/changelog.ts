@@ -30,6 +30,15 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.6.1",
+    date: "2026-12-06",
+    highlights: [
+      "Automatic worktree setup is now limited to Node, Cargo and Go; Python installers stay on the manual checkout path, so the one-click action cannot run build-backend code.",
+      "A project cannot enable the isolated-worktree default until a git branch is loaded, while an already-enabled project can still turn it off.",
+      "The worktree review dialog now accepts an optional squash commit message instead of always using the host default.",
+    ],
+  },
+  {
     version: "2.6.0",
     date: "2026-12-06",
     highlights: [
@@ -1241,6 +1250,15 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.6.1",
+    date: "2026-12-06",
+    highlights: [
+      "自动 worktree 依赖准备现在只支持 Node、Cargo 和 Go；Python 安装保持手动 checkout，避免一键操作执行依赖的构建后端代码。",
+      "项目在加载 git 分支之前不能开启“新任务默认 worktree”；已经开启的项目仍可关闭。",
+      "worktree 审阅弹窗现在可以填写可选的 squash 提交信息，不再总是使用 host 默认值。",
+    ],
+  },
+  {
     version: "2.6.0",
     date: "2026-12-06",
     highlights: [
@@ -2451,6 +2469,15 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.6.1",
+    date: "2026-12-06",
+    highlights: [
+      "自動 worktree 依賴準備現在只支援 Node、Cargo 和 Go；Python 安裝保持手動 checkout，避免一鍵操作執行依賴的建置後端程式碼。",
+      "專案在載入 git 分支之前不能開啟「新任務預設 worktree」；已經開啟的專案仍可關閉。",
+      "worktree 審閱彈窗現在可以填寫可選的 squash 提交訊息，不再總是使用 host 預設值。",
+    ],
+  },
   {
     version: "2.6.0",
     date: "2026-12-06",

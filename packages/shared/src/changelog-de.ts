@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.6.1",
+    date: "2026-12-06",
+    highlights: [
+      "Die automatische Worktree-Vorbereitung beschränkt sich jetzt auf Node, Cargo und Go; Python-Installer bleiben auf dem manuellen Checkout-Pfad, damit die Ein-Klick-Aktion keinen Build-Backend-Code ausführt.",
+      "Ein Projekt kann die Standardeinstellung für isolierte Worktrees erst aktivieren, wenn ein Git-Branch geladen ist; bereits aktivierte Projekte können sie weiterhin deaktivieren.",
+      "Der Worktree-Dialog akzeptiert jetzt eine optionale Squash-Commit-Nachricht, statt immer den Host-Standard zu verwenden.",
+    ],
+  },
+  {
     version: "2.6.0",
     date: "2026-12-06",
     highlights: [

@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.6.1",
+    date: "2026-12-06",
+    highlights: [
+      "자동 워크트리 준비는 이제 Node, Cargo, Go로 제한됩니다. Python 설치 프로그램은 수동 체크아웃 경로에 남아 있으므로 한 번의 클릭으로 빌드 백엔드 코드가 실행되지 않습니다.",
+      "프로젝트는 git 브랜치가 로드되기 전까지 격리된 워트리를 기본값으로 켤 수 없으며, 이미 켜 둔 프로젝트는 계속 끌 수 있습니다.",
+      "워크트리 검토 대화상자에서 이제 호스트 기본값 대신 선택적 squash 커밋 메시지를 입력할 수 있습니다.",
+    ],
+  },
+  {
     version: "2.6.0",
     date: "2026-12-06",
     highlights: [
