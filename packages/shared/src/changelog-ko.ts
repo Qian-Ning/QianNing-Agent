@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.6.2",
+    date: "2026-12-06",
+    highlights: [
+      "worktree status, diff, merge, discard, prepare가 이제 host RPC handler에 도달합니다. 이 수정 전에는 워크트리를 만든 뒤 UI가 method not found를 받았습니다.",
+      "실제 Electron worktree E2E를 추가했습니다. 격리 세션을 만들고 diff를 보고 병합한 뒤 체크아웃이 제거되는지 확인합니다.",
+    ],
+  },
+  {
     version: "2.6.1",
     date: "2026-12-06",
     highlights: [

@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.6.2",
+    date: "2026-12-06",
+    highlights: [
+      "Worktree status, diff, merge, discard ve prepare artık host RPC handler'a ulaşıyor; bu düzeltmeden önce worktree oluşturulduktan sonra UI method not found yanıtı alıyordu.",
+      "Gerçek bir Electron worktree E2E'si: yalıtılmış oturum oluştur, diff'i göster, birleştir ve checkout'un kaldırıldığını doğrula.",
+    ],
+  },
+  {
     version: "2.6.1",
     date: "2026-12-06",
     highlights: [
