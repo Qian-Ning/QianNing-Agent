@@ -140,6 +140,7 @@ export const IPC = {
     /** Opt-in git worktree lifecycle (ADR 0353). */
     worktreeStatus: "pi-desktop/worktree/status",
     worktreeDiff: "pi-desktop/worktree/diff",
+    worktreeOpen: "pi-desktop/worktree/open",
     worktreeMerge: "pi-desktop/worktree/merge",
     worktreeDiscard: "pi-desktop/worktree/discard",
     sessionSkillsRevision: "pi-desktop/session/skillsRevision",

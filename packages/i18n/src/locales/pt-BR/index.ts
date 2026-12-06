@@ -3815,6 +3815,8 @@ export const ptBR = {
     hideDiff: "Ocultar diff",
     diffLoading: "Carregando diff…",
     diffTruncated: "O diff é grande; abra o checkout para ver o restante.",
+    openCheckout: "Abrir checkout",
+    openingCheckout: "Abrindo…",
     merge: "Mesclar no projeto",
     merging: "Mesclando…",
     discard: "Descartar worktree",

@@ -116,6 +116,7 @@ type WorktreeInvoke = (
 function registerWorktreeIpc(
   invoke: WorktreeInvoke,
   getHost: () => HostProcess | null,
+  dataDir: string,
 ): void {
   invoke(IPC.invoke.worktreeStatus, async (input = {}) => {
     const host = getHost();
@@ -126,6 +127,21 @@ function registerWorktreeIpc(
     const host = getHost();
     if (!host) throw new Error("host unavailable");
     return host.call("worktree.diff", input);
+  });
+  invoke(IPC.invoke.worktreeOpen, async (input = {}) => {
+    const host = getHost();
+    if (!host) throw new Error("host unavailable");
+    const status = await host.call<{ worktree?: { path?: string } }>("worktree.status", input);
+    const checkout = status.worktree?.path?.trim();
+    if (!checkout) throw new Error("worktree checkout unavailable");
+    const root = resolve(dataDir, "worktrees");
+    const relativePath = relative(root, resolve(checkout));
+    if (!relativePath || relativePath.startsWith("..") || isAbsolute(relativePath)) {
+      throw new Error("worktree checkout is outside the data directory");
+    }
+    const openError = await shell.openPath(checkout);
+    if (openError) throw new Error(openError);
+    return { ok: true, path: checkout };
   });
   invoke(IPC.invoke.worktreeMerge, async (input = {}) => {
     const host = getHost();
@@ -164,7 +180,7 @@ export function registerSessionIpc({
       return fn(...args);
     });
   };
-  registerWorktreeIpc(handle, getHost);
+  registerWorktreeIpc(handle, getHost, dataDir);
   handle(IPC.invoke.sessionSearch, async (input) => {
     if (!host) throw new Error("host unavailable");
     return searchSessionsAcrossSources(host, sidecar, input);

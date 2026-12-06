@@ -20,6 +20,36 @@ function errorMessage(caught: unknown): string {
  * checkout for inspection.
  */
 
+function WorktreeOpenButton({ sessionId }: { sessionId: string }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const open = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api.openWorktree(sessionId);
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Button type="button" variant="ghost" disabled={busy} onClick={() => void open()}>
+        {busy
+          ? t("worktree.openingCheckout", { defaultValue: "Opening…" })
+          : t("worktree.openCheckout", { defaultValue: "Open checkout" })}
+      </Button>
+      {error ? <p className="project-delete-dialog-warning">{error}</p> : null}
+    </>
+  );
+}
+
 function WorktreeDiffPreview({ sessionId }: { sessionId: string }) {
   const { t } = useTranslation();
   const [diff, setDiff] = useState<WorktreeDiff | null>(null);
@@ -214,6 +244,7 @@ export function WorktreeDialog({
             </div>
 
             <WorktreeDiffPreview sessionId={session.id} />
+            <WorktreeOpenButton sessionId={session.id} />
 
             {error ? <p className="project-delete-dialog-warning">{error}</p> : null}
           </div>

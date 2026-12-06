@@ -3882,6 +3882,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     hideDiff: "Farkı gizle",
     diffLoading: "Fark yükleniyor…",
     diffTruncated: "Fark büyük; geri kalanı görmek için checkout’u açın.",
+    openCheckout: "Checkout’u aç",
+    openingCheckout: "Açılıyor…",
     merge: "Projeye birleştir",
     merging: "Birleştiriliyor…",
     discard: "Çalışma ağacını at",

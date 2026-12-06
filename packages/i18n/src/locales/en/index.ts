@@ -3898,6 +3898,8 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     hideDiff: "Hide diff",
     diffLoading: "Loading diff…",
     diffTruncated: "The diff is large; open the checkout to see the rest.",
+    openCheckout: "Open checkout",
+    openingCheckout: "Opening…",
     merge: "Merge into project",
     merging: "Merging…",
     discard: "Discard worktree",

@@ -651,6 +651,10 @@ export const api = {
     invoke<{ diff: WorktreeDiff }>(IPC.invoke.worktreeDiff, { sessionId }).then(
       (result) => result.diff,
     ),
+  openWorktree: (sessionId: string) =>
+    invoke<{ ok: boolean; path: string }>(IPC.invoke.worktreeOpen, { sessionId }).then(
+      (result) => result.path,
+    ),
   mergeWorktree: (sessionId: string, message?: string) =>
     invoke<{ worktree: SessionSummary["worktree"] }>(IPC.invoke.worktreeMerge, {
       sessionId,
