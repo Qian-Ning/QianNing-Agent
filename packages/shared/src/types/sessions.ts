@@ -54,6 +54,12 @@ export type WorktreeStatus = {
   blockedReason?: string;
 };
 
+/** Unified diff preview for a worktree (ADR 0353). */
+export type WorktreeDiff = {
+  diff: string;
+  truncated: boolean;
+};
+
 export type SessionSummary = {
   id: string;
   /** Which app owns this session's transcript. Omitted means `desktop`. */

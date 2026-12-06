@@ -139,6 +139,7 @@ export const IPC = {
     sessionSetSystemPrompt: "pi-desktop/session/setSystemPrompt",
     /** Opt-in git worktree lifecycle (ADR 0353). */
     worktreeStatus: "pi-desktop/worktree/status",
+    worktreeDiff: "pi-desktop/worktree/diff",
     worktreeMerge: "pi-desktop/worktree/merge",
     worktreeDiscard: "pi-desktop/worktree/discard",
     sessionSkillsRevision: "pi-desktop/session/skillsRevision",

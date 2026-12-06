@@ -122,6 +122,11 @@ function registerWorktreeIpc(
     if (!host) throw new Error("host unavailable");
     return host.call("worktree.status", input);
   });
+  invoke(IPC.invoke.worktreeDiff, async (input = {}) => {
+    const host = getHost();
+    if (!host) throw new Error("host unavailable");
+    return host.call("worktree.diff", input);
+  });
   invoke(IPC.invoke.worktreeMerge, async (input = {}) => {
     const host = getHost();
     if (!host) throw new Error("host unavailable");

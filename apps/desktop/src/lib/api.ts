@@ -111,6 +111,7 @@ import type {
   SubagentDefinition,
   WorkspaceDiff,
   WorktreeStatus,
+  WorktreeDiff,
   AppMenuCommand,
   AppNotification,
   NativeMenuAction,
@@ -645,6 +646,10 @@ export const api = {
   worktreeStatus: (sessionId: string) =>
     invoke<{ worktree: WorktreeStatus }>(IPC.invoke.worktreeStatus, { sessionId }).then(
       (result) => result.worktree,
+    ),
+  worktreeDiff: (sessionId: string) =>
+    invoke<{ diff: WorktreeDiff }>(IPC.invoke.worktreeDiff, { sessionId }).then(
+      (result) => result.diff,
     ),
   mergeWorktree: (sessionId: string, message?: string) =>
     invoke<{ worktree: SessionSummary["worktree"] }>(IPC.invoke.worktreeMerge, {

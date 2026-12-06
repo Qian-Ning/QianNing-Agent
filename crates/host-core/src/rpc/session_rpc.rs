@@ -90,6 +90,21 @@ pub(super) async fn handle(
                 None => Err(rpc_err(1007, "session has no worktree", "NOT_FOUND")),
             }
         }
+        "worktree.diff" => {
+            let session_id = worktree_session_id(&params)?;
+            let max_bytes = params
+                .get("maxBytes")
+                .and_then(Value::as_u64)
+                .unwrap_or(200_000)
+                .min(1_000_000) as usize;
+            let st = state.lock().await;
+            match worktree::diff(&st.db, &session_id, max_bytes)
+                .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?
+            {
+                Some(diff) => Ok(json!({ "diff": diff })),
+                None => Err(rpc_err(1007, "session has no worktree", "NOT_FOUND")),
+            }
+        }
         "worktree.merge" => {
             let session_id = worktree_session_id(&params)?;
             let message = params

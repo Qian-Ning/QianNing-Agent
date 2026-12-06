@@ -37,9 +37,11 @@ test("the worktree dialog gates merge on host status", () => {
 
 test("the new channels are declared and used through api.ts", () => {
   assert.match(protocol, /worktreeStatus: "pi-desktop\/worktree\/status"/);
+  assert.match(protocol, /worktreeDiff: "pi-desktop\/worktree\/diff"/);
   assert.match(protocol, /worktreeMerge: "pi-desktop\/worktree\/merge"/);
   assert.match(protocol, /worktreeDiscard: "pi-desktop\/worktree\/discard"/);
   assert.match(api, /worktreeStatus: \(sessionId: string\)/);
+  assert.match(api, /worktreeDiff: \(sessionId: string\)/);
   assert.match(api, /mergeWorktree: \(sessionId: string/);
   assert.match(api, /discardWorktree: \(sessionId: string/);
 });

@@ -55,18 +55,20 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    there. Only after the worktree contains the base does the host merge it into
    the project with `git merge --squash` and create one commit. A conflict in
    the project aborts the merge and leaves the worktree intact; the project
-   working tree is restored. The v1 UI offers the squash commit only; `--no-ff`
-   and apply-without-commit are follow-ups.
+   working tree is restored. The v1 UI offers the squash commit and an
+   on-demand, capped unified diff; `--no-ff` and apply-without-commit are
+   follow-ups.
 6. **Discard is explicit and destructive.** `worktree.discard` force-removes the
    checkout and deletes its branch after the UI has confirmed the file count.
    Deleting a session performs the same cleanup. A startup sweep marks missing
    checkouts `orphaned` and `git worktree prune` removes stale registrations;
    it never guesses that an orphan is safe to delete.
-7. **RPC surface.** Add `worktree.status`, `worktree.merge`, and
-   `worktree.discard` to host RPC, plus `session.create.worktree`. `status`
+7. **RPC surface.** Add `worktree.status`, `worktree.diff`, `worktree.merge`,
+   and `worktree.discard` to host RPC, plus `session.create.worktree`. `status`
    returns branch, base, changed files, ahead count, project dirtiness, and a
-   blocked reason. New IPC channels mirror those three operations; the phone
-   client does not gain them in this slice.
+   blocked reason; `diff` returns a capped unified diff for review. New IPC
+   channels mirror those operations; the phone client does not gain them in
+   this slice.
 8. **Isolation boundary.** This guarantees that writes made by the agent through
    its tools and its normal working directory land in the checkout, and that the
    real project is unchanged until the user merges. It does **not** stop Bash

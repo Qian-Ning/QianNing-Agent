@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { SessionSummary, WorktreeStatus } from "@pi-desktop/shared";
+import type { SessionSummary, WorktreeDiff, WorktreeStatus } from "@pi-desktop/shared";
 import { api } from "../lib/api";
 import { useBlockingOverlay } from "../lib/blocking-overlay";
 import { portalToBody } from "../lib/portal-visibility";
@@ -14,10 +14,69 @@ function errorMessage(caught: unknown): string {
 /**
  * Review and close an opt-in conversation worktree (ADR 0353).
  *
- * The dialog is deliberately a merge gate, not a diff viewer: it lists what
- * changed and why a merge is blocked. The real project is only touched when
- * the user presses Merge, and a conflict keeps the checkout for inspection.
+ * The dialog is deliberately a merge gate: it lists what changed, can show
+ * the unified diff on demand, and explains why a merge is blocked. The real
+ * project is only touched when the user presses Merge, and a conflict keeps the
+ * checkout for inspection.
  */
+
+function WorktreeDiffPreview({ sessionId }: { sessionId: string }) {
+  const { t } = useTranslation();
+  const [diff, setDiff] = useState<WorktreeDiff | null>(null);
+  const [showDiff, setShowDiff] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const toggle = async () => {
+    if (showDiff) {
+      setShowDiff(false);
+      return;
+    }
+    if (diff) {
+      setShowDiff(true);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const next = await api.worktreeDiff(sessionId);
+      setDiff(next);
+      setShowDiff(true);
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Button type="button" variant="ghost" disabled={busy} onClick={() => void toggle()}>
+        {busy
+          ? t("worktree.diffLoading", { defaultValue: "Loading diff…" })
+          : showDiff
+            ? t("worktree.hideDiff", { defaultValue: "Hide diff" })
+            : t("worktree.diff", { defaultValue: "Show diff" })}
+      </Button>
+      {showDiff && diff ? (
+        <pre className="worktree-dialog-diff">
+          <code>
+            {diff.diff || t("worktree.none", { defaultValue: "No changed files yet." })}
+          </code>
+        </pre>
+      ) : null}
+      {showDiff && diff?.truncated ? (
+        <p className="project-memory-dialog-hint">
+          {t("worktree.diffTruncated", {
+            defaultValue: "The diff is large; open the checkout to see the rest.",
+          })}
+        </p>
+      ) : null}
+      {error ? <p className="project-delete-dialog-warning">{error}</p> : null}
+    </>
+  );
+}
+
 export function WorktreeDialog({
   session,
   onClose,
@@ -153,6 +212,8 @@ export function WorktreeDialog({
                 </p>
               )}
             </div>
+
+            <WorktreeDiffPreview sessionId={session.id} />
 
             {error ? <p className="project-delete-dialog-warning">{error}</p> : null}
           </div>

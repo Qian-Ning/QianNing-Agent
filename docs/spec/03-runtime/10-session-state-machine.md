@@ -224,8 +224,9 @@ deletion force-removes the checkout and branch before the row cascade. Merge
 and discard are host operations, not agent tools: merge runs only while the
 session is idle, the project is on the base branch and clean, and the worktree
 has absorbed the current base; conflicts remain in the worktree and the project
-is left untouched. The checkout path is outside the project, so this is path-level
-isolation, not a sandbox.
+is left untouched. The dialog can request a capped unified diff before merging.
+The checkout path is outside the project, so this is path-level isolation, not a
+sandbox.
 
 ## 5. Acceptance
 
