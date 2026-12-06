@@ -30,6 +30,8 @@ test("the project menu creates an isolated session", () => {
   assert.match(sidebar, /data-action="new-worktree-task"/);
   assert.match(sidebar, /newSession\(\{ projectPath: entry\.path, worktree: true \}\)/);
   assert.match(sidebar, /data-action="open-worktree"/);
+  assert.match(sidebar, /function renderWorktreeMark/);
+  assert.match(sidebar, /renderWorktreeMark\(session\)/);
 });
 
 test("the worktree dialog gates merge on host status", () => {

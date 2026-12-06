@@ -94,6 +94,16 @@ import {
   IconX,
 } from "./icons";
 
+/** A compact worktree marker keeps isolated sessions distinguishable at a glance. */
+function renderWorktreeMark(session: SessionSummary) {
+  if (!session.worktree) return null;
+  return (
+    <span className="thread-item-worktree" title={session.worktree.branch} aria-label={session.worktree.branch}>
+      <IconBranch size={11} aria-hidden />
+    </span>
+  );
+}
+
 type ProjectEntry = {
   path: string;
   key: string;
@@ -1717,7 +1727,6 @@ export function Sidebar({
       }
     }
   };
-
   const renderSessionRows = (
     items: SessionSummary[],
     options?: { temporary?: boolean; projectPath?: string; global?: boolean },
@@ -1813,6 +1822,7 @@ export function Sidebar({
             <span className="thread-item-source" title="Native Pi session">Pi</span>
           ) : null}
           <span className="thread-item-title">{taskTitle(session.title)}</span>
+          {renderWorktreeMark(session)}
           {options?.global ? (
             <span className="thread-item-project">
               {owningProject}
