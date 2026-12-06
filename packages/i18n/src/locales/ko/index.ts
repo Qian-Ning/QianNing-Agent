@@ -3892,6 +3892,8 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     none: "아직 변경된 파일이 없습니다.",
     blocked: "병합 차단됨",
     hint: "병합은 프로젝트에 squash 커밋 하나를 기록합니다. 충돌은 이 체크아웃에서 먼저 해결됩니다.",
+    mergeMessage: "병합 커밋 메시지",
+    mergeMessagePlaceholder: "선택 사항이며 기본값은 세션 제목입니다.",
     diff: "차이 보기",
     hideDiff: "차이 숨기기",
     diffLoading: "차이 불러오는 중…",

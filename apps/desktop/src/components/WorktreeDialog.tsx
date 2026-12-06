@@ -4,7 +4,7 @@ import type { SessionSummary, WorktreeDiff, WorktreeStatus } from "@pi-desktop/s
 import { api } from "../lib/api";
 import { useBlockingOverlay } from "../lib/blocking-overlay";
 import { portalToBody } from "../lib/portal-visibility";
-import { Button } from "./ui";
+import { Button, Input } from "./ui";
 import { IconBranch, IconCheck, IconClose, IconTrash } from "./icons";
 
 function errorMessage(caught: unknown): string {
@@ -156,6 +156,7 @@ export function WorktreeDialog({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [mergeMessage, setMergeMessage] = useState("");
   const worktree = status?.worktree ?? session.worktree;
 
   useEffect(() => {
@@ -179,7 +180,7 @@ export function WorktreeDialog({
     setError(null);
     try {
       if (operation === "merge") {
-        await api.mergeWorktree(session.id);
+        await api.mergeWorktree(session.id, mergeMessage.trim() || undefined);
       } else {
         await api.discardWorktree(session.id);
       }
@@ -251,6 +252,22 @@ export function WorktreeDialog({
                   "Merging writes one squash commit to the project. Conflicts are resolved in this checkout first.",
               })}
             </p>
+
+            <div className="project-create-dialog-section">
+              <label className="project-memory-dialog-section-title" htmlFor="worktree-merge-message">
+                {t("worktree.mergeMessage", { defaultValue: "Merge commit message" })}
+              </label>
+              <Input
+                id="worktree-merge-message"
+                className="field-input"
+                value={mergeMessage}
+                onChange={(event) => setMergeMessage(event.target.value)}
+                placeholder={t("worktree.mergeMessagePlaceholder", {
+                  defaultValue: "Optional; defaults to the session title.",
+                })}
+                disabled={busy}
+              />
+            </div>
 
             {blockedReason ? (
               <p className="project-delete-dialog-warning">

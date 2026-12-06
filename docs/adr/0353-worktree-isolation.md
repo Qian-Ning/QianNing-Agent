@@ -68,7 +68,8 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
 7. **RPC surface.** Add `worktree.status`, `worktree.diff`, `worktree.merge`,
    and `worktree.discard` to host RPC, plus `session.create.worktree`. `status`
    returns branch, base, changed files, ahead count, project dirtiness, and a
-   blocked reason; `diff` returns a capped unified diff for review. New IPC
+   blocked reason; `diff` returns a capped unified diff for review, and `merge`
+   accepts an optional commit message from the dialog. New IPC
    channels mirror those operations and add `worktree.open`, which reveals the
    checkout in the OS file manager only after checking it is under the data
    directory, plus `worktree.prepare`, which runs one fixed dependency command
