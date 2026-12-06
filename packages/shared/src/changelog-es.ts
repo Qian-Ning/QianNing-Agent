@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.6.1",
+    date: "2026-12-06",
+    highlights: [
+      "La preparación automática de worktrees ahora se limita a Node, Cargo y Go; los instaladores de Python siguen en la ruta manual del checkout, para que la acción de un clic no ejecute código de backend de compilación.",
+      "Un proyecto no puede activar el worktree aislado por defecto hasta que se cargue una rama git; los proyectos ya activados todavía pueden desactivarlo.",
+      "El diálogo de revisión del worktree ahora acepta un mensaje de commit squash opcional en lugar de usar siempre el valor predeterminado del host.",
+    ],
+  },
+  {
     version: "2.6.0",
     date: "2026-12-06",
     highlights: [
