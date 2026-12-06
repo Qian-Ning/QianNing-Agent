@@ -67,8 +67,9 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    and `worktree.discard` to host RPC, plus `session.create.worktree`. `status`
    returns branch, base, changed files, ahead count, project dirtiness, and a
    blocked reason; `diff` returns a capped unified diff for review. New IPC
-   channels mirror those operations; the phone client does not gain them in
-   this slice.
+   channels mirror those operations and add `worktree.open`, which reveals the
+   checkout in the OS file manager only after checking it is under the data
+   directory; the phone client does not gain them in this slice.
 8. **Isolation boundary.** This guarantees that writes made by the agent through
    its tools and its normal working directory land in the checkout, and that the
    real project is unchanged until the user merges. It does **not** stop Bash

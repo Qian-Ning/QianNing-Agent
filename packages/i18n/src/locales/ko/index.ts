@@ -3892,6 +3892,8 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     hideDiff: "차이 숨기기",
     diffLoading: "차이 불러오는 중…",
     diffTruncated: "차이가 큽니다. 나머지는 체크아웃에서 확인하세요.",
+    openCheckout: "체크아웃 열기",
+    openingCheckout: "여는 중…",
     merge: "프로젝트로 병합",
     merging: "병합 중…",
     discard: "워크트리 버리기",

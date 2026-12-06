@@ -3847,6 +3847,8 @@ sklm: {
     hideDiff: "隐藏差异",
     diffLoading: "正在加载差异…",
     diffTruncated: "差异太大，打开检出目录查看其余部分。",
+    openCheckout: "打开检出目录",
+    openingCheckout: "正在打开…",
     merge: "合并到项目",
     merging: "正在合并…",
     discard: "丢弃工作树",

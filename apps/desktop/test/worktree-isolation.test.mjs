@@ -11,12 +11,13 @@ import test from "node:test";
 
 const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
 
-const [sidebar, dialog, api, protocol, enLocale, schema, sessionTypes] =
+const [sidebar, dialog, api, protocol, sessionIpc, enLocale, schema, sessionTypes] =
   await Promise.all([
     read("../src/components/Sidebar.tsx"),
     read("../src/components/WorktreeDialog.tsx"),
     read("../src/lib/api.ts"),
     read("../../../packages/shared/src/protocol.ts"),
+    read("../electron/main/ipc/session-ipc.ts"),
     read("../../../packages/i18n/src/locales/en/index.ts"),
     read("../../../crates/host-core/src/db/schema.rs"),
     read("../../../packages/shared/src/types/sessions.ts"),
@@ -33,17 +34,28 @@ test("the worktree dialog gates merge on host status", () => {
   assert.match(dialog, /disabled=\{busy \|\| !status\?\.canMerge\}/);
   assert.match(dialog, /api\.mergeWorktree\(session\.id\)/);
   assert.match(dialog, /api\.discardWorktree\(session\.id\)/);
+  assert.match(dialog, /api\.openWorktree\(sessionId\)/);
 });
 
 test("the new channels are declared and used through api.ts", () => {
   assert.match(protocol, /worktreeStatus: "pi-desktop\/worktree\/status"/);
   assert.match(protocol, /worktreeDiff: "pi-desktop\/worktree\/diff"/);
+  assert.match(protocol, /worktreeOpen: "pi-desktop\/worktree\/open"/);
   assert.match(protocol, /worktreeMerge: "pi-desktop\/worktree\/merge"/);
   assert.match(protocol, /worktreeDiscard: "pi-desktop\/worktree\/discard"/);
   assert.match(api, /worktreeStatus: \(sessionId: string\)/);
   assert.match(api, /worktreeDiff: \(sessionId: string\)/);
+  assert.match(api, /openWorktree: \(sessionId: string\)/);
   assert.match(api, /mergeWorktree: \(sessionId: string/);
   assert.match(api, /discardWorktree: \(sessionId: string/);
+});
+
+test("open checkout stays inside the data directory", () => {
+  assert.match(sessionIpc, /worktreeOpen/);
+  assert.match(sessionIpc, /relative\(root, resolve\(checkout\)\)/);
+  assert.match(sessionIpc, /relativePath\.startsWith\("\.\."\)/);
+  assert.match(sessionIpc, /isAbsolute\(relativePath\)/);
+  assert.match(sessionIpc, /shell\.openPath\(checkout\)/);
 });
 
 test("the schema and shared type agree on the worktree metadata", () => {

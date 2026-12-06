@@ -3852,6 +3852,8 @@ sklm: {
     "hideDiff": "Ocultar diff",
     "diffLoading": "Cargando diff…",
     "diffTruncated": "El diff es grande; abre el checkout para ver el resto.",
+    "openCheckout": "Abrir checkout",
+    "openingCheckout": "Abriendo…",
     "merge": "Fusionar al proyecto",
     "merging": "Fusionando…",
     "discard": "Descartar árbol de trabajo",

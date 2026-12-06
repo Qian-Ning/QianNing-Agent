@@ -3845,6 +3845,8 @@ sklm: {
     hideDiff: "隱藏差異",
     diffLoading: "正在載入差異…",
     diffTruncated: "差異太大，開啟檢出目錄查看其餘部分。",
+    openCheckout: "開啟檢出目錄",
+    openingCheckout: "正在開啟…",
     merge: "合併到專案",
     merging: "正在合併…",
     discard: "捨棄工作樹",
