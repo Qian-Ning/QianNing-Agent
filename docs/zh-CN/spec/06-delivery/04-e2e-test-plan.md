@@ -9367,3 +9367,14 @@ the latest destination. These assertions measure work counts, not device FPS.
 - **验收**：质量（品牌契约、零依赖静态门）
 - **里程碑**：M6+
 - **状态**：已自动化（`scripts/check-skill-provenance.mjs` ＋其规则自测 `scripts/skill-provenance-check.test.mjs` ＋ `ci-workflow.test.mjs` 中的接线断言）。反向用例才是门的本体：十六条必须被拒，横跨技能文档与插件清单；其中一条固定「小写 `@pi-desktop` 标识仍属合法」，使该规则无法靠删掉内部名来蒙混过关。
+
+
+### E2E-267：通过真实 IPC 与主机验证工作树生命周期
+
+- **前置条件**：已构建的桌面应用、已构建的 host 二进制，以及只有一个提交的临时 git 仓库。不使用现有 profile 或已安装版本。
+- **步骤**：1）用临时数据目录启动 host，并以 `worktree: true` 创建隔离会话。2）在返回的检出目录里写入一个文件。3）用同一数据目录和临时 profile 启动已构建应用。4）选中会话行，打开会话菜单，选择工作树操作。5）查看 diff，断言其中包含新文件。6）合并，断言文件出现在真实仓库且检出目录被移除。
+- **预期**：侧边栏标记隔离会话，审阅弹窗显示分支和检出路径，diff 包含工作树改动，合并把一个文件写入项目并删除检出目录。即使 `session.create` 成功，缺少 `worktree.*` RPC 路由也会在这里失败。
+- **关联规格**：`03-runtime/06-host-rpc-protocol.md`、`03-runtime/10-session-state-machine.md`、`adr/0353-worktree-isolation.md`
+- **验收**：C（工作树生命周期）
+- **里程碑**：M6+
+- **状态**：已自动化（`scripts/e2e-worktree.mjs`、`pnpm test:e2e:worktree`，以及 CI 的 `worktree-e2e` job）

@@ -1655,7 +1655,7 @@ async fn handle_request(
             providers_rpc::handle(&state, method, params).await
         }
 
-        method if method.starts_with("session.") => {
+        method if method.starts_with("session.") || method.starts_with("worktree.") => {
             return session_rpc::handle(&state, method, params).await;
         }
 

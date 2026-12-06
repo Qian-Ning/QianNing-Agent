@@ -115,7 +115,7 @@ function WorktreeDiffPreview({ sessionId }: { sessionId: string }) {
 
   return (
     <>
-      <Button type="button" variant="ghost" disabled={busy} onClick={() => void toggle()}>
+      <Button type="button" variant="ghost" data-action="worktree-diff" disabled={busy} onClick={() => void toggle()}>
         {busy
           ? t("worktree.diffLoading", { defaultValue: "Loading diff…" })
           : showDiff
@@ -341,6 +341,7 @@ export function WorktreeDialog({
               <Button
                 type="button"
                 variant="primary"
+                data-action="worktree-merge"
                 disabled={busy || !status?.canMerge}
                 onClick={() => void run("merge")}
               >
