@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.6.0",
+    date: "2026-12-06",
+    highlights: [
+      "As tarefas novas podem rodar em um worktree git isolado: revise o diff, abra o checkout, instale as dependências e então faça merge em um único commit squash ou descarte o worktree.",
+      "Um projeto pode definir worktrees isolados como padrão para suas tarefas novas; as sessões isoladas são marcadas na barra lateral e no cartão de hover.",
+      "Um checkout novo pode instalar dependências a partir de uma lista fixa de lockfiles com os scripts de ciclo de vida do Node desativados; tipos de projeto não suportados continuam manuais.",
+    ],
+  },
+  {
     version: "2.5.1",
     date: "2026-12-05",
     highlights: [

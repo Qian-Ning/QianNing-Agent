@@ -30,6 +30,15 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.6.0",
+    date: "2026-12-06",
+    highlights: [
+      "New tasks can run in an isolated git worktree: review the diff, open the checkout, install dependencies, then merge it as one squash commit or discard it.",
+      "A project can make isolated worktrees the default for its new tasks, and isolated sessions are marked in the sidebar and the hover card.",
+      "A fresh worktree can install dependencies from a fixed lockfile allowlist with Node lifecycle scripts disabled; unsupported project types stay manual.",
+    ],
+  },
+  {
     version: "2.5.1",
     date: "2026-12-05",
     highlights: [
@@ -1232,6 +1241,15 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.6.0",
+    date: "2026-12-06",
+    highlights: [
+      "新任务现在可以跑在独立的 git 工作树里：先看 diff、打开检出目录、安装依赖，然后一次 squash 合并，或者直接丢弃。",
+      "项目可以把“新任务使用独立工作树”设为默认；侧边栏和悬停卡片都会标记隔离会话。",
+      "新的检出可以从固定的 lockfile 白名单安装依赖，Node 生命周期脚本默认关闭；不支持的工程类型保持手动处理。",
+    ],
+  },
+  {
     version: "2.5.1",
     date: "2026-12-05",
     highlights: [
@@ -2433,6 +2451,15 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.6.0",
+    date: "2026-12-06",
+    highlights: [
+      "新任務現在可以跑在獨立的 git 工作樹裡：先看 diff、開啟檢出目錄、安裝依賴，然後一次 squash 合併，或直接丟棄。",
+      "專案可以把「新任務使用獨立工作樹」設為預設；側邊欄和懸停卡片都會標記隔離工作階段。",
+      "新的檢出可以從固定的 lockfile 白名單安裝依賴，Node 生命週期腳本預設關閉；不支援的工程類型保持手動處理。",
+    ],
+  },
   {
     version: "2.5.1",
     date: "2026-12-05",

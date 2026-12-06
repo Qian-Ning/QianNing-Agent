@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.6.0",
+    date: "2026-12-06",
+    highlights: [
+      "새 작업을 별도의 git 워트리에서 실행할 수 있습니다. diff를 확인하고 체크아웃을 열어 의존성을 설치한 뒤 하나의 squash 커밋으로 병합하거나 버릴 수 있습니다.",
+      "프로젝트에서 새 작업의 기본값을 격리된 워트리로 설정할 수 있으며, 격리된 세션은 사이드바와 호버 카드에 표시됩니다.",
+      "새 체크아웃은 고정 lockfile 목록에서 의존성을 설치할 수 있고 Node 라이프사이클 스크립트는 꺼진 상태로 유지됩니다. 지원하지 않는 프로젝트 유형은 수동으로 처리합니다.",
+    ],
+  },
+  {
     version: "2.5.1",
     date: "2026-12-05",
     highlights: [

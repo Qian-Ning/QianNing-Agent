@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.6.0",
+    date: "2026-12-06",
+    highlights: [
+      "Les nouvelles tâches peuvent s'exécuter dans un worktree git isolé : consultez le diff, ouvrez le checkout, installez les dépendances, puis fusionnez en un seul commit squash ou abandonnez le worktree.",
+      "Un projet peut utiliser des worktrees isolés par défaut pour ses nouvelles tâches ; les sessions isolées sont signalées dans la barre latérale et la carte au survol.",
+      "Un nouveau checkout peut installer ses dépendances depuis une liste fixe de lockfiles, scripts de cycle de vie Node désactivés ; les types de projet non pris en charge restent manuels.",
+    ],
+  },
+  {
     version: "2.5.1",
     date: "2026-12-05",
     highlights: [
