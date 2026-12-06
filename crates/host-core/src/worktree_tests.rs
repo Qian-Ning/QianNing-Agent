@@ -54,6 +54,11 @@ fn worktree_lifecycle_merges_into_the_real_project() {
     assert_eq!(worktree.state, STATE_ACTIVE);
 
     std::fs::write(Path::new(&worktree.path).join("feature.txt"), "work\n").unwrap();
+    let preview = diff(&db, &session.id, 1_000_000).unwrap().unwrap();
+    assert!(preview.diff.contains("+work"));
+    assert!(!preview.truncated);
+    let capped = diff(&db, &session.id, 20).unwrap().unwrap();
+    assert!(capped.truncated);
     let status = status(&db, &session.id).unwrap().unwrap();
     assert!(status.files.iter().any(|file| file == "feature.txt"));
     assert!(status.can_merge);

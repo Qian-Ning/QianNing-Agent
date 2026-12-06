@@ -97,6 +97,62 @@ pub struct SessionWorktree {
     pub merged_at: Option<String>,
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorktreeDiff {
+    pub diff: String,
+    pub truncated: bool,
+}
+
+/// Unified diff of the checkout against its base commit, capped for the UI.
+/// Untracked files are listed by `status` but are not part of `git diff`; the
+/// dialog says so instead of pretending the checkout has no such changes.
+pub fn diff(db: &Database, session_id: &str, max_bytes: usize) -> Result<Option<WorktreeDiff>> {
+    let Some(worktree) = find(db, session_id)? else {
+        return Ok(None);
+    };
+    if worktree.state != STATE_ACTIVE {
+        return Err(anyhow!("worktree is {}", worktree.state));
+    }
+    if !Path::new(&worktree.path).is_dir() {
+        return Err(anyhow!("worktree checkout is missing"));
+    }
+    let output = Command::new("git")
+        .current_dir(Path::new(&worktree.path))
+        .args([
+            "diff",
+            "--no-color",
+            "--no-ext-diff",
+            "--unified=3",
+            &worktree.base_commit,
+        ])
+        .output()
+        .with_context(|| format!("run git diff in {}", worktree.path))?;
+    if !output.status.success() {
+        return Err(anyhow!(
+            "git diff failed in {}: {}",
+            worktree.path,
+            String::from_utf8_lossy(&output.stderr).trim()
+        ));
+    }
+    let tracked = String::from_utf8_lossy(&output.stdout).into_owned();
+    let mut text = tracked;
+    text.push_str(&untracked_diff(Path::new(&worktree.path))?);
+    let truncated = text.len() > max_bytes;
+    let diff = if truncated {
+        let mut cut = max_bytes.min(text.len());
+        while cut > 0 && !text.is_char_boundary(cut) {
+            cut -= 1;
+        }
+        let mut head = text[..cut].to_string();
+        head.push_str("\n… diff truncated; open the checkout to inspect the rest …\n");
+        head
+    } else {
+        text
+    };
+    Ok(Some(WorktreeDiff { diff, truncated }))
+}
+
 /// Read-only status shown before merge or discard.
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -565,6 +621,44 @@ fn remove_checkout(root: &Path, path: &Path, branch: Option<&str>) -> Result<()>
         let _ = git_ok(root, &["branch", "-D", branch]);
     }
     Ok(())
+}
+
+fn untracked_diff(checkout: &Path) -> Result<String> {
+    let output = git_stdout(checkout, &["ls-files", "--others", "--exclude-standard"])?;
+    let mut diff = String::new();
+    for file in output.lines().filter(|file| !file.trim().is_empty()) {
+        let path = checkout.join(file);
+        if std::fs::metadata(&path)
+            .map(|metadata| metadata.len() > 200_000)
+            .unwrap_or(true)
+        {
+            continue;
+        }
+        let bytes = match std::fs::read(&path) {
+            Ok(bytes) => bytes,
+            Err(_) => continue,
+        };
+        if bytes.contains(&0) {
+            continue;
+        }
+        if diff.len() > 1_000_000 {
+            break;
+        }
+        let text = String::from_utf8_lossy(&bytes);
+        let lines = text.lines().count().max(1);
+        diff.push_str(&format!(
+            "diff --git a/{file} b/{file}\nnew file mode 100644\n--- /dev/null\n+++ b/{file}\n@@ -0,0 +1,{lines} @@\n"
+        ));
+        for line in text.lines() {
+            diff.push('+');
+            diff.push_str(line);
+            diff.push('\n');
+        }
+        if text.is_empty() {
+            diff.push_str("+\n");
+        }
+    }
+    Ok(diff)
 }
 
 fn git_stdout(cwd: &Path, args: &[&str]) -> Result<String> {

@@ -862,6 +862,20 @@
   gap: 8px;
 }
 
+/* Worktree review keeps the raw diff scrollable inside the merge gate. */
+.worktree-dialog-diff {
+  max-height: 18rem;
+  overflow: auto;
+  margin: 12px 0 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--card);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  white-space: pre;
+}
+
 .project-delete-dialog-warning {
   display: flex;
   align-items: flex-start;
