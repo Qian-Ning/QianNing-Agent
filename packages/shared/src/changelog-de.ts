@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.6.2",
+    date: "2026-12-06",
+    highlights: [
+      "Worktree-Status, Diff, Merge, Discard und Prepare erreichen jetzt den Host-RPC-Handler; vor diesem Fix antwortete die UI nach dem Erstellen des Worktrees mit method not found.",
+      "Ein echter Electron-E2E für den Worktree-Ablauf: isolierte Sitzung erstellen, Diff anzeigen, zusammenführen und prüfen, dass der Checkout entfernt wird.",
+    ],
+  },
+  {
     version: "2.6.1",
     date: "2026-12-06",
     highlights: [

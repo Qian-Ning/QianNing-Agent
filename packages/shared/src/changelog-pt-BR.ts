@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.6.2",
+    date: "2026-12-06",
+    highlights: [
+      "Status, diff, merge, discard e prepare do worktree agora chegam ao handler RPC do host; antes desta correção a UI respondia method not found depois de criar o worktree.",
+      "Um E2E real de Electron para o fluxo de worktree: criar uma sessão isolada, mostrar o diff, fazer merge e verificar que o checkout é removido.",
+    ],
+  },
+  {
     version: "2.6.1",
     date: "2026-12-06",
     highlights: [

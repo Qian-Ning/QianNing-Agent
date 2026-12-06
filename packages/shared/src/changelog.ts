@@ -30,6 +30,14 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.6.2",
+    date: "2026-12-06",
+    highlights: [
+      "Worktree status, diff, merge, discard and prepare now reach the host RPC handler; before this fix the UI answered method not found after creating the worktree.",
+      "Add a real Electron E2E for the worktree flow: create an isolated session, show the diff, merge it, and verify the checkout is removed.",
+    ],
+  },
+  {
     version: "2.6.1",
     date: "2026-12-06",
     highlights: [
@@ -1250,6 +1258,14 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.6.2",
+    date: "2026-12-06",
+    highlights: [
+      "worktree 的 status、diff、merge、discard、prepare 现在能到达 host RPC handler；修复前创建 worktree 后，界面会收到 method not found。",
+      "新增真实 Electron worktree E2E：创建隔离会话、查看 diff、合并，并验证检出目录被移除。",
+    ],
+  },
+  {
     version: "2.6.1",
     date: "2026-12-06",
     highlights: [
@@ -2469,6 +2485,14 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.6.2",
+    date: "2026-12-06",
+    highlights: [
+      "worktree 的 status、diff、merge、discard、prepare 現在能到達 host RPC handler；修復前建立 worktree 後，介面會收到 method not found。",
+      "新增真實 Electron worktree E2E：建立隔離工作階段、查看 diff、合併，並驗證檢出目錄被移除。",
+    ],
+  },
   {
     version: "2.6.1",
     date: "2026-12-06",
