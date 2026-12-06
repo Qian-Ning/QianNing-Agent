@@ -35,16 +35,25 @@ test("yarn berry uses immutable and skip-build instead of classic flags", async 
   });
 });
 
-test("non-node projects use fetch-only or locked install commands", async () => {
+test("non-node projects use fetch-only or download-only commands", async () => {
   await withCheckout({ "Cargo.lock": "" }, (checkout) => {
     const plan = planWorktreePrepare(checkout);
     assert.equal(plan.manager, "cargo");
     assert.deepEqual(plan.args, ["fetch", "--locked"]);
   });
-  await withCheckout({ "uv.lock": "" }, (checkout) => {
+  await withCheckout({ "go.sum": "" }, (checkout) => {
     const plan = planWorktreePrepare(checkout);
-    assert.equal(plan.manager, "uv");
-    assert.deepEqual(plan.args, ["sync", "--frozen", "--no-install-project"]);
+    assert.equal(plan.manager, "go");
+    assert.deepEqual(plan.args, ["mod", "download"]);
+  });
+});
+
+test("python projects stay on the manual path", async () => {
+  await withCheckout({ "uv.lock": "", "pyproject.toml": "[project]\n" }, (checkout) => {
+    assert.equal(planWorktreePrepare(checkout), null);
+  });
+  await withCheckout({ "poetry.lock": "", "pyproject.toml": "[tool.poetry]\n" }, (checkout) => {
+    assert.equal(planWorktreePrepare(checkout), null);
   });
 });
 

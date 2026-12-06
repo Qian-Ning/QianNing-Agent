@@ -2823,6 +2823,7 @@ sklm: {
     editDescription: "調整專案名稱與資料夾。",
     worktreeDefault: "新任務使用獨立工作樹",
     worktreeDefaultHint: "新任務在獨立的 git 工作樹中啟動，準備好後再合併。",
+    worktreeDefaultUnavailable: "這個專案還沒有載入 git 分支；等它以 git 倉庫開啟後才能使用工作樹。",
     editAction: "儲存變更",
     editSaving: "儲存中…",
     editCancel: "取消",

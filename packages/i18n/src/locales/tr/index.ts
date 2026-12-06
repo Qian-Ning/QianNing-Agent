@@ -2839,6 +2839,7 @@ sklm: {
     editDescription: "Proje adını ve klasörlerini güncelleyin.",
     worktreeDefault: "Yeni görevler yalıtılmış worktree kullanır",
     worktreeDefaultHint: "Yeni görevler ayrı bir git worktree içinde başlar; hazır olduğunda birleştirin.",
+    worktreeDefaultUnavailable: "Bu projede yüklü bir git dalı yok; proje bir git deposu olarak açılana kadar worktree kullanılamaz.",
     editAction: "Değişiklikleri kaydet",
     editSaving: "Kaydediliyor…",
     editCancel: "İptal",

@@ -2796,6 +2796,7 @@ export const ptBR = {
     editDescription: "Atualize o nome e as pastas deste projeto.",
     worktreeDefault: "Tarefas novas usam um worktree isolado",
     worktreeDefaultHint: "Tarefas novas começam em um worktree git separado; faça merge quando estiver pronto.",
+    worktreeDefaultUnavailable: "Este projeto não tem uma branch git carregada; os worktrees ficam indisponíveis até ele ser aberto como repositório git.",
     editAction: "Salvar alterações",
     editSaving: "Salvando…",
     editCancel: "Cancelar",
