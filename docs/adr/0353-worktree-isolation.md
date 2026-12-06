@@ -25,8 +25,9 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    `worktree: true`. The new-session path that sets it is a project-level
    action; a session that does not request it keeps today's behaviour byte for
    byte. A project may opt in its future tasks from Project Edit (a
-   renderer-local preference); an explicit per-session flag still wins, and a
-   global default remains a separate setting outside this slice.
+   renderer-local preference); an explicit per-session flag still wins, a
+   project without a loaded git branch cannot enable it, and a global default
+   remains a separate setting outside this slice.
 2. **Session identity and effective cwd are separate.** `projectPath` remains
    the real project root for grouping, project memory, skills, plugins, and
    workspace lists. A session gains optional `worktree` metadata; the agent
@@ -71,8 +72,9 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    channels mirror those operations and add `worktree.open`, which reveals the
    checkout in the OS file manager only after checking it is under the data
    directory, plus `worktree.prepare`, which runs one fixed dependency command
-   with lifecycle scripts disabled; the phone client does not gain them in this
-   slice.
+   for Node, Cargo or Go with lifecycle scripts disabled; Python and other
+   build-backend installers stay on the manual path; the phone client does not
+   gain these channels in this slice.
 8. **Isolation boundary.** This guarantees that writes made by the agent through
    its tools and its normal working directory land in the checkout, and that the
    real project is unchanged until the user merges. It does **not** stop Bash
@@ -88,8 +90,9 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
 - A worktree costs disk space and a branch per conversation; it is removed on
   merge, discard, or session deletion.
 - Dependencies and ignored files are absent from a fresh checkout. The dialog
-  can run one fixed, script-disabled dependency install when it recognises the
-  lockfile; other setup stays manual and the limitation is not hidden.
+  can run one fixed, script-disabled dependency fetch for Node, Cargo or Go when
+  it recognises the lockfile; Python and other build-backend installers stay
+  manual, and the limitation is not hidden.
 - Merge is a host operation, not an agent tool. It is auditable, bounded, and
   runs only from the UI.
 - Sessions created before schema v28 have no `worktree` field and behave exactly

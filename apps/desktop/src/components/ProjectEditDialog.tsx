@@ -19,6 +19,7 @@ export type ProjectEditTarget = {
   path: string;
   groupId?: string;
   roots?: ProjectGroupRoot[];
+  branch?: string;
   legacy?: boolean;
 };
 
@@ -364,7 +365,7 @@ export function ProjectEditDialog({
               </button>
             </section>
 
-            <ProjectWorktreeDefaultField checked={worktreeDefault} disabled={loading || busy} onChange={() => setWorktreeDefault((current) => !current)} />
+            <ProjectWorktreeDefaultField checked={worktreeDefault} available={Boolean(project.branch)} disabled={loading || busy} onChange={() => setWorktreeDefault((current) => !current)} />
           </div>
 
           <div className="project-create-dialog-actions">
@@ -396,10 +397,12 @@ export function ProjectEditDialog({
 
 function ProjectWorktreeDefaultField({
   checked,
+  available,
   disabled,
   onChange,
 }: {
   checked: boolean;
+  available: boolean;
   disabled: boolean;
   onChange: () => void;
 }) {
@@ -416,14 +419,18 @@ function ProjectWorktreeDefaultField({
         <SettingsToggle
           checked={checked}
           label={label}
-          disabled={disabled}
+          disabled={disabled || (!available && !checked)}
           onChange={onChange}
         />
       </div>
       <p className="project-edit-dialog-description">
-        {t("project.worktreeDefaultHint", {
-          defaultValue: "New tasks start in a separate git worktree; merge when ready.",
-        })}
+        {available
+          ? t("project.worktreeDefaultHint", {
+              defaultValue: "New tasks start in a separate git worktree; merge when ready.",
+            })
+          : t("project.worktreeDefaultUnavailable", {
+              defaultValue: "This project has no git branch loaded; worktrees stay unavailable until it opens as a git repository.",
+            })}
       </p>
     </section>
   );

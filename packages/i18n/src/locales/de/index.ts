@@ -2833,6 +2833,7 @@ sklm: {
     "editDescription": "Projektname und Ordner aktualisieren.",
     "worktreeDefault": "Neue Aufgaben in einem isolierten Worktree",
     "worktreeDefaultHint": "Neue Aufgaben starten in einem separaten Git-Worktree; zusammenführen, wenn bereit.",
+    "worktreeDefaultUnavailable": "Für dieses Projekt ist kein Git-Branch geladen; Worktrees bleiben verfügbar, sobald es als Git-Repository geöffnet wird.",
     "editAction": "Änderungen speichern",
     "editSaving": "Speichern…",
     "editCancel": "Abbrechen",

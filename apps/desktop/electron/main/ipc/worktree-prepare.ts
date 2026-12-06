@@ -23,8 +23,6 @@ const NODE_PLANS: readonly PreparePlan[] = [
 
 const OTHER_PLANS: readonly PreparePlan[] = [
   { manager: "cargo", args: ["fetch", "--locked"], lockfile: "Cargo.lock" },
-  { manager: "uv", args: ["sync", "--frozen", "--no-install-project"], lockfile: "uv.lock" },
-  { manager: "poetry", args: ["install", "--no-root"], lockfile: "poetry.lock" },
   { manager: "go", args: ["mod", "download"], lockfile: "go.sum" },
 ];
 
@@ -60,14 +58,18 @@ export function planWorktreePrepare(checkout: string): PreparePlan | null {
  * Run dependency installation for a checkout. The command and flags are a
  * built-in allowlist; a repository cannot choose or extend them. Lifecycle
  * scripts stay disabled so a fresh checkout cannot execute project code merely
- * because the user asked for dependencies.
+ * because the user asked for dependencies. Python and other managers whose
+ * install normally runs build backends are deliberately absent from this list;
+ * those projects keep the manual Open checkout path.
  */
 export async function prepareWorktree(
   checkout: string,
 ): Promise<{ command: string; output: string }> {
   const plan = planWorktreePrepare(checkout);
   if (!plan) {
-    throw new Error("No supported lockfile found; open the checkout and install dependencies manually.");
+    throw new Error(
+      "No supported lockfile found; only Node, Cargo and Go can install automatically. Open the checkout for other projects.",
+    );
   }
   const command = `${plan.manager} ${plan.args.join(" ")}`;
   const file = process.platform === "win32" ? "cmd.exe" : plan.manager;

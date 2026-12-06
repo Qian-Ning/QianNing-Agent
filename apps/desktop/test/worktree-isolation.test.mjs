@@ -78,9 +78,11 @@ test("the project default is resolved before session creation", () => {
 test("the project dialog and hover card surface isolation", () => {
   assert.match(projectDialog, /SettingsToggle/);
   assert.match(projectDialog, /worktreeDefault: initialWorktreeDefault/);
+  assert.match(projectDialog, /worktreeDefaultUnavailable/);
   assert.match(projectDialog, /New tasks start in a separate git worktree/);
   assert.match(hoverCard, /session\.worktree/);
   assert.match(enLocale, /worktreeDefault:/);
+  assert.match(enLocale, /worktreeDefaultUnavailable:/);
   assert.match(enLocale, /badge: "Worktree"/);
 });
 
