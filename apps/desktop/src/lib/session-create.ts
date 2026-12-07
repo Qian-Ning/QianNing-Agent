@@ -27,3 +27,8 @@ export function sessionIsReusableEmpty(
   if (options.submitted === true) return false;
   return true;
 }
+
+export function worktreeScopeSuffix(worktree: boolean, base?: string): string {
+  if (!worktree) return "";
+  return base ? `:worktree:${base}` : ":worktree";
+}

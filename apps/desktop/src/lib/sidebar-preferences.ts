@@ -33,6 +33,8 @@ export type ProjectMeta = {
   collapsed?: boolean;
   /** New tasks in this project start in an isolated worktree. */
   worktreeDefault?: boolean;
+  /** Local base branch for isolated tasks; omitted uses the current branch. */
+  worktreeBase?: string;
   order?: number;
 };
 export type SidebarPreferences = {
@@ -133,12 +135,15 @@ function cleanProjectMeta(value: unknown): Record<string, ProjectMeta> {
     const archived = bool(raw.archived);
     const collapsed = bool(raw.collapsed);
     const worktreeDefault = bool(raw.worktreeDefault);
+    const worktreeBase =
+      typeof raw.worktreeBase === "string" ? raw.worktreeBase.trim().slice(0, 255) : "";
     const order = manualOrder(raw.order);
     if (name !== undefined) item.name = name;
     if (pinned !== undefined) item.pinned = pinned;
     if (archived !== undefined) item.archived = archived;
     if (collapsed !== undefined) item.collapsed = collapsed;
     if (worktreeDefault) item.worktreeDefault = true;
+    if (worktreeBase) item.worktreeBase = worktreeBase;
     if (order !== undefined) item.order = order;
     if (Object.keys(item).length) output[path] = item;
   }
@@ -251,6 +256,14 @@ export function projectUsesWorktreeDefault(
 ): boolean {
   const key = normalizeProjectPath(path);
   return !!key && meta[key]?.worktreeDefault === true;
+}
+
+export function projectWorktreeBase(
+  path: string,
+  meta: Record<string, ProjectMeta>,
+): string | undefined {
+  const key = normalizeProjectPath(path);
+  return key ? meta[key]?.worktreeBase : undefined;
 }
 
 export type SidebarProject = Pick<ProjectWorkspace, "path" | "name" | "branch"> & {

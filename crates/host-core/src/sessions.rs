@@ -1229,6 +1229,8 @@ pub struct SessionCreateOptions {
     pub owner: Option<String>,
     /// Create an opt-in git worktree and run the conversation there (ADR 0353).
     pub worktree: bool,
+    /// Local base branch for the checkout; `None` uses the current branch.
+    pub worktree_base: Option<String>,
 }
 
 pub fn create_session_with_thinking(
@@ -1253,6 +1255,7 @@ pub fn create_session_with_thinking(
             system_prompt: None,
             owner: None,
             worktree: false,
+            worktree_base: None,
         },
     )
 }
@@ -1277,6 +1280,7 @@ pub fn create_session_with_options(
         system_prompt,
         owner,
         worktree,
+        worktree_base,
     } = options;
     let now = now_ms();
     let id = Uuid::new_v4().to_string();
@@ -1293,7 +1297,7 @@ pub fn create_session_with_options(
             .as_deref()
             .filter(|path| !path.trim().is_empty())
             .ok_or_else(|| anyhow!("a worktree session needs a project path"))?;
-        crate::worktree::preflight(path)?;
+        crate::worktree::preflight(path, worktree_base.as_deref())?;
     }
     let project_id = match project_path
         .as_deref()
@@ -1334,6 +1338,7 @@ pub fn create_session_with_options(
             db,
             &id,
             project_path.as_deref().unwrap_or_default(),
+            worktree_base.as_deref(),
         )?)
     } else {
         None

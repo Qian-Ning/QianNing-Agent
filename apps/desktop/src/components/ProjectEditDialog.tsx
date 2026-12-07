@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ProjectGroupRecord, ProjectGroupRoot } from "@pi-desktop/shared";
 import { api } from "../lib/api";
 import { MAX_PROJECT_NAME_CHARS } from "../lib/sidebar-preferences";
-import { Button, SettingsToggle, TooltipButton } from "./ui";
+import { Button, Input, SettingsToggle, TooltipButton } from "./ui";
 import {
   IconClose,
   IconFolder,
@@ -20,6 +20,7 @@ export type ProjectEditTarget = {
   groupId?: string;
   roots?: ProjectGroupRoot[];
   branch?: string;
+  worktreeBase?: string;
   legacy?: boolean;
 };
 
@@ -51,7 +52,7 @@ export function ProjectEditDialog({
   project: ProjectEditTarget;
   worktreeDefault?: boolean;
   onClose: () => void;
-  onSaved: (group: ProjectGroupRecord, worktreeDefault: boolean) => void;
+  onSaved: (group: ProjectGroupRecord, worktreeDefault: boolean, worktreeBase: string) => void;
   onError: (error: unknown) => void;
 }) {
   const { t } = useTranslation();
@@ -64,7 +65,7 @@ export function ProjectEditDialog({
   const [primaryPath, setPrimaryPath] = useState(project.path);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [worktreeDefault, setWorktreeDefault] = useState(initialWorktreeDefault === true);
+  const [worktree, setWorktree] = useState({ enabled: initialWorktreeDefault === true, base: project.worktreeBase ?? "" });
   const [folderPickerBusy, setFolderPickerBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -183,7 +184,7 @@ export function ProjectEditDialog({
     setBusy(true);
     try {
       const result = await api.updateProjectGroup(group.id, trimmedName, folders, primaryPath);
-      onSaved(result.group, worktreeDefault);
+      onSaved(result.group, worktree.enabled, worktree.base.trim());
       onClose();
     } catch (error) {
       onError(error);
@@ -365,7 +366,7 @@ export function ProjectEditDialog({
               </button>
             </section>
 
-            <ProjectWorktreeDefaultField checked={worktreeDefault} available={Boolean(project.branch)} disabled={loading || busy} onChange={() => setWorktreeDefault((current) => !current)} />
+            <ProjectWorktreeDefaultField checked={worktree.enabled} available={Boolean(project.branch)} branch={project.branch} base={worktree.base} disabled={loading || busy} onChange={() => setWorktree((current) => ({ ...current, enabled: !current.enabled }))} onBase={(value) => setWorktree((current) => ({ ...current, base: value }))} />
           </div>
 
           <div className="project-create-dialog-actions">
@@ -395,16 +396,63 @@ export function ProjectEditDialog({
   return typeof document === "undefined" ? dialog : portalToBody(dialog);
 }
 
-function ProjectWorktreeDefaultField({
-  checked,
-  available,
+function ProjectWorktreeBaseField({
+  value,
+  branch,
   disabled,
   onChange,
 }: {
+  value: string;
+  branch: string;
+  disabled: boolean;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <section className="project-create-dialog-section" aria-labelledby="project-edit-worktree-base-heading">
+      <div className="project-create-dialog-section-head">
+        <label
+          id="project-edit-worktree-base-heading"
+          className="project-create-dialog-section-title project-create-dialog-field-label"
+          htmlFor="project-edit-worktree-base"
+        >
+          {t("project.worktreeBase", { defaultValue: "Base branch for isolated tasks" })}
+        </label>
+      </div>
+      <Input
+        id="project-edit-worktree-base"
+        value={value}
+        placeholder={branch}
+        disabled={disabled}
+        spellCheck={false}
+        onChange={(event) => onChange(event.target.value)}
+        aria-label={t("project.worktreeBase", { defaultValue: "Base branch for isolated tasks" })}
+      />
+      <p className="project-edit-dialog-description">
+        {t("project.worktreeBaseHint", {
+          defaultValue: "Leave empty to use the branch currently checked out.",
+        })}
+      </p>
+    </section>
+  );
+}
+
+function ProjectWorktreeDefaultField({
+  checked,
+  available,
+  branch,
+  base,
+  disabled,
+  onChange,
+  onBase,
+}: {
   checked: boolean;
   available: boolean;
+  branch?: string;
+  base: string;
   disabled: boolean;
   onChange: () => void;
+  onBase: (value: string) => void;
 }) {
   const { t } = useTranslation();
   const label = t("project.worktreeDefault", {
@@ -432,6 +480,7 @@ function ProjectWorktreeDefaultField({
               defaultValue: "This project has no git branch loaded; worktrees stay unavailable until it opens as a git repository.",
             })}
       </p>
+      {branch ? <ProjectWorktreeBaseField value={base} branch={branch} disabled={disabled} onChange={onBase} /> : null}
     </section>
   );
 }

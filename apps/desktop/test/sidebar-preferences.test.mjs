@@ -8,6 +8,7 @@ import {
   projectIsCollapsed,
   projectIsPinned,
   projectUsesWorktreeDefault,
+  projectWorktreeBase,
   normalizeProjectName,
   saveSidebarPreferences,
   saveSidebarWidth,
@@ -115,7 +116,7 @@ test("project display names are trimmed, persisted, and bounded by Unicode chara
     saveSidebarPreferences({
       sessionMeta: {},
       projectMeta: {
-        "/work/api/": { name: "  API workspace  ", pinned: true, worktreeDefault: true },
+        "/work/api/": { name: "  API workspace  ", pinned: true, worktreeDefault: true, worktreeBase: " develop " },
         "/work/invalid": { name: "界".repeat(81), archived: true },
       },
       projectSort: "recent",
@@ -127,8 +128,11 @@ test("project display names are trimmed, persisted, and bounded by Unicode chara
       name: "API workspace",
       pinned: true,
       worktreeDefault: true,
+      worktreeBase: "develop",
     });
     assert.equal(projectUsesWorktreeDefault("/work/api", loaded.projectMeta), true);
+    assert.equal(projectWorktreeBase("/work/api", loaded.projectMeta), "develop");
+    assert.equal(projectWorktreeBase("/work/invalid", loaded.projectMeta), undefined);
     assert.equal(projectUsesWorktreeDefault("/work/invalid", loaded.projectMeta), false);
     assert.deepEqual(loaded.projectMeta["/work/invalid"], { archived: true });
   } finally {

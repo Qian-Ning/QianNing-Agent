@@ -639,7 +639,7 @@ export const api = {
       ...result,
       sessions: result.sessions.map(normalizeSession),
     })),
-  createSession: (input?: Partial<Omit<SessionSummary, "worktree">> & { worktree?: boolean }) =>
+  createSession: (input?: Partial<Omit<SessionSummary, "worktree">> & { worktree?: boolean; worktreeBase?: string }) =>
     invoke<{ session: SessionSummary }>(IPC.invoke.sessionCreate, input ?? {}).then(
       (result) => ({ ...result, session: normalizeSession(result.session) }),
     ),

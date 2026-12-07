@@ -75,6 +75,10 @@ pub(super) async fn handle(
                         .get("worktree")
                         .and_then(Value::as_bool)
                         .unwrap_or(false),
+                    worktree_base: params
+                        .get("worktreeBase")
+                        .and_then(|v| v.as_str())
+                        .map(str::to_string),
                 },
             )
             .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?;

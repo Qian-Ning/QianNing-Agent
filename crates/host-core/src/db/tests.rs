@@ -1925,6 +1925,7 @@ fn skills_revision_is_recorded_once_and_never_revised() {
             system_prompt: None,
             owner: None,
             worktree: false,
+            worktree_base: None,
         },
     )
     .unwrap();

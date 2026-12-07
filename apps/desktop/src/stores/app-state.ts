@@ -208,7 +208,7 @@ export type AppState = {
     id: string,
     opts?: { record?: boolean } & NavigationOptions,
   ) => Promise<void>;
-  newSession: (options?: { projectPath?: string | null; worktree?: boolean }) => Promise<void>;
+  newSession: (options?: { projectPath?: string | null; worktree?: boolean; worktreeBase?: string }) => Promise<void>;
   forkSession: (id: string) => Promise<void>;
   forkAssistantMessage: (messageId: string) => Promise<void>;
   configureActiveSession: (config: {
@@ -324,7 +324,7 @@ export type AppState = {
   restoreProjects: (paths: string[]) => void;
   archiveProject: (path: string) => void;
   setProjectCollapsed: (path: string, collapsed?: boolean) => void;
-  setProjectWorktree: (path: string, enabled: boolean) => void;
+  setProjectWorktree: (path: string, enabled: boolean, base?: string) => void;
   toggleProjectCollapsed: (path: string) => void;
   closeProject: (path: string) => Promise<void>;
   setProjectSort: (sort: ProjectSort) => void;

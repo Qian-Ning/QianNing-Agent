@@ -27,7 +27,9 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    byte. A project may opt in its future tasks from Project Edit (a
    renderer-local preference); an explicit per-session flag still wins, a
    project without a loaded git branch cannot enable it, and a global default
-   remains a separate setting outside this slice.
+   remains a separate setting outside this slice. Project Edit may also name a
+   local base branch; leaving it empty keeps the currently checked-out branch,
+   and an unknown branch fails creation before a session row is written.
 2. **Session identity and effective cwd are separate.** `projectPath` remains
    the real project root for grouping, project memory, skills, plugins, and
    workspace lists. A session gains optional `worktree` metadata; the agent
@@ -66,7 +68,8 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    checkouts `orphaned` and `git worktree prune` removes stale registrations;
    it never guesses that an orphan is safe to delete.
 7. **RPC surface.** Add `worktree.status`, `worktree.diff`, `worktree.merge`,
-   and `worktree.discard` to host RPC, plus `session.create.worktree`. `status`
+   and `worktree.discard` to host RPC, plus `session.create.worktree` and the
+   optional `session.create.worktreeBase`. `status`
    returns branch, base, changed files, ahead count, project dirtiness, and a
    blocked reason; `diff` returns a capped unified diff for review, and `merge`
    accepts an optional commit message from the dialog. The host RPC router
