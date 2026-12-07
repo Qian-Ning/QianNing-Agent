@@ -66,10 +66,12 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    checkout and deletes its branch after the UI has confirmed the file count.
    Deleting a session performs the same cleanup. A startup sweep marks missing
    checkouts `orphaned` and `git worktree prune` removes stale registrations;
-   it never guesses that an orphan is safe to delete.
+   it never guesses that an orphan is safe to delete. `worktree.forget` deletes
+   only the metadata row for an orphaned checkout whose path is still missing;
+   it deletes no directory and refuses when the path has reappeared.
 7. **RPC surface.** Add `worktree.status`, `worktree.diff`, `worktree.merge`,
-   and `worktree.discard` to host RPC, plus `session.create.worktree` and the
-   optional `session.create.worktreeBase`. `status`
+   `worktree.discard`, and `worktree.forget` to host RPC, plus
+   `session.create.worktree` and the optional `session.create.worktreeBase`. `status`
    returns branch, base, changed files, ahead count, project dirtiness, and a
    blocked reason; `diff` returns a capped unified diff for review, and `merge`
    accepts an optional commit message from the dialog. The host RPC router

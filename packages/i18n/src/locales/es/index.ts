@@ -3886,6 +3886,7 @@ sklm: {
     "discardConfirm": "¿Descartar cambios?",
     "close": "Cerrar",
     "missing": "Este árbol de trabajo ya no existe.",
+    "forget": "Olvidar el checkout ausente",
   },
 } satisfies EnglishCatalog;
 

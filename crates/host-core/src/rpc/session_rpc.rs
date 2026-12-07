@@ -128,6 +128,7 @@ pub(super) async fn handle(
             Ok(json!({ "worktree": worktree }))
         }
         "worktree.copyEnv" => worktree_copy_env(&state, &params).await,
+        "worktree.forget" => worktree_forget(&state, &params).await,
         "session.fork" => {
             let session_id = params
                 .get("sessionId")
@@ -792,6 +793,17 @@ fn worktree_session_id(params: &Value) -> Result<String, JsonRpcError> {
         .map(str::to_string)
         .filter(|id| !id.is_empty())
         .ok_or_else(|| rpc_err(1002, "sessionId required", "INVALID_PARAMS"))
+}
+
+async fn worktree_forget(
+    state: &Arc<Mutex<AppState>>,
+    params: &Value,
+) -> Result<Value, JsonRpcError> {
+    let session_id = worktree_session_id(params)?;
+    let st = state.lock().await;
+    worktree::forget_orphaned(&st.db, &session_id)
+        .map_err(|e| rpc_err(1008, e.to_string(), "CONFLICT"))?;
+    Ok(json!({ "ok": true }))
 }
 
 async fn worktree_copy_env(

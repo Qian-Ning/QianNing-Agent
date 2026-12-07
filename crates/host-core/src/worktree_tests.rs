@@ -147,6 +147,39 @@ fn missing_base_branch_rejects_session_creation() {
 }
 
 #[test]
+fn orphaned_checkout_metadata_can_be_forgotten() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create(&db, &project);
+    let worktree = session.worktree.expect("worktree metadata");
+    std::fs::remove_dir_all(&worktree.path).unwrap();
+    let status = status(&db, &session.id).unwrap().expect("worktree status");
+    assert_eq!(status.worktree.state, STATE_ORPHANED);
+
+    forget_orphaned(&db, &session.id).unwrap();
+    assert!(find(&db, &session.id).unwrap().is_none());
+    assert!(!Path::new(&worktree.path).exists());
+}
+
+#[test]
+fn reappearing_orphan_checkout_is_not_forgotten() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create(&db, &project);
+    let worktree = session.worktree.expect("worktree metadata");
+    std::fs::remove_dir_all(&worktree.path).unwrap();
+    status(&db, &session.id).unwrap().expect("worktree status");
+    std::fs::create_dir_all(&worktree.path).unwrap();
+
+    assert!(forget_orphaned(&db, &session.id).is_err());
+    assert!(find(&db, &session.id).unwrap().is_some());
+}
+
+#[test]
 fn env_handoff_copies_only_the_fixed_allowlist() {
     let dir = tempfile::tempdir().unwrap();
     let project = dir.path().join("project");

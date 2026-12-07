@@ -3886,6 +3886,7 @@ sklm: {
     "discardConfirm": "Änderungen verwerfen?",
     "close": "Schließen",
     "missing": "Dieser Worktree ist nicht mehr vorhanden.",
+    "forget": "Fehlenden Checkout vergessen",
   },
 } satisfies EnglishCatalog;
 

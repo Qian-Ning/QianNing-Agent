@@ -662,6 +662,8 @@ export const api = {
     invoke<{ copied: string[] }>(IPC.invoke.worktreeCopyEnv, { sessionId }).then(
       (result) => result.copied,
     ),
+  forgetWorktree: (sessionId: string) =>
+    invoke<{ ok: boolean }>(IPC.invoke.worktreeForget, { sessionId }),
   mergeWorktree: (sessionId: string, message?: string) =>
     invoke<{ worktree: SessionSummary["worktree"] }>(IPC.invoke.worktreeMerge, {
       sessionId,

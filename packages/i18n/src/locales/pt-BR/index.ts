@@ -3849,6 +3849,7 @@ export const ptBR = {
     discardConfirm: "Descartar alterações?",
     close: "Fechar",
     missing: "Este worktree não existe mais.",
+    forget: "Esquecer o checkout ausente",
   },
 } satisfies EnglishCatalog;
 
