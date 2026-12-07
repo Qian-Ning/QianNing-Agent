@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.7.1",
+    date: "2026-12-07",
+    highlights: [
+      "Kopierte `.env`- und `.env.local`-Dateien landen jetzt in der Worktree-Ausschlussliste, sodass Checkpoint und Squash-Merge sie nicht committen. Der echte Electron-E2E prüft, dass die Datei im Checkout ankommt, aber nicht im Merge-Commit.",
+    ],
+  },
+  {
     version: "2.7.0",
     date: "2026-12-07",
     highlights: [

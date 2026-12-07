@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.7.1",
+    date: "2026-12-07",
+    highlights: [
+      "Copied `.env` and `.env.local` files are now added to the worktree exclude list, so a checkpoint or squash merge cannot commit them. The real Electron E2E verifies the env file reaches the checkout without entering the merge commit.",
+    ],
+  },
+  {
     version: "2.7.0",
     date: "2026-12-07",
     highlights: [
@@ -1265,6 +1272,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.7.1",
+    date: "2026-12-07",
+    highlights: [
+      "复制到 worktree 的 `.env` 和 `.env.local` 现在会加入忽略列表，checkpoint 和 squash merge 都不会提交它们。真实 Electron E2E 已验证环境文件进入检出但不会进入合并提交。",
+    ],
+  },
+  {
     version: "2.7.0",
     date: "2026-12-07",
     highlights: [
@@ -2499,6 +2513,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.7.1",
+    date: "2026-12-07",
+    highlights: [
+      "複製到 worktree 的 `.env` 和 `.env.local` 現在會加入忽略清單，checkpoint 和 squash merge 都不會提交它們。真實 Electron E2E 已驗證環境檔案進入檢出但不會進入合併提交。",
+    ],
+  },
   {
     version: "2.7.0",
     date: "2026-12-07",
