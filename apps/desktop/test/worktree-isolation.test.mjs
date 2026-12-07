@@ -44,6 +44,7 @@ test("the worktree dialog gates merge on host status", () => {
   assert.match(dialog, /api\.discardWorktree\(session\.id\)/);
   assert.match(dialog, /api\.openWorktree\(sessionId\)/);
   assert.match(dialog, /api\.prepareWorktree\(sessionId\)/);
+  assert.match(dialog, /api\.copyWorktreeEnv\(sessionId\)/);
 });
 
 test("the new channels are declared and used through api.ts", () => {
@@ -51,12 +52,14 @@ test("the new channels are declared and used through api.ts", () => {
   assert.match(protocol, /worktreeDiff: "pi-desktop\/worktree\/diff"/);
   assert.match(protocol, /worktreeOpen: "pi-desktop\/worktree\/open"/);
   assert.match(protocol, /worktreePrepare: "pi-desktop\/worktree\/prepare"/);
+  assert.match(protocol, /worktreeCopyEnv: "pi-desktop\/worktree\/copyEnv"/);
   assert.match(protocol, /worktreeMerge: "pi-desktop\/worktree\/merge"/);
   assert.match(protocol, /worktreeDiscard: "pi-desktop\/worktree\/discard"/);
   assert.match(api, /worktreeStatus: \(sessionId: string\)/);
   assert.match(api, /worktreeDiff: \(sessionId: string\)/);
   assert.match(api, /openWorktree: \(sessionId: string\)/);
   assert.match(api, /prepareWorktree: \(sessionId: string\)/);
+  assert.match(api, /copyWorktreeEnv: \(sessionId: string\)/);
   assert.match(api, /mergeWorktree: \(sessionId: string/);
   assert.match(api, /discardWorktree: \(sessionId: string/);
 });

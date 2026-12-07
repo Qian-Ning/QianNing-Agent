@@ -159,6 +159,11 @@ function registerWorktreeIpc(
     if (!host) throw new Error("host unavailable");
     return prepareWorktree(await worktreeCheckout(host, dataDir, input));
   });
+  invoke(IPC.invoke.worktreeCopyEnv, async (input = {}) => {
+    const host = getHost();
+    if (!host) throw new Error("host unavailable");
+    return host.call("worktree.copyEnv", input);
+  });
   invoke(IPC.invoke.worktreeMerge, async (input = {}) => {
     const host = getHost();
     if (!host) throw new Error("host unavailable");

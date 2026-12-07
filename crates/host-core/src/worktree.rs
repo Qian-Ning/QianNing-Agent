@@ -426,6 +426,43 @@ pub fn discard(db: &Database, session_id: &str) -> Result<SessionWorktree> {
     Ok(discarded)
 }
 
+/// Copy the project's local environment files into a live checkout on explicit
+/// request. The allowlist is fixed, symlinks are refused, and the action never
+/// overwrites a file the checkout already has.
+pub fn copy_env_files(db: &Database, session_id: &str) -> Result<Vec<String>> {
+    const MAX_ENV_BYTES: u64 = 256 * 1024;
+    const ENV_FILES: &[&str] = &[".env", ".env.local"];
+
+    let worktree = find(db, session_id)?.ok_or_else(|| anyhow!("session has no worktree"))?;
+    if worktree.state != STATE_ACTIVE {
+        return Err(anyhow!("worktree is {}", worktree.state));
+    }
+    let root = Path::new(&worktree.root);
+    let checkout = Path::new(&worktree.path);
+    if !checkout.is_dir() {
+        return Err(anyhow!("worktree checkout is missing"));
+    }
+
+    let mut copied = Vec::new();
+    for name in ENV_FILES {
+        let source = root.join(name);
+        let target = checkout.join(name);
+        if std::fs::symlink_metadata(&target).is_ok() {
+            continue;
+        }
+        let Ok(metadata) = std::fs::symlink_metadata(&source) else {
+            continue;
+        };
+        if !metadata.file_type().is_file() || metadata.len() > MAX_ENV_BYTES {
+            continue;
+        }
+        std::fs::copy(&source, &target)
+            .with_context(|| format!("copy {} into the worktree", name))?;
+        copied.push((*name).to_string());
+    }
+    Ok(copied)
+}
+
 /// Best-effort cleanup used when a session is deleted. Errors are logged by
 /// the caller; they must not prevent the session row from being removed.
 pub fn remove_for_session(db: &Database, session_id: &str) {
