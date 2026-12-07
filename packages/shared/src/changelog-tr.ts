@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.7.0",
+    date: "2026-12-07",
+    highlights: [
+      "Worktree penceresinden istendiğinde `.env` ve `.env.local` dosyalarını yalıtılmış görev checkout’una kopyalar. Sabit liste sembolik bağlantıları reddeder, dosyaları 256 KB ile sınırlar ve mevcut dosyanın üzerine yazmaz.",
+    ],
+  },
+  {
     version: "2.6.2",
     date: "2026-12-06",
     highlights: [

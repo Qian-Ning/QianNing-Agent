@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.7.0",
+    date: "2026-12-07",
+    highlights: [
+      "Copy `.env` and `.env.local` into an isolated task checkout on explicit request from the worktree dialog. The fixed allowlist refuses symlinks, caps files at 256 KB, and never overwrites an existing checkout file.",
+    ],
+  },
+  {
     version: "2.6.2",
     date: "2026-12-06",
     highlights: [
@@ -1258,6 +1265,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.7.0",
+    date: "2026-12-07",
+    highlights: [
+      "在 worktree 弹窗中按需把 `.env` 和 `.env.local` 复制到隔离任务检出。固定白名单会拒绝符号链接、限制文件为 256 KB，并且不覆盖检出中已存在的文件。",
+    ],
+  },
+  {
     version: "2.6.2",
     date: "2026-12-06",
     highlights: [
@@ -2485,6 +2499,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.7.0",
+    date: "2026-12-07",
+    highlights: [
+      "在 worktree 視窗中按需把 `.env` 和 `.env.local` 複製到隔離任務檢出。固定白名單會拒絕符號連結、限制檔案為 256 KB，並且不覆寫檢出中已存在的檔案。",
+    ],
+  },
   {
     version: "2.6.2",
     date: "2026-12-06",

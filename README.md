@@ -27,7 +27,7 @@ Windows 优先 · 数据留在本机 · 模型自选 · 插件可扩展 · 语�
 
 </div>
 
-> 当前发布线：`2.6.x`（最新 `2.6.2`）。
+> 当前发布线：`2.7.x`（最新 `2.7.0`）。
 
 ![QianNing Agent 工作台](docs/public/readme/hero.zh.webp)
 

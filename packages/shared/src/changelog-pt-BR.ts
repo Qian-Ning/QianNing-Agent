@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.7.0",
+    date: "2026-12-07",
+    highlights: [
+      "Copia `.env` e `.env.local` para o checkout de uma tarefa isolada quando solicitado na janela de worktree. A lista fixa recusa links simbólicos, limita arquivos a 256 KB e não sobrescreve um arquivo existente.",
+    ],
+  },
+  {
     version: "2.6.2",
     date: "2026-12-06",
     highlights: [
