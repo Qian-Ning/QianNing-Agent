@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.9.0",
+    date: "2026-12-07",
+    highlights: [
+      "Ayarlar, kurulu Claude Code, Codex ve OpenCode çalıştırılabilirlerini yalnızca sürüm handshake’i ile algılar; prompt veya araç yolu etkin değildir.",
+      "Yetim worktree meta verileri açıkça unutulabilir; işlem dizin silmez ve checkout yolu yeniden görünürse reddeder.",
+      "Worktree temel dalı origin/develop gibi uzak izleme referansı olabilir; merge ön koşulu gerçek dal adını karşılaştırır.",
+    ],
+  },
+  {
     version: "2.8.0",
     date: "2026-12-07",
     highlights: [

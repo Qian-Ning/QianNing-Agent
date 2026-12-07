@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.9.0",
+    date: "2026-12-07",
+    highlights: [
+      "Die Einstellungen erkennen installierte Claude-Code-, Codex- und OpenCode-Programme über einen reinen Versions-Handshake; Prompt- und Tool-Pfade bleiben deaktiviert.",
+      "Verwaiste Worktree-Metadaten lassen sich ausdrücklich vergessen; die Aktion löscht kein Verzeichnis und verweigert bei wieder sichtbarem Checkout.",
+      "Worktree-Basisbranches dürfen Remote-Tracking-Refs wie origin/develop sein; die Merge-Prüfung vergleicht den zugrunde liegenden Branchnamen.",
+    ],
+  },
+  {
     version: "2.8.0",
     date: "2026-12-07",
     highlights: [

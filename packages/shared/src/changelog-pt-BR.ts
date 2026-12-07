@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.9.0",
+    date: "2026-12-07",
+    highlights: [
+      "As configurações detectam os executáveis instalados do Claude Code, Codex e OpenCode com um handshake apenas de versão; nenhum prompt ou ferramenta é habilitado.",
+      "Metadados de worktree órfãos podem ser esquecidos explicitamente; a ação não apaga diretórios e recusa quando o checkout reaparece.",
+      "A branch base do worktree pode ser uma referência remota como origin/develop; a checagem de merge compara o nome real da branch.",
+    ],
+  },
+  {
     version: "2.8.0",
     date: "2026-12-07",
     highlights: [

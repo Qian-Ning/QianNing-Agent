@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.9.0",
+    date: "2026-12-07",
+    highlights: [
+      "설정에서 설치된 Claude Code, Codex, OpenCode를 버전 handshake로만 감지합니다. prompt나 도구 경로는 활성화되지 않습니다.",
+      "고아 worktree 메타데이터를 명시적으로 잊을 수 있습니다. 디렉터리를 삭제하지 않고 체크아웃 경로가 다시 나타나면 거부합니다.",
+      "Worktree 기준 브랜치는 origin/develop 같은 원격 추적 ref를 허용하며, merge 사전 검사는 실제 브랜치 이름을 비교합니다.",
+    ],
+  },
+  {
     version: "2.8.0",
     date: "2026-12-07",
     highlights: [

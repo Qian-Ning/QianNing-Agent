@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.9.0",
+    date: "2026-12-07",
+    highlights: [
+      "Les réglages détectent les exécutables Claude Code, Codex et OpenCode installés via un handshake de version uniquement ; aucun prompt ni outil n’est activé.",
+      "Les métadonnées de worktree orphelines peuvent être oubliées explicitement ; l’action ne supprime aucun dossier et refuse si le checkout réapparaît.",
+      "La branche de base du worktree peut être une référence distante comme origin/develop ; la vérification de fusion compare le nom de branche réel.",
+    ],
+  },
+  {
     version: "2.8.0",
     date: "2026-12-07",
     highlights: [
