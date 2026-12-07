@@ -30,6 +30,14 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.8.0",
+    date: "2026-12-07",
+    highlights: [
+      "Choose a local base branch per project for isolated tasks; an empty field keeps the checked-out branch, and an unknown branch is rejected before a session row is written.",
+      "Mark isolated sessions in the phone's session list and drawer with their worktree branch, without adding merge or discard controls.",
+    ],
+  },
+  {
     version: "2.7.1",
     date: "2026-12-07",
     highlights: [
@@ -1272,6 +1280,14 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.8.0",
+    date: "2026-12-07",
+    highlights: [
+      "每个项目可以为隔离任务指定本地基点分支；留空使用当前检出分支，分支不存在时在写入会话前就拒绝。",
+      "手机端会话列表和抽屉用 worktree 分支标记隔离会话，不增加合并或丢弃控制。",
+    ],
+  },
+  {
     version: "2.7.1",
     date: "2026-12-07",
     highlights: [
@@ -2513,6 +2529,14 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.8.0",
+    date: "2026-12-07",
+    highlights: [
+      "每個專案可以為隔離任務指定本地基底分支；留空使用目前檢出分支，分支不存在時在寫入工作階段前就拒絕。",
+      "手機端工作階段清單和抽屜用 worktree 分支標記隔離工作階段，不增加合併或丟棄控制。",
+    ],
+  },
   {
     version: "2.7.1",
     date: "2026-12-07",

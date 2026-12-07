@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.8.0",
+    date: "2026-12-07",
+    highlights: [
+      "Chaque projet peut choisir une branche de base locale pour les tâches isolées ; vide conserve la branche courante et une branche inconnue est refusée avant l'écriture de la session.",
+      "Les sessions isolées sont marquées avec leur branche worktree dans la liste et le tiroir du téléphone, sans contrôles de fusion ou d'abandon.",
+    ],
+  },
+  {
     version: "2.7.1",
     date: "2026-12-07",
     highlights: [

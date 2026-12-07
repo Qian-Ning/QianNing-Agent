@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.8.0",
+    date: "2026-12-07",
+    highlights: [
+      "Her proje yalıtılmış görevler için yerel bir temel dal seçebilir; boş alan mevcut dalı kullanır ve olmayan dal oturum yazılmadan reddedilir.",
+      "Yalıtılmış oturumlar telefon listesinde ve çekmecesinde worktree dalıyla işaretlenir; birleştirme veya bırakma kontrolü eklenmez.",
+    ],
+  },
+  {
     version: "2.7.1",
     date: "2026-12-07",
     highlights: [
