@@ -2844,7 +2844,7 @@ sklm: {
     "worktreeDefault": "Les nouvelles tâches utilisent un worktree isolé",
     "worktreeDefaultHint": "Les nouvelles tâches démarrent dans un worktree git séparé ; fusionnez quand tout est prêt.",
     "worktreeBase": "Branche de base des tâches isolées",
-    "worktreeBaseHint": "Laisser vide pour utiliser la branche actuellement extraite.",
+    "worktreeBaseHint": "Laisser vide pour la branche actuelle ; origin/<branch> est aussi accepté.",
     "worktreeDefaultUnavailable": "Ce projet n’a pas de branche git chargée ; les worktrees resteront indisponibles jusqu’à son ouverture comme dépôt git.",
     "editAction": "Enregistrer les modifications",
     "editSaving": "Enregistrement…",

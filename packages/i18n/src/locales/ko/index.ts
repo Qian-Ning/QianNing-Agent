@@ -2860,7 +2860,7 @@ sklm: {
     worktreeDefault: "새 작업은 격리된 워크트리를 사용합니다",
     worktreeDefaultHint: "새 작업은 별도의 git 워트리에서 시작되며, 준비되면 병합합니다.",
     worktreeBase: "격리 작업의 기준 브랜치",
-    worktreeBaseHint: "비워 두면 현재 체크아웃된 브랜치를 사용합니다.",
+    worktreeBaseHint: "비워 두면 현재 브랜치를 사용하며 origin/<branch>도 허용합니다.",
     worktreeDefaultUnavailable: "이 프로젝트에는 로드된 git 브랜치가 없습니다. git 저장소로 열리면 워크트리를 사용할 수 있습니다.",
     editAction: "변경 사항 저장",
     editSaving: "저장 중…",
