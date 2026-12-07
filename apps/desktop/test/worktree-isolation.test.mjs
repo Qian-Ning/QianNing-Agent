@@ -77,8 +77,11 @@ test("open checkout stays inside the data directory", () => {
 
 test("the project default is resolved before session creation", () => {
   assert.match(sessionSlice, /projectUsesWorktreeDefault\(/);
-  assert.match(sessionSlice, /options\?\.worktree \?\?/);
-  assert.match(sessionSlice, /const worktree =/);
+  assert.match(sessionSlice, /projectWorktreeBase\(/);
+  assert.match(sessionSlice, /worktreeBase/);
+  assert.match(sessionSlice, /resolveWorktreeForRequest\(/);
+  assert.match(sessionSlice, /worktreeScopeSuffix\(/);
+  assert.match(sessionSlice, /const \{ worktree, worktreeBase \}/);
   assert.match(sessionSlice, /worktree,/);
   assert.doesNotMatch(sessionSlice, /await request;\s+await request;/);
 });

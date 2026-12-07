@@ -2833,6 +2833,8 @@ sklm: {
     "editDescription": "Actualiza el nombre y las carpetas del proyecto.",
     "worktreeDefault": "Las tareas nuevas usan un worktree aislado",
     "worktreeDefaultHint": "Las tareas nuevas se inician en un worktree git separado; fusiona cuando esté listo.",
+    "worktreeBase": "Rama base para tareas aisladas",
+    "worktreeBaseHint": "Déjalo vacío para usar la rama actualmente extraída.",
     "worktreeDefaultUnavailable": "Este proyecto no tiene una rama git cargada; los worktrees estarán disponibles cuando se abra como repositorio git.",
     "editAction": "Guardar cambios",
     "editSaving": "Guardando…",

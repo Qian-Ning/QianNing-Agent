@@ -2853,6 +2853,8 @@ sklm: {
     editDescription: "Update this project's name and folders.",
     worktreeDefault: "New tasks use an isolated worktree",
     worktreeDefaultHint: "New tasks start in a separate git worktree; merge when ready.",
+    worktreeBase: "Base branch for isolated tasks",
+    worktreeBaseHint: "Leave empty to use the branch currently checked out.",
     worktreeDefaultUnavailable: "This project has no git branch loaded; worktrees stay unavailable until it opens as a git repository.",
     editAction: "Save changes",
     editSaving: "Saving…",

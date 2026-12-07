@@ -37,6 +37,7 @@ fn create(db: &Database, project: &Path) -> crate::sessions::SessionSummary {
             title: Some("Worktree task".into()),
             project_path: Some(project.to_string_lossy().into_owned()),
             worktree: true,
+            worktree_base: None,
             ..Default::default()
         },
     )
@@ -92,6 +93,57 @@ fn missing_checkout_is_marked_orphaned_on_boot() {
     let db = Database::open(&db_path).unwrap();
     let worktree = find(&db, &session_id).unwrap().unwrap();
     assert_eq!(worktree.state, STATE_ORPHANED);
+}
+
+#[test]
+fn explicit_base_branch_is_checked_out_and_recorded() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    git(&project, &["checkout", "-b", "feature"]);
+    std::fs::write(project.join("feature.txt"), "from feature\n").unwrap();
+    git(&project, &["add", "feature.txt"]);
+    git(&project, &["commit", "-m", "feature"]);
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create_session_with_options(
+        &db,
+        SessionCreateOptions {
+            title: Some("base test".into()),
+            project_path: Some(project.to_string_lossy().into_owned()),
+            worktree: true,
+            worktree_base: Some("feature".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let worktree = session.worktree.expect("worktree metadata");
+    assert_eq!(worktree.base_branch, "feature");
+    assert_eq!(
+        std::fs::read_to_string(Path::new(&worktree.path).join("feature.txt"))
+            .unwrap()
+            .replace("\r\n", "\n"),
+        "from feature\n"
+    );
+}
+
+#[test]
+fn missing_base_branch_rejects_session_creation() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let result = create_session_with_options(
+        &db,
+        SessionCreateOptions {
+            title: Some("base test".into()),
+            project_path: Some(project.to_string_lossy().into_owned()),
+            worktree: true,
+            worktree_base: Some("missing".into()),
+            ..Default::default()
+        },
+    );
+    assert!(result.is_err());
+    assert_eq!(crate::sessions::session_count(&db).unwrap(), 0);
 }
 
 #[test]

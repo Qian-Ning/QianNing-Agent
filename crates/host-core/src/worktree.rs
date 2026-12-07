@@ -26,16 +26,30 @@ pub const STATE_ORPHANED: &str = "orphaned";
 /// Validate that a project can host a worktree before the session row and its
 /// project row are written. This prevents a non-git folder from leaving an
 /// empty project entry behind when creation fails later.
-pub fn preflight(project_path: &str) -> Result<()> {
+pub fn preflight(project_path: &str, base: Option<&str>) -> Result<()> {
     let root = git_stdout(Path::new(project_path), &["rev-parse", "--show-toplevel"])?;
-    let branch = git_stdout(Path::new(&root), &["rev-parse", "--abbrev-ref", "HEAD"])?;
+    resolve_base(Path::new(&root), base)?;
+    Ok(())
+}
+
+/// Resolve an explicit base branch, or use the checked-out branch when none is
+/// requested. An explicit base must be a local branch; a detached checkout is
+/// still rejected when falling back to the current branch.
+fn resolve_base(root: &Path, requested: Option<&str>) -> Result<String> {
+    if let Some(base) = requested.map(str::trim).filter(|base| !base.is_empty()) {
+        let reference = format!("refs/heads/{base}");
+        git_stdout(root, &["rev-parse", "--verify", "--quiet", &reference])
+            .with_context(|| format!("base branch {base} does not exist"))?;
+        return Ok(base.to_string());
+    }
+    let branch = git_stdout(root, &["rev-parse", "--abbrev-ref", "HEAD"])?;
     if branch == "HEAD" {
         return Err(anyhow!(
             "cannot create a worktree from a detached HEAD; check out a branch first"
         ));
     }
-    git_stdout(Path::new(&root), &["rev-parse", "HEAD"])?;
-    Ok(())
+    git_stdout(root, &["rev-parse", "HEAD"])?;
+    Ok(branch)
 }
 
 /// Create the checkout after the session row exists. A failure deletes the
@@ -44,8 +58,9 @@ pub fn attach_session(
     db: &Database,
     session_id: &str,
     project_path: &str,
+    base: Option<&str>,
 ) -> Result<SessionWorktree> {
-    match create(db, session_id, project_path) {
+    match create(db, session_id, project_path, base) {
         Ok(worktree) => Ok(worktree),
         Err(error) => {
             let _ = db
@@ -179,15 +194,15 @@ pub struct WorktreeStatus {
 /// The session row may not exist yet. On any failure the checkout is removed
 /// and the metadata row is not written; a half-created worktree must never
 /// survive a failed session creation.
-pub fn create(db: &Database, session_id: &str, project_path: &str) -> Result<SessionWorktree> {
+pub fn create(
+    db: &Database,
+    session_id: &str,
+    project_path: &str,
+    base: Option<&str>,
+) -> Result<SessionWorktree> {
     let root = git_stdout(Path::new(project_path), &["rev-parse", "--show-toplevel"])?;
-    let base_branch = git_stdout(Path::new(&root), &["rev-parse", "--abbrev-ref", "HEAD"])?;
-    let base_commit = git_stdout(Path::new(&root), &["rev-parse", "HEAD"])?;
-    if base_branch == "HEAD" {
-        return Err(anyhow!(
-            "cannot create a worktree from a detached HEAD; check out a branch first"
-        ));
-    }
+    let base_branch = resolve_base(Path::new(&root), base)?;
+    let base_commit = git_stdout(Path::new(&root), &["rev-parse", &base_branch])?;
     let branch = branch_name(&root, session_id);
     let path = db.data_dir.join("worktrees").join(session_id);
     if path.exists() {

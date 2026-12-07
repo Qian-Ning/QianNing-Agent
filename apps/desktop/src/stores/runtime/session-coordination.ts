@@ -37,6 +37,7 @@ export type PersistSessionOptions = {
   intent?: number;
   projectPath?: string | null;
   worktree?: boolean;
+  worktreeBase?: string;
   draftConfiguration?: DraftSessionConfiguration | null;
 };
 
@@ -320,6 +321,7 @@ export function createSessionCoordination({
         modelId: inherited.modelId,
         projectPath: projectPath ?? undefined,
         worktree: options.worktree === true,
+        worktreeBase: options.worktreeBase,
       });
     } catch (error) {
       if (previousSessionId && runtime.navigationIntentIsCurrent(active)) {

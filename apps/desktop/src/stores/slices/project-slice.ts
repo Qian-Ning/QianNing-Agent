@@ -196,18 +196,20 @@ function clearLocalSessionState(
 function setProjectWorktreeMeta(
   path: string,
   enabled: boolean,
+  base: string | undefined,
   set: ProjectSliceDependencies["set"],
   get: ProjectSliceDependencies["get"],
   persist: ProjectSliceDependencies["persistCurrentSidebar"],
 ): void {
   const key = normalizeProjectPath(path);
   if (!key) return;
-  set((state) => ({
-    projectMeta: {
-      ...state.projectMeta,
-      [key]: { ...(state.projectMeta[key] || {}), worktreeDefault: enabled },
-    },
-  }));
+  set((state) => {
+    const meta = { ...(state.projectMeta[key] || {}), worktreeDefault: enabled };
+    const trimmedBase = base?.trim();
+    if (trimmedBase) meta.worktreeBase = trimmedBase;
+    else delete meta.worktreeBase;
+    return { projectMeta: { ...state.projectMeta, [key]: meta } };
+  });
   persist(get);
 }
 
@@ -741,7 +743,7 @@ export function createProjectSlice({
     },
 
     toggleProjectCollapsed: (path) => get().setProjectCollapsed(path),
-    setProjectWorktree: (path, enabled) => setProjectWorktreeMeta(path, enabled, set, get, persistCurrentSidebar),
+    setProjectWorktree: (path, enabled, base) => setProjectWorktreeMeta(path, enabled, base, set, get, persistCurrentSidebar),
     setProjectSort: (sort) => {
       set({ projectSort: sort });
       persistCurrentSidebar(get);

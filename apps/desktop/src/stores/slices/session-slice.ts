@@ -16,6 +16,7 @@ import {
 import {
   EMPTY_SESSION_WINDOW,
   sessionIsReusableEmpty,
+  worktreeScopeSuffix,
 } from "../../lib/session-create";
 import {
   pinnedSessionModelBinding,
@@ -30,8 +31,10 @@ import {
 } from "../../lib/sidebar-session-groups";
 import {
   projectUsesWorktreeDefault,
+  projectWorktreeBase,
   sessionIsArchived,
   sessionIsPinned,
+  type ProjectMeta,
   type SessionMeta,
 } from "../../lib/sidebar-preferences";
 import { api } from "../../lib/api";
@@ -89,6 +92,7 @@ export type SessionSliceDependencies = StoreAccess & {
     intent: number;
     projectPath?: string | null;
     worktree?: boolean;
+    worktreeBase?: string;
     draftConfiguration?: DraftSessionConfiguration | null;
   }) => Promise<string | null>;
 };
@@ -475,8 +479,8 @@ export function createSessionSlice({
         options && "projectPath" in options
           ? options.projectPath ?? null
           : get().workspace?.path ?? null;
-      const worktree = options?.worktree ?? projectUsesWorktreeDefault(requestedProjectPath ?? "", get().projectMeta);
-      const scopeKey = runtime.newSessionScopeKey(requestedProjectPath) + (worktree ? ":worktree" : "");
+      const { worktree, worktreeBase } = resolveWorktreeForRequest(options, requestedProjectPath, get().projectMeta);
+      const scopeKey = runtime.newSessionScopeKey(requestedProjectPath) + worktreeScopeSuffix(worktree, worktreeBase);
       const pending = runtime.pendingNewSessionRequests.get(scopeKey);
       if (pending) { await pending; return; }
       const intent = runtime.beginNavigationIntent();
@@ -520,7 +524,7 @@ export function createSessionSlice({
         await persistSessionAndSelect({
           intent,
           projectPath: requestedProjectPath,
-          worktree,
+          worktree, worktreeBase,
           draftConfiguration: null,
         });
       })();
@@ -700,5 +704,16 @@ export function createSessionSlice({
         }));
       }
     },
+  };
+}
+
+function resolveWorktreeForRequest(
+  options: { worktree?: boolean; worktreeBase?: string } | undefined,
+  path: string | null,
+  meta: Record<string, ProjectMeta>,
+): { worktree: boolean; worktreeBase?: string } {
+  return {
+    worktree: options?.worktree ?? projectUsesWorktreeDefault(path ?? "", meta),
+    worktreeBase: options?.worktreeBase ?? projectWorktreeBase(path ?? "", meta),
   };
 }
