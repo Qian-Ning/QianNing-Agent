@@ -3,8 +3,9 @@
  * Worktree lifecycle through the real preload/IPC and the real host.
  *
  * A throwaway git repository is seeded through the host: an isolated session
- * creates a checkout, the checkout gains one untracked file, and the review
- * dialog must show that diff before merging it into the repository. The run
+ * creates a checkout, the checkout gains one untracked file, the review dialog
+ * must show that diff and copy the project's `.env`, then merge it into the
+ * repository without committing the env file. The run
  * uses a throwaway profile/data directory; it never opens the developer's data
  * or the installed application.
  */
@@ -85,8 +86,10 @@ try {
   git(["config", "user.name", "Worktree E2E"]);
   git(["config", "user.email", "worktree-e2e@qianning.local"]);
   await writeFile(join(repo, "README.md"), "worktree e2e\n");
-  git(["add", "README.md"]);
+  await writeFile(join(repo, ".gitignore"), ".env\n.env.local\n");
+  git(["add", "README.md", ".gitignore"]);
   git(["commit", "-m", "seed"]);
+  await writeFile(join(repo, ".env"), "TOKEN=e2e\n");
 
   const host = new Host(hostBinary, join(temp, "data"));
   let session;
@@ -216,6 +219,22 @@ try {
   assert.ok(diff.includes("checkout.txt"), "diff did not include the worktree change");
   console.log("PASS review dialog shows the diff");
 
+  await click('[data-action="worktree-copy-env"]');
+  await waitFor(
+    () =>
+      evaluate(
+        `document.querySelector('[data-env-result]')?.textContent?.includes(".env") === true`,
+      ),
+    "env handoff result",
+  );
+  assert.equal(
+    await readFile(join(session.worktree.path, ".env"), "utf8"),
+    "TOKEN=e2e\n",
+    "the checkout did not receive the project env file",
+  );
+  assert.equal(await readFile(join(repo, ".env"), "utf8"), "TOKEN=e2e\n");
+  console.log("PASS review dialog copies the project env file");
+
   await click('[data-action="worktree-merge"]');
   await waitFor(
     () =>
@@ -224,6 +243,8 @@ try {
   );
   const merged = await readFile(join(repo, "checkout.txt"), "utf8");
   assert.equal(merged.replace(/\r\n/g, "\n"), "from the worktree\n", "merge did not write the file into the project");
+  assert.equal(await readFile(join(repo, ".env"), "utf8"), "TOKEN=e2e\n");
+  assert.ok(!git(["show", "--name-only", "--format=", "HEAD"]).includes(".env"), "merge committed the env file");
   await waitFor(
     async () => {
       try {
