@@ -80,7 +80,8 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    directory, plus `worktree.prepare`, which runs one fixed dependency command
    for Node, Cargo or Go with lifecycle scripts disabled; Python and other
    build-backend installers stay on the manual path; the phone client does not
-   gain these channels in this slice. `worktree.copyEnv` is an explicit user
+   gain these channels in this slice, but its session list shows a read-only
+   branch marker for isolated tasks. `worktree.copyEnv` is an explicit user
    action that copies only `.env` and `.env.local` (fixed allowlist, regular
    files, 256 KB cap, symlinks refused) and never overwrites an existing file.
    Copied names are added to the checkout's shared `info/exclude`, so the
