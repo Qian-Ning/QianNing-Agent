@@ -694,7 +694,7 @@ export function registerAgentIpc({
     if (!sidecar) throw new Error("sidecar unavailable");
     return sidecar.call("agent.getStatus", { sessionId });
   });
-
+  handle(IPC.invoke.runtimeAdapters, async () => { if (!sidecar) throw new Error("sidecar unavailable"); return sidecar.call("runtime.adapters.list"); });
   // The Host-owned turn queue (D375 / D386). The renderer mirrors it; the
   // headless module admits, orders, and drains it.
   handle(IPC.invoke.agentQueuePush, async (req: AgentQueuePushRequest) => {

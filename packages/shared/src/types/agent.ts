@@ -321,3 +321,22 @@ export type AgentEventEnvelope = {
   /** Definition name of the emitting subagent. */
   agentName?: string;
 };
+
+/** Detection-only view of an external agent CLI (ADR 0354). */
+export type RuntimeAdapterCapabilities = {
+  tools: boolean;
+  transcript: boolean;
+  resume: boolean;
+  images: boolean;
+};
+
+export type RuntimeAdapterInfo = {
+  id: "claude-code" | "codex" | "opencode";
+  name: string;
+  available: boolean;
+  executable?: string;
+  version?: string;
+  capabilities: RuntimeAdapterCapabilities;
+  error?: string;
+};
+

@@ -1761,3 +1761,25 @@ and never triggers a provider transport rebuild. Protocol errors such as
 `EPROTO` keep their existing retry behavior. See
 [certificate trust ADR](../../adr/provider-system-certificates.md).
 
+## 13. External runtime detection (ADR 0354)
+
+The Settings **External runtimes** card is a detection-only view. The sidecar
+resolves three fixed command names — `claude`, `codex`, and `opencode` — on the
+inherited `PATH` (with `PATHEXT` on Windows), then runs each executable once
+with `--version` under a four-second timeout and a 4 KB output cap. It never
+starts a prompt, forwards stdin, connects a tool, or keeps a child process
+alive.
+
+`runtime.adapters.list` returns one entry per fixed adapter with `available`,
+the resolved `executable`, the first version line, and a capability object.
+All four capabilities are `false` in this slice; they are declared by the
+adapter descriptor, not inferred from CLI output. The renderer reaches the
+method through `IPC.invoke.runtimeAdapters`; a missing sidecar is an ordinary
+error, and a failed version handshake still reports the adapter as available
+with its error text rather than hiding it.
+
+Detection reads no credential, configuration, or session file. The child
+inherits the sidecar environment because that is how the user's PATH reaches
+it; adapter-specific credentials remain outside this contract until the
+follow-up slice defined by ADR 0354.
+

@@ -50,6 +50,7 @@ import {
   type ProviderTestResult,
 } from "./provider-test-result";
 import { ServiceList } from "./ServiceList";
+import { ExternalRuntimesCard } from "./ExternalRuntimesCard";
 import { serviceRowKind } from "./service-row-status";
 import { useVendorAccounts } from "./useVendorAccounts";
 import { VendorAccountDialog, type VendorAccountForm } from "./VendorAccountDialog";
@@ -728,7 +729,7 @@ export function ModelConfigPage() {
           </span>
         </Button>
       </div>
-
+      <ExternalRuntimesCard />
       {setupFor !== null ? (
         <ProviderSetupDialog
           provider={editingProvider}

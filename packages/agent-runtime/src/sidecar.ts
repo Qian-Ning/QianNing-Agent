@@ -26,6 +26,7 @@ import {
 } from "./sidecar-config.js";
 import { applyNodeNetworkProxy } from "./node-proxy.js";
 import { NATIVE_PI_SESSION_PREFIX, nativePiService } from "./native-pi-session.js";
+import { listRuntimeAdapters } from "./runtime-adapters.js";
 import {
   isCommandShellOption,
   normalizeMode,
@@ -378,21 +379,24 @@ function classifiedRuntimeError(err: unknown) {
 // it to the renderer directly; re-emitting it here would duplicate the
 // permission dialog delivery).
 
+async function configureSidecar(params: any): Promise<unknown> {
+  // Main owns host-core; sidecar only keeps config metadata.
+  if (params && typeof params === "object" && "networkProxy" in params) {
+    applyNodeNetworkProxy(
+      normalizeNetworkProxy(params.networkProxy),
+      process.env,
+      typeof params.systemProxyRelayUrl === "string"
+        ? params.systemProxyRelayUrl
+        : undefined,
+    );
+  }
+  return { ok: true, mode: "host-proxy" };
+}
+
 async function handle(method: string, params: any): Promise<unknown> {
   switch (method) {
-    case "sidecar.configure": {
-      // Main owns host-core; sidecar only keeps config metadata.
-      if (params && typeof params === "object" && "networkProxy" in params) {
-        applyNodeNetworkProxy(
-          normalizeNetworkProxy(params.networkProxy),
-          process.env,
-          typeof params.systemProxyRelayUrl === "string"
-            ? params.systemProxyRelayUrl
-            : undefined,
-        );
-      }
-      return { ok: true, mode: "host-proxy" };
-    }
+    case "sidecar.configure":
+      return configureSidecar(params);
     case "sidecar.health":
       return { ok: true, runtimes: runtimes.size };
     case "redaction.status": {
@@ -410,6 +414,8 @@ async function handle(method: string, params: any): Promise<unknown> {
     }
     case "native.session.list":
       return { sessions: await nativePiService().list() };
+    case "runtime.adapters.list":
+      return { adapters: await listRuntimeAdapters() };
     case "native.session.search":
       return nativePiService().search(String(params.query ?? ""));
     case "native.session.get":
