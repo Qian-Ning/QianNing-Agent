@@ -385,4 +385,4 @@ Each ADR includes:
 | 0351 | [One-step skill rollback](0351-skill-rollback.md) | Accepted |
 | 0352 | [AST gate for skill resources](0352-skill-resource-ast.md) | Accepted |
 | 0353 | [Per-conversation git worktree isolation](0353-worktree-isolation.md) | Accepted |
-| 0354 | [External agent runtime adapters](0354-external-runtime-adapters.md) | Proposed |
+| 0354 | [External agent runtime adapters](0354-external-runtime-adapters.md) | Partially implemented |

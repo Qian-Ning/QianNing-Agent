@@ -1,9 +1,9 @@
 # ADR 0354: External agent runtime adapters
 
-- Status: Proposed
+- Status: Partially implemented (detection only)
 - Date: 2026-12-07
 - Deciders: QianNing Agent maintainers
-- Implementation: none yet; this record fixes the boundary before code
+- Implementation: `runtime.adapters.list`, the Settings detection card, and `packages/agent-runtime/src/runtime-adapters.ts`
 
 ## Context
 
@@ -74,6 +74,9 @@ cannot safely resume. This record rejects that shortcut.
    The first code change may list installed adapters and perform `start`/`close`
    with capability reporting. Prompt execution, streaming, tools, resume, and
    persistence changes require a follow-up ADR amendment and their own tests.
+   The implemented slice resolves `claude`, `codex`, and `opencode` on PATH,
+   runs only `--version` with a four-second timeout, and reports every tool,
+   transcript, resume, and image capability as `false`.
 
 ## Consequences
 

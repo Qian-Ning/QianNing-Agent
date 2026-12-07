@@ -36,6 +36,7 @@ import type {
   AgentQueuePushRequest,
   QueuedTurnSummary,
   AgentStatus,
+  RuntimeAdapterInfo,
   AskToolResolution,
   AppSettings,
   Skin,
@@ -1377,6 +1378,10 @@ export const api = {
     invoke<{ moved: boolean }>(IPC.invoke.agentQueueReorder, { turnId, direction }),
   getStatus: (sessionId: string) =>
     invoke<{ status: AgentStatus }>(IPC.invoke.agentGetStatus, sessionId),
+  listRuntimeAdapters: () =>
+    invoke<{ adapters: RuntimeAdapterInfo[] }>(IPC.invoke.runtimeAdapters).then(
+      (result) => result.adapters,
+    ),
   resolvePermission: (resolution: ToolPermissionResolution) =>
     invoke(IPC.invoke.toolResolvePermission, resolution),
   resolveAskTool: (resolution: AskToolResolution) =>

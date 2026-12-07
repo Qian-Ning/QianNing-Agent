@@ -123,6 +123,7 @@ export const IPC = {
     agentQueuePrioritize: "pi-desktop/agent/queue/prioritize",
     agentQueueReorder: "pi-desktop/agent/queue/reorder",
     agentGetStatus: "pi-desktop/agent/getStatus",
+    runtimeAdapters: "pi-desktop/runtime/adapters",
     sessionList: "pi-desktop/session/list",
     sessionCreate: "pi-desktop/session/create",
     sessionFork: "pi-desktop/session/fork",
