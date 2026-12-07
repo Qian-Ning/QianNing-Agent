@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.7.0",
+    date: "2026-12-07",
+    highlights: [
+      "Copie `.env` et `.env.local` dans le checkout d’une tâche isolée sur demande depuis la boîte de dialogue worktree. La liste fixe refuse les liens symboliques, limite les fichiers à 256 Ko et n’écrase aucun fichier existant.",
+    ],
+  },
+  {
     version: "2.6.2",
     date: "2026-12-06",
     highlights: [

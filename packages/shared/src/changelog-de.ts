@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.7.0",
+    date: "2026-12-07",
+    highlights: [
+      "Kopiert `.env` und `.env.local` auf ausdrückliche Anfrage aus dem Worktree-Dialog in einen isolierten Task-Checkout. Die feste Liste lehnt Symlinks ab, begrenzt Dateien auf 256 KB und überschreibt keine vorhandene Datei.",
+    ],
+  },
+  {
     version: "2.6.2",
     date: "2026-12-06",
     highlights: [

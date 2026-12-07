@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.7.0",
+    date: "2026-12-07",
+    highlights: [
+      "worktree 대화상자에서 요청할 때 `.env`와 `.env.local`을 격리 작업 체크아웃으로 복사합니다. 고정 목록은 심볼릭 링크를 거부하고 파일을 256 KB로 제한하며 기존 파일을 덮어쓰지 않습니다.",
+    ],
+  },
+  {
     version: "2.6.2",
     date: "2026-12-06",
     highlights: [
