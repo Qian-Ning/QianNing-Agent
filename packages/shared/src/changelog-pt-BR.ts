@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.8.0",
+    date: "2026-12-07",
+    highlights: [
+      "Cada projeto pode escolher uma branch base local para tarefas isoladas; vazio usa a branch atual e uma branch desconhecida é recusada antes de gravar a sessão.",
+      "Sessões isoladas são marcadas com sua branch de worktree na lista e na gaveta do telefone, sem controles de merge ou descarte.",
+    ],
+  },
+  {
     version: "2.7.1",
     date: "2026-12-07",
     highlights: [

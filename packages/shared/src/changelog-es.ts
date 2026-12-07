@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.8.0",
+    date: "2026-12-07",
+    highlights: [
+      "Cada proyecto puede elegir una rama base local para tareas aisladas; vacío usa la rama actual y una rama desconocida se rechaza antes de escribir la sesión.",
+      "Las sesiones aisladas se marcan con su rama de worktree en la lista y el cajón del teléfono, sin controles de merge o descarte.",
+    ],
+  },
+  {
     version: "2.7.1",
     date: "2026-12-07",
     highlights: [

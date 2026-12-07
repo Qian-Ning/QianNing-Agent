@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.8.0",
+    date: "2026-12-07",
+    highlights: [
+      "Jedes Projekt kann für isolierte Aufgaben einen lokalen Basisbranch wählen; leer bedeutet den aktuell ausgecheckten Branch, ein unbekannter Branch wird vor dem Schreiben der Sitzung abgelehnt.",
+      "Isolierte Sitzungen werden in der Telefonliste und im Drawer mit ihrem Worktree-Branch markiert, ohne Merge- oder Verwerfen-Steuerung.",
+    ],
+  },
+  {
     version: "2.7.1",
     date: "2026-12-07",
     highlights: [

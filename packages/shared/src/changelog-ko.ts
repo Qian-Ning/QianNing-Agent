@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.8.0",
+    date: "2026-12-07",
+    highlights: [
+      "프로젝트별로 격리 작업의 로컬 기준 브랜치를 선택할 수 있습니다. 비워 두면 현재 체크아웃 브랜치를 사용하고, 없는 브랜치는 세션을 쓰기 전에 거부합니다.",
+      "격리 세션을 휴대폰 세션 목록과 서랍에 worktree 브랜치로 표시하며 병합·폐기 제어는 추가하지 않습니다.",
+    ],
+  },
+  {
     version: "2.7.1",
     date: "2026-12-07",
     highlights: [
