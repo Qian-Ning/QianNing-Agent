@@ -9,7 +9,7 @@
 //! the checkout with an absolute path; the merge path is the only operation
 //! that touches the real project.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use anyhow::{anyhow, Context, Result};
@@ -458,9 +458,42 @@ pub fn copy_env_files(db: &Database, session_id: &str) -> Result<Vec<String>> {
         }
         std::fs::copy(&source, &target)
             .with_context(|| format!("copy {} into the worktree", name))?;
+        if let Err(error) = exclude_from_git(checkout, name) {
+            let _ = std::fs::remove_file(&target);
+            return Err(error);
+        }
         copied.push((*name).to_string());
     }
     Ok(copied)
+}
+
+/// Keep a copied environment file out of the checkpoint and squash merge.
+/// A checkpoint runs `git add -A`, so an unignored `.env` would otherwise
+/// become part of the project commit. The common exclude file is shared with
+/// the primary checkout, which is harmless because the file is already ignored
+/// there or never copied over a tracked one.
+fn exclude_from_git(checkout: &Path, name: &str) -> Result<()> {
+    let raw = git_stdout(checkout, &["rev-parse", "--git-path", "info/exclude"])?;
+    let exclude = if Path::new(&raw).is_absolute() {
+        PathBuf::from(raw)
+    } else {
+        checkout.join(raw)
+    };
+    let current = std::fs::read_to_string(&exclude).unwrap_or_default();
+    if current.lines().any(|line| line.trim() == name) {
+        return Ok(());
+    }
+    if let Some(parent) = exclude.parent() {
+        std::fs::create_dir_all(parent).with_context(|| format!("create {}", parent.display()))?;
+    }
+    let mut file = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&exclude)
+        .with_context(|| format!("open {}", exclude.display()))?;
+    use std::io::Write;
+    writeln!(file, "{name}").with_context(|| format!("write {}", exclude.display()))?;
+    Ok(())
 }
 
 /// Best-effort cleanup used when a session is deleted. Errors are logged by

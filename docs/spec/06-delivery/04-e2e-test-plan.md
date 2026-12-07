@@ -16289,14 +16289,18 @@ renderer's durable transcript reads. No real model or provider is contacted.
   application is used.
 - **Steps**: 1) Start the host against a temporary data directory and create an
   isolated session with `worktree: true`. 2) Write one file inside the returned
-  checkout. 3) Launch the built application against the same data directory and
-  profile. 4) Select the session row, open the session menu, choose the worktree
-  action. 5) Show the diff and assert it contains the new file. 6) Merge, then
-  assert the file exists in the real repository and the checkout was removed.
+  checkout and add an ignored project `.env`. 3) Launch the built application
+  against the same data directory and profile. 4) Select the session row, open
+  the session menu, choose the worktree action. 5) Show the diff and assert it
+  contains the new file. 6) Copy env files and assert the checkout received
+  `.env` while the project copy is unchanged, then merge and assert the new
+  file exists in the real repository, the env file is not in the merge commit,
+  and the checkout was removed.
 - **Expected**: The sidebar marks the isolated row, the review dialog shows the
-  branch and checkout path, the diff includes the worktree change, and the merge
-  writes one project file while removing the checkout. A missing `worktree.*`
-  RPC route fails here even though the session creation itself succeeds.
+  branch and checkout path, the diff includes the worktree change, the explicit
+  env handoff copies only the allowlisted file, and the merge writes one project
+  file while removing the checkout. A missing `worktree.*` RPC route fails here
+  even though the session creation itself succeeds.
 - **Specs linked**: `03-runtime/06-host-rpc-protocol.md`,
   `03-runtime/10-session-state-machine.md`, `adr/0353-worktree-isolation.md`
 - **Acceptance**: C (worktree lifecycle)

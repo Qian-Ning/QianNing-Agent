@@ -122,6 +122,42 @@ fn env_handoff_copies_only_the_fixed_allowlist() {
     assert!(copy_env_files(&db, &session.id).unwrap().is_empty());
 }
 
+#[test]
+fn env_handoff_files_stay_out_of_the_merge() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    std::fs::write(project.join(".gitignore"), ".env\n.env.local\n").unwrap();
+    git(&project, &["add", ".gitignore"]);
+    git(&project, &["commit", "-m", "ignore env"]);
+    std::fs::write(project.join(".env"), "TOKEN=local\n").unwrap();
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create(&db, &project);
+    let worktree = session.worktree.expect("worktree metadata");
+    copy_env_files(&db, &session.id).unwrap();
+
+    let status = Command::new("git")
+        .current_dir(&worktree.path)
+        .args(["status", "--porcelain"])
+        .output()
+        .unwrap();
+    assert!(!String::from_utf8_lossy(&status.stdout).contains(".env"));
+
+    std::fs::write(Path::new(&worktree.path).join("feature.txt"), "change\n").unwrap();
+    merge(&db, &session.id, "merge env test").unwrap();
+    assert_eq!(
+        std::fs::read_to_string(project.join(".env")).unwrap(),
+        "TOKEN=local\n"
+    );
+
+    let log = Command::new("git")
+        .current_dir(&project)
+        .args(["show", "--name-only", "--format=", "HEAD"])
+        .output()
+        .unwrap();
+    assert!(!String::from_utf8_lossy(&log.stdout).contains(".env"));
+}
+
 #[cfg(unix)]
 #[test]
 fn env_handoff_never_writes_through_a_symlink() {

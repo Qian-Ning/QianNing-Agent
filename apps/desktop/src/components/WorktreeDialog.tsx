@@ -47,12 +47,22 @@ function WorktreeEnvButton({ sessionId }: { sessionId: string }) {
 
   return (
     <>
-      <Button type="button" variant="ghost" disabled={busy} onClick={() => void copy()}>
+      <Button
+        type="button"
+        variant="ghost"
+        data-action="worktree-copy-env"
+        disabled={busy}
+        onClick={() => void copy()}
+      >
         {busy
           ? t("worktree.envCopying", { defaultValue: "Copying env files…" })
           : t("worktree.envCopy", { defaultValue: "Copy env files" })}
       </Button>
-      {message ? <p className="project-memory-dialog-hint">{message}</p> : null}
+      {message ? (
+        <p className="project-memory-dialog-hint" data-env-result>
+          {message}
+        </p>
+      ) : null}
       {error ? <p className="project-delete-dialog-warning">{error}</p> : null}
     </>
   );

@@ -80,6 +80,8 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    gain these channels in this slice. `worktree.copyEnv` is an explicit user
    action that copies only `.env` and `.env.local` (fixed allowlist, regular
    files, 256 KB cap, symlinks refused) and never overwrites an existing file.
+   Copied names are added to the checkout's shared `info/exclude`, so the
+   checkpoint and squash merge cannot commit them.
 8. **Isolation boundary.** This guarantees that writes made by the agent through
    its tools and its normal working directory land in the checkout, and that the
    real project is unchanged until the user merges. It does **not** stop Bash

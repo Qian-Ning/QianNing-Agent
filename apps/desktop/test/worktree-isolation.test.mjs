@@ -45,6 +45,8 @@ test("the worktree dialog gates merge on host status", () => {
   assert.match(dialog, /api\.openWorktree\(sessionId\)/);
   assert.match(dialog, /api\.prepareWorktree\(sessionId\)/);
   assert.match(dialog, /api\.copyWorktreeEnv\(sessionId\)/);
+  assert.match(dialog, /data-action="worktree-copy-env"/);
+  assert.match(dialog, /data-env-result/);
 });
 
 test("the new channels are declared and used through api.ts", () => {
