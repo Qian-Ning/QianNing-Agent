@@ -365,6 +365,25 @@ electron-updater 解析 macOS 通道文件名的方式是 `latest` + `-mac`，�
 
 声明清单由 `scripts/check-release-assets.mjs` 的 `expectedAssets` 持有：Windows 的 NSIS、便携版与 zip；macOS 两个架构的 DMG 与 ZIP 及其 blockmap；AppImage、deb、rpm 与 Linux ASAR；pi-host 包及其校验和；以及三份更新源。多余的资产允许存在（按架构的 macOS 更新源是中间产物），缺少一个不行。在 `apps/desktop/package.json` 中增加目标或改名 artifactName 模板时，清单要在同一次提交里更新；否则下一次发布会核对失败——这正是它该给出的信号。
 
+## 4.11 Windows 与 Android 签名策略
+
+macOS 有签名通道（Developer ID、公证、装订）和明确的 ad-hoc 回退。Windows 和
+Android 目前没有等价的受信身份，因此发布说明只描述实际签名状态，不暗示信任保证。
+
+- **Windows** —— 在 CI secret 中配置 OV 或 EV 代码签名证书之前，tag 工件保持未签名。
+  自签名证书不是替代品：它仍然会让每个用户看到 SmartScreen 警告，并让密钥轮换看起来像
+  安全事件。发布说明应写明安装包未签名、可能触发 SmartScreen，但绝不指导用户关闭
+  SmartScreen 或绕过警告。
+- **macOS** —— 同时提供 `CSC_LINK`、`CSC_KEY_PASSWORD`、`APPLE_ID`、
+  `APPLE_APP_SPECIFIC_PASSWORD` 和 `APPLE_TEAM_ID` 时，通道会签名、公证并装订；
+  验证失败则发布失败。缺少这些值时使用显式 ad-hoc 签名，并标注未公证；不声称已通过
+  Gatekeeper。
+- **Android** —— CI APK 使用 debug 签名，仅用于 sideload。商店发布需要仓库之外的 upload
+  keystore、相同 application id，以及严格递增的 `versionCode`。用户安装过某个构建后
+  更换签名密钥会让原地更新不可用；因此密钥及其备份是发布决策，不是构建时的便利。
+- **密钥材料** —— 私钥、keystore、密码和公证凭据绝不进入仓库、构建日志、发布工件或
+  崩溃报告。缺少 secret 时退化为文档化的未签名通道，绝不生成一次性身份并冒充可信签名。
+
 ## 5. 验证门
 
 未配置签名配置的仓库产出的 ad-hoc 产物不视为通过 Gatekeeper（见 §4.5）。签名标签发布必须通过以下签名、公证和装订检查，否则工作流失败。

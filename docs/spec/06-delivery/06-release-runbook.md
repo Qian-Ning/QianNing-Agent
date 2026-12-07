@@ -567,6 +567,34 @@ target or renaming an artifact template in `apps/desktop/package.json` updates
 this list in the same commit; otherwise the next release fails the audit, which
 is the intended signal.
 
+## 4.11 Windows and Android signing policy
+
+macOS has a signed lane (Developer ID, notarization, stapling) and an explicit
+ad-hoc fallback. Windows and Android do not have an equivalent trusted identity
+in the project today, so releases state their actual signing state rather than
+implying a trust guarantee.
+
+- **Windows** — tag artifacts are unsigned until an OV or EV code-signing
+  certificate is provisioned as a CI secret. A self-signed certificate is not a
+  substitute: it still produces a SmartScreen warning for every user and makes
+  key rotation look like a security event. The release notes say the installer
+  is unsigned and that SmartScreen may prompt; they never tell users to disable
+  SmartScreen or bypass a warning.
+- **macOS** — with `CSC_LINK`, `CSC_KEY_PASSWORD`, `APPLE_ID`,
+  `APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID` present, the lane signs,
+  notarizes, and staples, and the release fails if verification does not pass.
+  Without them it uses the explicit ad-hoc signature and labels the artifacts
+  as not notarized; it does not claim Gatekeeper qualification.
+- **Android** — the CI APK is debug-signed for sideloading. A store release
+  needs an upload keystore held outside the repository, the same application id,
+  and a strictly increasing `versionCode`. Changing the signing key after users
+  install a build makes an in-place update impossible; the key and its backup
+  are therefore a release decision, not a build-time convenience.
+- **Key material** — private keys, keystores, passwords, and notarization
+  credentials never enter the repository, build logs, release assets, or crash
+  reports. A missing secret degrades to the documented unsigned lane, never to a
+  generated throwaway identity presented as trusted.
+
 ## 5. Verification gates
 
 Ad-hoc artifacts from a repository without signing configuration (§ 4.3) are
