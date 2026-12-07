@@ -2844,7 +2844,7 @@ sklm: {
     "worktreeDefault": "Neue Aufgaben in einem isolierten Worktree",
     "worktreeDefaultHint": "Neue Aufgaben starten in einem separaten Git-Worktree; zusammenführen, wenn bereit.",
     "worktreeBase": "Basisbranch für isolierte Aufgaben",
-    "worktreeBaseHint": "Leer lassen, um den aktuell ausgecheckten Branch zu verwenden.",
+    "worktreeBaseHint": "Leer lassen für den aktuellen Branch; origin/<branch> wird ebenfalls akzeptiert.",
     "worktreeDefaultUnavailable": "Für dieses Projekt ist kein Git-Branch geladen; Worktrees bleiben verfügbar, sobald es als Git-Repository geöffnet wird.",
     "editAction": "Änderungen speichern",
     "editSaving": "Speichern…",

@@ -28,8 +28,10 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    renderer-local preference); an explicit per-session flag still wins, a
    project without a loaded git branch cannot enable it, and a global default
    remains a separate setting outside this slice. Project Edit may also name a
-   local base branch; leaving it empty keeps the currently checked-out branch,
-   and an unknown branch fails creation before a session row is written.
+   local base branch or an `origin/<branch>` remote-tracking ref; leaving it
+   empty keeps the currently checked-out branch, and an unknown branch fails
+   creation before a session row is written. Merge preconditions compare the
+   project's branch with the base after dropping an `origin/` prefix.
 2. **Session identity and effective cwd are separate.** `projectPath` remains
    the real project root for grouping, project memory, skills, plugins, and
    workspace lists. A session gains optional `worktree` metadata; the agent

@@ -127,6 +127,45 @@ fn explicit_base_branch_is_checked_out_and_recorded() {
 }
 
 #[test]
+fn remote_tracking_base_branch_is_accepted() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    git(&project, &["checkout", "-b", "develop"]);
+    std::fs::write(project.join("remote.txt"), "from origin\n").unwrap();
+    git(&project, &["add", "remote.txt"]);
+    git(&project, &["commit", "-m", "develop"]);
+    let develop = git_stdout(&project, &["rev-parse", "HEAD"]).unwrap();
+    git(
+        &project,
+        &["update-ref", "refs/remotes/origin/develop", &develop],
+    );
+    git(&project, &["checkout", "main"]);
+
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create_session_with_options(
+        &db,
+        SessionCreateOptions {
+            title: Some("remote base".into()),
+            project_path: Some(project.to_string_lossy().into_owned()),
+            worktree: true,
+            worktree_base: Some("origin/develop".into()),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    let worktree = session.worktree.expect("worktree metadata");
+    assert_eq!(worktree.base_branch, "origin/develop");
+    assert_eq!(worktree.base_commit, develop);
+    assert_eq!(
+        std::fs::read_to_string(Path::new(&worktree.path).join("remote.txt"))
+            .unwrap()
+            .replace("\r\n", "\n"),
+        "from origin\n"
+    );
+}
+
+#[test]
 fn missing_base_branch_rejects_session_creation() {
     let dir = tempfile::tempdir().unwrap();
     let project = dir.path().join("project");

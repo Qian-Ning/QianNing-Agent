@@ -2834,7 +2834,7 @@ sklm: {
     worktreeDefault: "新任務使用獨立工作樹",
     worktreeDefaultHint: "新任務在獨立的 git 工作樹中啟動，準備好後再合併。",
     worktreeBase: "隔離任務的基底分支",
-    worktreeBaseHint: "留空則使用目前檢出的分支。",
+    worktreeBaseHint: "留空使用目前分支；也接受 origin/<branch>。",
     worktreeDefaultUnavailable: "這個專案還沒有載入 git 分支；等它以 git 倉庫開啟後才能使用工作樹。",
     editAction: "儲存變更",
     editSaving: "儲存中…",

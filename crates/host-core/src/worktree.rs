@@ -37,10 +37,17 @@ pub fn preflight(project_path: &str, base: Option<&str>) -> Result<()> {
 /// still rejected when falling back to the current branch.
 fn resolve_base(root: &Path, requested: Option<&str>) -> Result<String> {
     if let Some(base) = requested.map(str::trim).filter(|base| !base.is_empty()) {
-        let reference = format!("refs/heads/{base}");
-        git_stdout(root, &["rev-parse", "--verify", "--quiet", &reference])
-            .with_context(|| format!("base branch {base} does not exist"))?;
-        return Ok(base.to_string());
+        // A local branch wins; `origin/<branch>` covers the common case where
+        // the base exists only as a remote-tracking ref.
+        let local = format!("refs/heads/{base}");
+        if git_ok(root, &["rev-parse", "--verify", "--quiet", &local])? {
+            return Ok(base.to_string());
+        }
+        let remote = format!("refs/remotes/{base}");
+        if git_ok(root, &["rev-parse", "--verify", "--quiet", &remote])? {
+            return Ok(base.to_string());
+        }
+        return Err(anyhow!("base branch {base} does not exist"));
     }
     let branch = git_stdout(root, &["rev-parse", "--abbrev-ref", "HEAD"])?;
     if branch == "HEAD" {
@@ -284,7 +291,11 @@ pub fn status(db: &Database, session_id: &str) -> Result<Option<WorktreeStatus>>
         &["rev-parse", "--abbrev-ref", "HEAD"],
     )
     .unwrap_or_default();
-    let project_branch_mismatch = project_branch != worktree.base_branch;
+    let base_branch = worktree
+        .base_branch
+        .strip_prefix("origin/")
+        .unwrap_or(&worktree.base_branch);
+    let project_branch_mismatch = project_branch != base_branch;
     let session_running = crate::sessions::session_has_running_turn(db, session_id)?;
 
     let blocked_reason = if worktree.state != STATE_ACTIVE {

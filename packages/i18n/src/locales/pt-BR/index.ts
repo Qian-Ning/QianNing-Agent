@@ -2807,7 +2807,7 @@ export const ptBR = {
     worktreeDefault: "Tarefas novas usam um worktree isolado",
     worktreeDefaultHint: "Tarefas novas começam em um worktree git separado; faça merge quando estiver pronto.",
     worktreeBase: "Branch base para tarefas isoladas",
-    worktreeBaseHint: "Deixe vazio para usar a branch atualmente extraída.",
+    worktreeBaseHint: "Deixe vazio para usar a branch atual; origin/<branch> também é aceito.",
     worktreeDefaultUnavailable: "Este projeto não tem uma branch git carregada; os worktrees ficam indisponíveis até ele ser aberto como repositório git.",
     editAction: "Salvar alterações",
     editSaving: "Salvando…",
