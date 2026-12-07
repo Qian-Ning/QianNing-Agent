@@ -222,13 +222,15 @@ export function WorktreeDialog({
     };
   }, [session.id]);
 
-  const run = async (operation: "merge" | "discard") => {
+  const run = async (operation: "merge" | "discard" | "forget") => {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
       if (operation === "merge") {
         await api.mergeWorktree(session.id, mergeMessage.trim() || undefined);
+      } else if (operation === "forget") {
+        await api.forgetWorktree(session.id);
       } else {
         await api.discardWorktree(session.id);
       }
@@ -364,6 +366,16 @@ export function WorktreeDialog({
           <Button type="button" variant="ghost" disabled={busy} onClick={onClose}>
             {t("worktree.close", { defaultValue: "Close" })}
           </Button>
+          {worktree?.state === "orphaned" ? (
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={busy}
+              onClick={() => void run("forget")}
+            >
+              {t("worktree.forget", { defaultValue: "Forget missing checkout" })}
+            </Button>
+          ) : null}
           {worktree?.state === "active" ? (
             <>
               <Button

@@ -55,6 +55,7 @@ test("the new channels are declared and used through api.ts", () => {
   assert.match(protocol, /worktreeOpen: "pi-desktop\/worktree\/open"/);
   assert.match(protocol, /worktreePrepare: "pi-desktop\/worktree\/prepare"/);
   assert.match(protocol, /worktreeCopyEnv: "pi-desktop\/worktree\/copyEnv"/);
+  assert.match(protocol, /worktreeForget: "pi-desktop\/worktree\/forget"/);
   assert.match(protocol, /worktreeMerge: "pi-desktop\/worktree\/merge"/);
   assert.match(protocol, /worktreeDiscard: "pi-desktop\/worktree\/discard"/);
   assert.match(api, /worktreeStatus: \(sessionId: string\)/);
@@ -62,6 +63,7 @@ test("the new channels are declared and used through api.ts", () => {
   assert.match(api, /openWorktree: \(sessionId: string\)/);
   assert.match(api, /prepareWorktree: \(sessionId: string\)/);
   assert.match(api, /copyWorktreeEnv: \(sessionId: string\)/);
+  assert.match(api, /forgetWorktree: \(sessionId: string\)/);
   assert.match(api, /mergeWorktree: \(sessionId: string/);
   assert.match(api, /discardWorktree: \(sessionId: string/);
 });
@@ -69,6 +71,7 @@ test("the new channels are declared and used through api.ts", () => {
 test("open checkout stays inside the data directory", () => {
   assert.match(sessionIpc, /worktreeOpen/);
   assert.match(sessionIpc, /worktreePrepare/);
+  assert.match(sessionIpc, /worktreeForget/);
   assert.match(sessionIpc, /relative\(root, resolve\(checkout\)\)/);
   assert.match(sessionIpc, /relativePath\.startsWith\("\.\."\)/);
   assert.match(sessionIpc, /isAbsolute\(relativePath\)/);

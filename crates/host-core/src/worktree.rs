@@ -513,6 +513,28 @@ fn exclude_from_git(checkout: &Path, name: &str) -> Result<()> {
 
 /// Best-effort cleanup used when a session is deleted. Errors are logged by
 /// the caller; they must not prevent the session row from being removed.
+/// Forget metadata for a checkout that is already marked orphaned and whose
+/// directory is still missing. This never deletes a directory; if the path
+/// reappears, the row is left alone so a reconnected drive is not lost.
+pub fn forget_orphaned(db: &Database, session_id: &str) -> Result<()> {
+    let worktree = find(db, session_id)?.ok_or_else(|| anyhow!("session has no worktree"))?;
+    if worktree.state != STATE_ORPHANED {
+        return Err(anyhow!("worktree is {}", worktree.state));
+    }
+    if Path::new(&worktree.path).exists() {
+        return Err(anyhow!(
+            "worktree checkout exists again; refusing to forget its metadata"
+        ));
+    }
+    db.conn()
+        .execute(
+            "DELETE FROM session_worktrees WHERE session_id = ?1",
+            params![session_id],
+        )
+        .context("delete orphaned worktree metadata")?;
+    Ok(())
+}
+
 pub fn remove_for_session(db: &Database, session_id: &str) {
     let Ok(Some(worktree)) = find(db, session_id) else {
         return;

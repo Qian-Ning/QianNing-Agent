@@ -3926,6 +3926,7 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     discardConfirm: "변경 사항을 버릴까요?",
     close: "닫기",
     missing: "이 워크트리는 더 이상 존재하지 않습니다.",
+    forget: "없어진 체크아웃 잊기",
   },
 } satisfies EnglishCatalog;
 

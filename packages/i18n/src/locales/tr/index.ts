@@ -3916,6 +3916,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     discardConfirm: "Değişiklikler atılsın mı?",
     close: "Kapat",
     missing: "Bu çalışma ağacı artık mevcut değil.",
+    forget: "Eksik checkout’u unut",
   },
 } satisfies EnglishCatalog;
 

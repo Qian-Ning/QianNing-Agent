@@ -144,6 +144,7 @@ export const IPC = {
     worktreeOpen: "pi-desktop/worktree/open",
     worktreePrepare: "pi-desktop/worktree/prepare",
     worktreeCopyEnv: "pi-desktop/worktree/copyEnv",
+    worktreeForget: "pi-desktop/worktree/forget",
     worktreeMerge: "pi-desktop/worktree/merge",
     worktreeDiscard: "pi-desktop/worktree/discard",
     sessionSkillsRevision: "pi-desktop/session/skillsRevision",

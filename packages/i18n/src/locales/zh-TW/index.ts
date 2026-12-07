@@ -3879,6 +3879,7 @@ sklm: {
     discardConfirm: "捨棄變更？",
     close: "關閉",
     missing: "此工作樹已不存在。",
+    forget: "忘掉缺失的檢出目錄",
   },
 } satisfies EnglishCatalog;
 

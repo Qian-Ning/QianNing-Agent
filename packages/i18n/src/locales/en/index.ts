@@ -3932,6 +3932,7 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     discardConfirm: "Discard changes?",
     close: "Close",
     missing: "This worktree is no longer present.",
+    forget: "Forget missing checkout",
   },
 } as const;
 

@@ -3881,6 +3881,7 @@ sklm: {
     discardConfirm: "丢弃更改？",
     close: "关闭",
     missing: "此工作树已不存在。",
+    forget: "忘掉缺失的检出目录",
   },
 } satisfies EnglishCatalog;
 
