@@ -95,6 +95,57 @@ fn missing_checkout_is_marked_orphaned_on_boot() {
 }
 
 #[test]
+fn env_handoff_copies_only_the_fixed_allowlist() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    std::fs::write(project.join(".env"), "TOKEN=local\n").unwrap();
+    std::fs::write(project.join(".env.local"), "DEBUG=1\n").unwrap();
+    std::fs::write(project.join(".env.example"), "TOKEN=example\n").unwrap();
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create(&db, &project);
+    let worktree = session.worktree.expect("worktree metadata");
+
+    let copied = copy_env_files(&db, &session.id).unwrap();
+    assert_eq!(copied, vec![".env".to_string(), ".env.local".to_string()]);
+    assert_eq!(
+        std::fs::read_to_string(Path::new(&worktree.path).join(".env")).unwrap(),
+        "TOKEN=local\n"
+    );
+    assert!(!Path::new(&worktree.path).join(".env.example").exists());
+    assert_eq!(
+        std::fs::read_to_string(project.join(".env")).unwrap(),
+        "TOKEN=local\n"
+    );
+
+    // A second explicit request leaves the already-present checkout files alone.
+    assert!(copy_env_files(&db, &session.id).unwrap().is_empty());
+}
+
+#[cfg(unix)]
+#[test]
+fn env_handoff_never_writes_through_a_symlink() {
+    use std::os::unix::fs::symlink;
+
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    std::fs::write(project.join(".env"), "TOKEN=local\n").unwrap();
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create(&db, &project);
+    let worktree = session.worktree.expect("worktree metadata");
+    let outside = dir.path().join("outside.env");
+    std::fs::write(&outside, "TOKEN=untouched\n").unwrap();
+    symlink(&outside, Path::new(&worktree.path).join(".env")).unwrap();
+
+    assert!(copy_env_files(&db, &session.id).unwrap().is_empty());
+    assert_eq!(
+        std::fs::read_to_string(&outside).unwrap(),
+        "TOKEN=untouched\n"
+    );
+}
+
+#[test]
 fn active_worktree_session_cannot_be_moved_to_another_project() {
     let dir = tempfile::tempdir().unwrap();
     let project = dir.path().join("project");

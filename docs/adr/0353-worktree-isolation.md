@@ -77,7 +77,9 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    directory, plus `worktree.prepare`, which runs one fixed dependency command
    for Node, Cargo or Go with lifecycle scripts disabled; Python and other
    build-backend installers stay on the manual path; the phone client does not
-   gain these channels in this slice.
+   gain these channels in this slice. `worktree.copyEnv` is an explicit user
+   action that copies only `.env` and `.env.local` (fixed allowlist, regular
+   files, 256 KB cap, symlinks refused) and never overwrites an existing file.
 8. **Isolation boundary.** This guarantees that writes made by the agent through
    its tools and its normal working directory land in the checkout, and that the
    real project is unchanged until the user merges. It does **not** stop Bash

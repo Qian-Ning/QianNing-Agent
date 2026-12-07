@@ -20,6 +20,44 @@ function errorMessage(caught: unknown): string {
  * checkout for inspection.
  */
 
+function WorktreeEnvButton({ sessionId }: { sessionId: string }) {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const copy = async () => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    try {
+      const copied = await api.copyWorktreeEnv(sessionId);
+      setMessage(
+        copied.length
+          ? t("worktree.envCopied", { files: copied.join(", "), defaultValue: "Copied: {{files}}" })
+          : t("worktree.envNone", { defaultValue: "No .env or .env.local file to copy." }),
+      );
+    } catch (caught) {
+      setError(errorMessage(caught));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Button type="button" variant="ghost" disabled={busy} onClick={() => void copy()}>
+        {busy
+          ? t("worktree.envCopying", { defaultValue: "Copying env files…" })
+          : t("worktree.envCopy", { defaultValue: "Copy env files" })}
+      </Button>
+      {message ? <p className="project-memory-dialog-hint">{message}</p> : null}
+      {error ? <p className="project-delete-dialog-warning">{error}</p> : null}
+    </>
+  );
+}
+
 function WorktreePrepareButton({ sessionId }: { sessionId: string }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -296,6 +334,7 @@ export function WorktreeDialog({
 
             <WorktreeDiffPreview sessionId={session.id} />
             <WorktreeOpenButton sessionId={session.id} />
+            <WorktreeEnvButton sessionId={session.id} />
             <WorktreePrepareButton sessionId={session.id} />
 
             {error ? <p className="project-delete-dialog-warning">{error}</p> : null}
