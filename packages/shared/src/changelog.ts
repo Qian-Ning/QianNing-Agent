@@ -30,6 +30,15 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.9.0",
+    date: "2026-12-07",
+    highlights: [
+      "Settings now detects installed Claude Code, Codex and OpenCode executables with a version-only handshake; no prompt or tool path is enabled.",
+      "Orphaned worktree metadata can be forgotten explicitly; the action never deletes a directory and refuses when the checkout path has reappeared.",
+      "Worktree base branches may be remote-tracking refs such as origin/develop, with merge preconditions comparing the underlying branch name.",
+    ],
+  },
+  {
     version: "2.8.0",
     date: "2026-12-07",
     highlights: [
@@ -1280,6 +1289,15 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.9.0",
+    date: "2026-12-07",
+    highlights: [
+      "设置页现在检测已安装的 Claude Code、Codex、OpenCode，只做版本 handshake，不启用 prompt 或工具调用。",
+      "可显式忘掉 orphaned worktree 元数据；该操作不删除目录，路径重新出现时会拒绝。",
+      "Worktree 基点分支支持 origin/develop 等远程跟踪引用，merge 前置检查会比较实际分支名。",
+    ],
+  },
+  {
     version: "2.8.0",
     date: "2026-12-07",
     highlights: [
@@ -2529,6 +2547,15 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.9.0",
+    date: "2026-12-07",
+    highlights: [
+      "設定頁現在偵測已安裝的 Claude Code、Codex、OpenCode，只做版本 handshake，不啟用 prompt 或工具呼叫。",
+      "可明確忘掉 orphaned worktree 中繼資料；此操作不刪除目錄，路徑重新出現時會拒絕。",
+      "Worktree 基底分支支援 origin/develop 等遠端追蹤參照，merge 前置檢查會比較實際分支名稱。",
+    ],
+  },
   {
     version: "2.8.0",
     date: "2026-12-07",
