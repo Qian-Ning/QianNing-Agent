@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.7.1",
+    date: "2026-12-07",
+    highlights: [
+      "Les fichiers `.env` et `.env.local` copiés sont désormais ajoutés à la liste d’exclusion du worktree, donc le checkpoint et le squash merge ne peuvent plus les committer. L’E2E Electron réel vérifie qu’ils arrivent dans le checkout sans entrer dans le commit de fusion.",
+    ],
+  },
+  {
     version: "2.7.0",
     date: "2026-12-07",
     highlights: [

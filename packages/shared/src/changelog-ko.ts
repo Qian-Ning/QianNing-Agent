@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.7.1",
+    date: "2026-12-07",
+    highlights: [
+      "복사된 `.env`와 `.env.local` 파일이 이제 worktree 제외 목록에 추가되어 checkpoint와 squash merge가 이를 커밋할 수 없습니다. 실제 Electron E2E는 파일이 체크아웃에 도착하지만 병합 커밋에는 들어가지 않는지 확인합니다.",
+    ],
+  },
+  {
     version: "2.7.0",
     date: "2026-12-07",
     highlights: [

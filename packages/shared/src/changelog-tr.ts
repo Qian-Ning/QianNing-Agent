@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.7.1",
+    date: "2026-12-07",
+    highlights: [
+      "Kopyalanan `.env` ve `.env.local` dosyaları artık worktree hariç tutma listesine ekleniyor; checkpoint ve squash merge bunları commit edemiyor. Gerçek Electron E2E, dosyanın checkout’a ulaşıp birleştirme commit’ine girmediğini doğruluyor.",
+    ],
+  },
+  {
     version: "2.7.0",
     date: "2026-12-07",
     highlights: [

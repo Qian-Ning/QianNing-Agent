@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.7.1",
+    date: "2026-12-07",
+    highlights: [
+      "Os arquivos `.env` e `.env.local` copiados agora entram na lista de exclusão do worktree, então checkpoint e squash merge não podem confirmá-los. O E2E real de Electron verifica que o arquivo chega ao checkout sem entrar no commit de merge.",
+    ],
+  },
+  {
     version: "2.7.0",
     date: "2026-12-07",
     highlights: [
