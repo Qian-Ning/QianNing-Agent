@@ -30,6 +30,7 @@ export type RemoteSession = {
   title: string;
   updatedAt?: number;
   messageCount?: number;
+  worktree?: { branch: string };
 };
 
 const KEY = "qn.remote.computers";
@@ -215,7 +216,13 @@ function asSessions(value: unknown): RemoteSession[] {
   if (!Array.isArray(list)) return [];
   return list
     .map((entry) => {
-      const row = entry as { id?: unknown; title?: unknown; updatedAt?: unknown; messageCount?: unknown };
+      const row = entry as {
+        id?: unknown;
+        title?: unknown;
+        updatedAt?: unknown;
+        messageCount?: unknown;
+        worktree?: unknown;
+      };
       if (typeof row?.id !== "string") return null;
       // The desktop reports `updatedAt` as an ISO string on newer hosts and as
       // epoch milliseconds on older ones; both sort and render the same after
@@ -226,11 +233,15 @@ function asSessions(value: unknown): RemoteSession[] {
           : typeof row.updatedAt === "string"
             ? Date.parse(row.updatedAt)
             : Number.NaN;
+      const worktree = row.worktree as { branch?: unknown } | undefined;
       return {
         id: row.id,
         title: typeof row.title === "string" && row.title ? row.title : "未命名会话",
         ...(Number.isFinite(updated) ? { updatedAt: updated } : {}),
         ...(typeof row.messageCount === "number" ? { messageCount: row.messageCount } : {}),
+        ...(typeof worktree?.branch === "string"
+          ? { worktree: { branch: worktree.branch } }
+          : {}),
       };
     })
     .filter((entry): entry is RemoteSession => entry !== null);

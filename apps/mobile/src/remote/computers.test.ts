@@ -132,6 +132,7 @@ describe("talking to a paired computer", () => {
               { id: "s1", title: "Older", updatedAt: 100 },
               { id: "s2", title: "Newer", updatedAt: 900 },
               { id: "s3", updatedAt: 500 },
+              { id: "w1", title: "Isolated", updatedAt: 400, worktree: { branch: "qianning/worktree-x" } },
               { nope: true },
             ],
           },
@@ -141,8 +142,11 @@ describe("talking to a paired computer", () => {
     await pairComputer({ url: "192.168.1.8:7317", token: "pdt1.one" });
     const sessions = await fetchSessions(listComputers()[0]!);
 
-    expect(sessions.map((session) => session.id)).toEqual(["s2", "s3", "s1"]);
+    expect(sessions.map((session) => session.id)).toEqual(["s2", "s3", "w1", "s1"]);
     expect(sessions[1]?.title).toBe("未命名会话");
+    expect(sessions.find((session) => session.id === "w1")?.worktree?.branch).toBe(
+      "qianning/worktree-x",
+    );
   });
 
   it("turns a rejected token into a sentence, not a status code", async () => {

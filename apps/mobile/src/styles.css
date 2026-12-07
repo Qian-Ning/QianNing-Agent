@@ -789,6 +789,13 @@ footer {
   color: var(--ds-text-muted);
 }
 
+.row-worktree {
+  flex: none;
+  font-size: var(--text-sm);
+  line-height: 1;
+  color: var(--ds-text-muted);
+}
+
 /* ── title, model sheet, attachments ───────────────────── */
 
 .title-button {

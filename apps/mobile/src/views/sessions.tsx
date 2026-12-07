@@ -7,6 +7,7 @@ export type SessionSummary = {
   title: string;
   updatedAt?: string;
   projectId?: string;
+  worktree?: { branch: string };
 };
 
 type Project = { id: string; name: string };
@@ -18,11 +19,15 @@ function toSessions(value: unknown): SessionSummary[] {
     const row = entry as Record<string, unknown>;
     const id = String(row.id ?? row.sessionId ?? "");
     if (!id) continue;
+    const worktree = row.worktree as { branch?: unknown } | undefined;
     out.push({
       id,
       title: typeof row.title === "string" && row.title.trim() ? row.title : "",
       ...(typeof row.updatedAt === "string" ? { updatedAt: row.updatedAt } : {}),
       ...(typeof row.projectId === "string" ? { projectId: row.projectId } : {}),
+      ...(typeof worktree?.branch === "string"
+        ? { worktree: { branch: worktree.branch } }
+        : {}),
     });
   }
   return out;
@@ -227,6 +232,15 @@ export function SessionsView({
                 return (
                   <button key={session.id} className="row" onClick={() => onOpen(session)}>
                     <span className="row-title">{title}</span>
+                    {session.worktree ? (
+                      <span
+                        className="row-worktree"
+                        title={session.worktree.branch}
+                        aria-label={t("sessions.worktree")}
+                      >
+                        ⎇
+                      </span>
+                    ) : null}
                     <span className="row-meta">{relativeTime(session.updatedAt, lang)}</span>
                   </button>
                 );
