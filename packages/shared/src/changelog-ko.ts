@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.10.0",
+    date: "2026-12-07",
+    highlights: [
+      "worktree 대화상자에서 squash 외에 일반 `--no-ff` 병합 커밋을 만들 수 있습니다. 충돌은 여전히 프로젝트 커밋 전에 중단됩니다.",
+    ],
+  },
+  {
     version: "2.9.0",
     date: "2026-12-07",
     highlights: [

@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.10.0",
+    date: "2026-12-07",
+    highlights: [
+      "La boîte de dialogue worktree peut fusionner avec un commit `--no-ff` en plus du squash ; les conflits sont abandonnés avant le commit du projet.",
+    ],
+  },
+  {
     version: "2.9.0",
     date: "2026-12-07",
     highlights: [

@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.10.0",
+    date: "2026-12-07",
+    highlights: [
+      "A janela de worktree pode fazer merge com um commit normal `--no-ff` além do squash; conflitos ainda são abortados antes do commit do projeto.",
+    ],
+  },
+  {
     version: "2.9.0",
     date: "2026-12-07",
     highlights: [

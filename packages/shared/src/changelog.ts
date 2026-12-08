@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.10.0",
+    date: "2026-12-07",
+    highlights: [
+      "The worktree review dialog can merge with a normal `--no-ff` merge commit as well as a squash commit; conflicts still abort before the project is committed.",
+    ],
+  },
+  {
     version: "2.9.0",
     date: "2026-12-07",
     highlights: [
@@ -1289,6 +1296,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.10.0",
+    date: "2026-12-07",
+    highlights: [
+      "Worktree 审阅弹窗除了 squash，也可以创建正常的 `--no-ff` 合并提交；冲突仍会在项目提交前中止。",
+    ],
+  },
+  {
     version: "2.9.0",
     date: "2026-12-07",
     highlights: [
@@ -2547,6 +2561,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.10.0",
+    date: "2026-12-07",
+    highlights: [
+      "Worktree 檢閱視窗除了 squash，也可以建立正常的 `--no-ff` 合併提交；衝突仍會在專案提交前中止。",
+    ],
+  },
   {
     version: "2.9.0",
     date: "2026-12-07",
