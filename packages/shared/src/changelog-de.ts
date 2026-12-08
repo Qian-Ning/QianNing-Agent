@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.10.0",
+    date: "2026-12-07",
+    highlights: [
+      "Der Worktree-Dialog kann neben Squash auch einen normalen `--no-ff`-Merge-Commit erstellen; Konflikte brechen weiterhin vor dem Projekt-Commit ab.",
+    ],
+  },
+  {
     version: "2.9.0",
     date: "2026-12-07",
     highlights: [

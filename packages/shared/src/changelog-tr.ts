@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.10.0",
+    date: "2026-12-07",
+    highlights: [
+      "Worktree penceresi squash’a ek olarak normal bir `--no-ff` birleştirme commit’i oluşturabilir; çakışmalar yine proje commit’inden önce iptal edilir.",
+    ],
+  },
+  {
     version: "2.9.0",
     date: "2026-12-07",
     highlights: [
