@@ -37,6 +37,7 @@ import type {
   QueuedTurnSummary,
   AgentStatus,
   RuntimeAdapterInfo,
+  RuntimeCodexReview,
   AskToolResolution,
   AppSettings,
   Skin,
@@ -664,6 +665,8 @@ export const api = {
     ),
   forgetWorktree: (sessionId: string) =>
     invoke<{ ok: boolean }>(IPC.invoke.worktreeForget, { sessionId }),
+  reviewWorktreeWithCodex: (sessionId: string) =>
+    invoke<RuntimeCodexReview>(IPC.invoke.worktreeCodexReview, { sessionId }),
   mergeWorktree: (
     sessionId: string,
     message?: string,

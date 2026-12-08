@@ -3862,6 +3862,11 @@ sklm: {
     mergeMode: "合併方式",
     mergeSquash: "壓縮為一個提交",
     mergeNoFf: "合併提交（--no-ff）",
+    codexReview: "Codex 檢閱",
+    codexReviewHint: "在此 checkout 中以唯讀方式執行 Codex，不會修改檔案。",
+
+    codexReviewing: "正在檢閱…",    codexReviewAction: "讓 Codex 檢閱",
+    codexReviewFailed: "Codex 檢閱失敗。",
     diff: "檢視差異",
     hideDiff: "隱藏差異",
     diffLoading: "正在載入差異…",

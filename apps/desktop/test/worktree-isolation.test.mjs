@@ -41,7 +41,10 @@ test("the worktree dialog gates merge on host status", () => {
   assert.match(dialog, /data-action="worktree-merge"/);
   assert.match(dialog, /disabled=\{busy \|\| !status\?\.canMerge\}/);
   assert.match(dialog, /api\.mergeWorktree\(session\.id, mergeMessage\.trim\(\) \|\| undefined, mergeMode\)/);
+  assert.match(dialog, /CodexReviewPanel/);
   assert.match(dialog, /MergeStyleField/);
+  assert.match(api, /reviewWorktreeWithCodex/);
+  assert.match(protocol, /worktreeCodexReview/);
   assert.match(dialog, /mergeMode/);
   assert.match(dialog, /api\.discardWorktree\(session\.id\)/);
   assert.match(dialog, /api\.openWorktree\(sessionId\)/);

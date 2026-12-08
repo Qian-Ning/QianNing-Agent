@@ -339,4 +339,11 @@ export type RuntimeAdapterInfo = {
   capabilities: RuntimeAdapterCapabilities;
   error?: string;
 };
+/** Result of one read-only Codex review run in a worktree checkout. */
+export type RuntimeCodexReview = {
+  ok: boolean;
+  output: string;
+  threadId?: string;
+  error?: string;
+};
 

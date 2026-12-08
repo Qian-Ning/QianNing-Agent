@@ -3915,6 +3915,11 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     mergeMode: "Merge style",
     mergeSquash: "Squash into one commit",
     mergeNoFf: "Merge commit (--no-ff)",
+    codexReview: "Codex review",
+    codexReviewHint: "Runs Codex read-only in this checkout. It cannot edit files.",
+
+    codexReviewing: "Reviewing…",    codexReviewAction: "Ask Codex to review",
+    codexReviewFailed: "Codex review failed.",
     diff: "Show diff",
     hideDiff: "Hide diff",
     diffLoading: "Loading diff…",

@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   findExecutable,
   listRuntimeAdapters,
   probeAdapter,
+  runCodexReview,
   type RuntimeAdapterDescriptor,
 } from "./runtime-adapters.js";
 
@@ -61,5 +62,50 @@ describe("external runtime adapter detection", () => {
     const result = await probeAdapter(descriptor);
     expect(result.available).toBe(false);
     expect(result.executable).toBeUndefined();
+  });
+});
+
+describe("codex review", () => {
+  it("runs a read-only JSONL turn and returns the final message", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "qn-codex-"));
+    const previous = process.env.PATH;
+    const script = process.platform === "win32" ? "codex.cmd" : "codex";
+    const file = join(directory, script);
+    const jsonl = [
+      '{"type":"thread.started","thread_id":"thread-1"}',
+      '{"type":"turn.started"}',
+      '{"type":"item.completed","item":{"type":"agent_message","text":"The review is clean."}}',
+      '{"type":"turn.completed"}',
+    ];
+    const argsFile = join(directory, "args.txt");
+    const body =
+      process.platform === "win32"
+        ? `@echo off\r\necho %* > "${argsFile}"\r\n${jsonl.map((line) => `echo ${line}`).join("\r\n")}\r\n`
+        : `#!/bin/sh\nprintf '%s\\n' "$@" > "${argsFile}"\n${jsonl.map((line) => `echo '${line}'`).join("\n")}\n`;
+    try {
+      await writeFile(file, body);
+      await chmod(file, 0o755);
+      process.env.PATH = `${directory}${process.platform === "win32" ? ";" : ":"}${previous ?? ""}`;
+      const result = await runCodexReview(directory, "Review the uncommitted changes");
+      expect(result).toMatchObject({
+        ok: true,
+        output: "The review is clean.",
+        threadId: "thread-1",
+      });
+      const args = await readFile(argsFile, "utf8");
+      expect(args).toContain("--sandbox");
+      expect(args).toContain("read-only");
+      expect(args).toContain("--skip-git-repo-check");
+      expect(args).toContain("Review the uncommitted changes");
+    } finally {
+      process.env.PATH = previous;
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a missing directory before spawning", async () => {
+    await expect(runCodexReview(join(tmpdir(), "qn-codex-missing-dir"), "Review")).rejects.toThrow(
+      /directory is missing|not installed/,
+    );
   });
 });

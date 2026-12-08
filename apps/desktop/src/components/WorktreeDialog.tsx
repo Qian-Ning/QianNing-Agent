@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import { useBlockingOverlay } from "../lib/blocking-overlay";
 import { portalToBody } from "../lib/portal-visibility";
 import { Button, Input, Select } from "./ui";
+import { CodexReviewPanel } from "./CodexReviewPanel";
 import { IconBranch, IconCheck, IconClose, IconTrash } from "./icons";
 
 function errorMessage(caught: unknown): string {
@@ -352,6 +353,7 @@ export function WorktreeDialog({
               />
             </div>
             <MergeStyleField value={mergeMode} disabled={busy} onChange={setMergeMode} />
+            <CodexReviewPanel sessionId={session.id} />
 
             {blockedReason ? (
               <p className="project-delete-dialog-warning">

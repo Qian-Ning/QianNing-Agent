@@ -60,6 +60,8 @@ const DESCRIPTORS: readonly RuntimeAdapterDescriptor[] = [
 
 const VERSION_TIMEOUT_MS = 4_000;
 const VERSION_OUTPUT_LIMIT = 4_096;
+const CODEX_TIMEOUT_MS = 120_000;
+const CODEX_OUTPUT_LIMIT = 65_536;
 
 function pathExtensions(): string[] {
   if (process.platform !== "win32") return [""];
@@ -91,6 +93,10 @@ export async function findExecutable(command: string): Promise<string | undefine
     }
   }
   return undefined;
+}
+
+function quoteCmdArg(value: string): string {
+  return /[\s"&|<>^]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
 function versionCommand(executable: string): { file: string; args: string[] } {
@@ -191,4 +197,129 @@ export async function probeAdapter(
 /** Detect the fixed external adapters. No prompt is executed. */
 export async function listRuntimeAdapters(): Promise<RuntimeAdapterInfo[]> {
   return Promise.all(DESCRIPTORS.map((descriptor) => probeAdapter(descriptor)));
+}
+
+export type CodexReview = {
+  ok: boolean;
+  output: string;
+  threadId?: string;
+  error?: string;
+};
+
+function codexArgs(cwd: string, prompt: string): string[] {
+  return [
+    "exec",
+    "--json",
+    "--sandbox",
+    "read-only",
+    "--skip-git-repo-check",
+    "-C",
+    cwd,
+    prompt,
+  ];
+}
+
+function codexCommand(executable: string, cwd: string, prompt: string): { file: string; args: string[] } {
+  if (process.platform === "win32" && /\.(cmd|bat)$/i.test(executable)) {
+    return {
+      file: process.env.ComSpec || "cmd.exe",
+      args: [
+        "/d",
+        "/s",
+        "/c",
+        "call",
+        quoteCmdArg(executable),
+        ...codexArgs(cwd, prompt).map(quoteCmdArg),
+      ],
+    };
+  }
+  return { file: executable, args: codexArgs(cwd, prompt) };
+}
+
+/** Run one read-only Codex review in `cwd`; no stdin and no file edits. */
+export async function runCodexReview(cwd: string, prompt: string): Promise<CodexReview> {
+  const trimmed = prompt.trim();
+  if (!trimmed) throw new Error("a Codex review prompt is required");
+  const executable = await findExecutable("codex");
+  if (!executable) throw new Error("Codex is not installed or not on PATH");
+  const directory = await stat(cwd).catch(() => undefined);
+  if (!directory?.isDirectory()) throw new Error("Codex review directory is missing");
+
+  const { file, args } = codexCommand(executable, cwd, trimmed);
+  return new Promise((resolve) => {
+    const child = spawn(file, args, {
+      cwd,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+      env: process.env,
+    });
+    let pending = "";
+    let output = "";
+    let threadId: string | undefined;
+    let settled = false;
+    let timer: NodeJS.Timeout | undefined;
+
+    const finish = (result: CodexReview) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      resolve(result);
+    };
+    const consume = (line: string) => {
+      if (!line.trim()) return;
+      let event: any;
+      try {
+        event = JSON.parse(line);
+      } catch {
+        return;
+      }
+      if (event?.type === "thread.started" && typeof event.thread_id === "string") {
+        threadId = event.thread_id;
+      }
+      const item = event?.item;
+      if (
+        event?.type === "item.completed" &&
+        (item?.type === "agent_message" || item?.type === "assistant_message") &&
+        typeof item.text === "string"
+      ) {
+        output = output ? `${output}\n\n${item.text.trim()}` : item.text.trim();
+        if (output.length > CODEX_OUTPUT_LIMIT) output = output.slice(0, CODEX_OUTPUT_LIMIT);
+      }
+      if (event?.type === "error" && typeof event.message === "string") {
+        finish({ ok: false, output, threadId, error: event.message });
+      }
+    };
+    const collect = (chunk: Buffer) => {
+      if (settled) return;
+      pending += chunk.toString("utf8");
+      const lines = pending.split(/\r?\n/);
+      pending = lines.pop() ?? "";
+      for (const line of lines) consume(line);
+    };
+
+    timer = setTimeout(() => {
+      child.kill();
+      finish({ ok: false, output, threadId, error: "Codex review timed out" });
+    }, CODEX_TIMEOUT_MS);
+    child.stdout?.on("data", collect);
+    child.stderr?.on("data", collect);
+    child.on("error", (error) => finish({ ok: false, output, threadId, error: error.message }));
+    child.on("close", (code) => {
+      if (pending) consume(pending);
+      if (code !== 0) {
+        finish({
+          ok: false,
+          output,
+          threadId,
+          error: `Codex exited with code ${code ?? "unknown"}`,
+        });
+        return;
+      }
+      if (!output) {
+        finish({ ok: false, output, threadId, error: "Codex finished without an assistant message" });
+        return;
+      }
+      finish({ ok: true, output, threadId });
+    });
+  });
 }
