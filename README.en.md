@@ -27,7 +27,7 @@ Windows-first · Data stays on your machine · Bring your own model · Plugin-ex
 
 </div>
 
-> Current release line: `2.10.x` (latest `2.10.0`).
+> Current release line: `2.11.x` (latest `2.11.0`).
 
 ![The QianNing workbench](docs/public/readme/hero.en.webp)
 

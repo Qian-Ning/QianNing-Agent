@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.11.0",
+    date: "2026-12-08",
+    highlights: [
+      "worktree 검토에서 체크아웃에 일회성 읽기 전용 Codex 검토를 실행할 수 있습니다. 파일을 수정할 수 없고 결과는 대화상자에만 표시됩니다.",
+    ],
+  },
+  {
     version: "2.10.0",
     date: "2026-12-07",
     highlights: [

@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.11.0",
+    date: "2026-12-08",
+    highlights: [
+      "La revisión de worktree puede ejecutar una pasada de Codex única y de solo lectura en el checkout. No puede editar archivos y el resultado queda en el diálogo.",
+    ],
+  },
+  {
     version: "2.10.0",
     date: "2026-12-07",
     highlights: [

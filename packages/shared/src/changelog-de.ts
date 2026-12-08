@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.11.0",
+    date: "2026-12-08",
+    highlights: [
+      "Die Worktree-Review kann einen einmaligen, schreibgeschützten Codex-Durchlauf im Checkout starten. Er kann keine Dateien ändern; das Ergebnis bleibt im Dialog.",
+    ],
+  },
+  {
     version: "2.10.0",
     date: "2026-12-07",
     highlights: [
