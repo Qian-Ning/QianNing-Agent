@@ -219,6 +219,29 @@ fn reappearing_orphan_checkout_is_not_forgotten() {
 }
 
 #[test]
+fn no_ff_merge_creates_a_merge_commit() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create(&db, &project);
+    let worktree = session.worktree.expect("worktree metadata");
+    std::fs::write(Path::new(&worktree.path).join("feature.txt"), "change\n").unwrap();
+
+    let merged = merge_with_mode(&db, &session.id, "merge without squash", MERGE_NO_FF).unwrap();
+    assert_eq!(merged.state, STATE_MERGED);
+    assert_eq!(
+        std::fs::read_to_string(project.join("feature.txt"))
+            .unwrap()
+            .replace("\r\n", "\n"),
+        "change\n"
+    );
+    let parents = git_stdout(&project, &["show", "-s", "--format=%P", "HEAD"]).unwrap();
+    assert_eq!(parents.split_whitespace().count(), 2);
+    assert!(!Path::new(&worktree.path).exists());
+}
+
+#[test]
 fn env_handoff_copies_only_the_fixed_allowlist() {
     let dir = tempfile::tempdir().unwrap();
     let project = dir.path().join("project");

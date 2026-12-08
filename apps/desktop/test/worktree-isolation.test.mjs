@@ -40,7 +40,9 @@ test("the worktree dialog gates merge on host status", () => {
   assert.match(dialog, /data-action="worktree-diff"/);
   assert.match(dialog, /data-action="worktree-merge"/);
   assert.match(dialog, /disabled=\{busy \|\| !status\?\.canMerge\}/);
-  assert.match(dialog, /api\.mergeWorktree\(session\.id, mergeMessage\.trim\(\) \|\| undefined\)/);
+  assert.match(dialog, /api\.mergeWorktree\(session\.id, mergeMessage\.trim\(\) \|\| undefined, mergeMode\)/);
+  assert.match(dialog, /MergeStyleField/);
+  assert.match(dialog, /mergeMode/);
   assert.match(dialog, /api\.discardWorktree\(session\.id\)/);
   assert.match(dialog, /api\.openWorktree\(sessionId\)/);
   assert.match(dialog, /api\.prepareWorktree\(sessionId\)/);
@@ -64,7 +66,7 @@ test("the new channels are declared and used through api.ts", () => {
   assert.match(api, /prepareWorktree: \(sessionId: string\)/);
   assert.match(api, /copyWorktreeEnv: \(sessionId: string\)/);
   assert.match(api, /forgetWorktree: \(sessionId: string\)/);
-  assert.match(api, /mergeWorktree: \(sessionId: string/);
+  assert.match(api, /mergeWorktree: \(/);
   assert.match(api, /discardWorktree: \(sessionId: string/);
 });
 

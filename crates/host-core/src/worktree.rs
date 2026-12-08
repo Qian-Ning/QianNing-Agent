@@ -22,6 +22,8 @@ pub const STATE_ACTIVE: &str = "active";
 pub const STATE_MERGED: &str = "merged";
 pub const STATE_DISCARDED: &str = "discarded";
 pub const STATE_ORPHANED: &str = "orphaned";
+pub const MERGE_SQUASH: &str = "squash";
+pub const MERGE_NO_FF: &str = "no-ff";
 
 /// Validate that a project can host a worktree before the session row and its
 /// project row are written. This prevents a non-git folder from leaving an
@@ -327,13 +329,26 @@ pub fn status(db: &Database, session_id: &str) -> Result<Option<WorktreeStatus>>
     }))
 }
 
-/// Merge the checkout into the real project using a squash commit.
+/// Merge the checkout into the real project using the default squash commit.
+pub fn merge(db: &Database, session_id: &str, message: &str) -> Result<SessionWorktree> {
+    merge_with_mode(db, session_id, message, MERGE_SQUASH)
+}
+
+/// Merge the checkout into the real project, either as one squash commit or as
+/// a `--no-ff` merge commit.
 ///
 /// Preconditions are checked before the project is touched. The base branch is
 /// merged into the worktree first; a conflict there leaves the project alone.
-/// Only after that does the project receive a squash merge. On a project
-/// conflict the merge is aborted and the worktree is preserved.
-pub fn merge(db: &Database, session_id: &str, message: &str) -> Result<SessionWorktree> {
+/// On a project conflict the merge is aborted and the worktree is preserved.
+pub fn merge_with_mode(
+    db: &Database,
+    session_id: &str,
+    message: &str,
+    mode: &str,
+) -> Result<SessionWorktree> {
+    if mode != MERGE_SQUASH && mode != MERGE_NO_FF {
+        return Err(anyhow!("unknown worktree merge mode: {mode}"));
+    }
     let status = status(db, session_id)?.ok_or_else(|| anyhow!("session has no worktree"))?;
     if let Some(reason) = status.blocked_reason {
         return Err(anyhow!(reason));
@@ -373,51 +388,74 @@ pub fn merge(db: &Database, session_id: &str, message: &str) -> Result<SessionWo
         ));
     }
 
-    // Squash the worktree into the project. This is the only write to the real
-    // project, and a conflict is aborted before any commit is created.
-    let squash = git_stdout(
-        Path::new(&worktree.root),
-        &["merge", "--squash", &worktree.branch],
-    );
-    if let Err(error) = squash {
-        let _ = git_stdout(Path::new(&worktree.root), &["merge", "--abort"]);
-        let _ = git_stdout(Path::new(&worktree.root), &["reset", "--merge"]);
-        return Err(anyhow!("project merge failed: {error}"));
-    }
-
     let commit_message = if message.trim().is_empty() {
         format!("merge worktree {}", worktree.branch)
     } else {
         message.trim().to_string()
     };
-    // A base merge with no file changes is already a no-op for the project.
-    if git_ok(Path::new(&worktree.root), &["diff", "--cached", "--quiet"])? {
-        remove_checkout(
+
+    if mode == MERGE_NO_FF {
+        let merge = git_stdout(
             Path::new(&worktree.root),
-            Path::new(&worktree.path),
-            Some(&worktree.branch),
-        )?;
-        mark_state_with_merge_time(db, session_id, STATE_MERGED)?;
-        let mut merged = worktree;
-        merged.state = STATE_MERGED.to_string();
-        merged.merged_at = Some(ms_to_ts(now_ms()));
-        return Ok(merged);
-    }
-    let commit = git_stdout(
-        Path::new(&worktree.root),
-        &[
-            "-c",
-            "user.name=QianNing Agent",
-            "-c",
-            "user.email=worktree@qianning.local",
-            "commit",
-            "-m",
-            &commit_message,
-        ],
-    );
-    if let Err(error) = commit {
-        let _ = git_stdout(Path::new(&worktree.root), &["reset", "--merge"]);
-        return Err(anyhow!("project commit failed: {error}"));
+            &[
+                "-c",
+                "user.name=QianNing Agent",
+                "-c",
+                "user.email=worktree@qianning.local",
+                "merge",
+                "--no-ff",
+                &worktree.branch,
+                "-m",
+                &commit_message,
+            ],
+        );
+        if let Err(error) = merge {
+            let _ = git_stdout(Path::new(&worktree.root), &["merge", "--abort"]);
+            let _ = git_stdout(Path::new(&worktree.root), &["reset", "--merge"]);
+            return Err(anyhow!("project merge failed: {error}"));
+        }
+    } else {
+        // Squash the worktree into the project. This is the only write to the
+        // real project, and a conflict is aborted before any commit is created.
+        let squash = git_stdout(
+            Path::new(&worktree.root),
+            &["merge", "--squash", &worktree.branch],
+        );
+        if let Err(error) = squash {
+            let _ = git_stdout(Path::new(&worktree.root), &["merge", "--abort"]);
+            let _ = git_stdout(Path::new(&worktree.root), &["reset", "--merge"]);
+            return Err(anyhow!("project merge failed: {error}"));
+        }
+
+        // A base merge with no file changes is already a no-op for the project.
+        if git_ok(Path::new(&worktree.root), &["diff", "--cached", "--quiet"])? {
+            remove_checkout(
+                Path::new(&worktree.root),
+                Path::new(&worktree.path),
+                Some(&worktree.branch),
+            )?;
+            mark_state_with_merge_time(db, session_id, STATE_MERGED)?;
+            let mut merged = worktree;
+            merged.state = STATE_MERGED.to_string();
+            merged.merged_at = Some(ms_to_ts(now_ms()));
+            return Ok(merged);
+        }
+        let commit = git_stdout(
+            Path::new(&worktree.root),
+            &[
+                "-c",
+                "user.name=QianNing Agent",
+                "-c",
+                "user.email=worktree@qianning.local",
+                "commit",
+                "-m",
+                &commit_message,
+            ],
+        );
+        if let Err(error) = commit {
+            let _ = git_stdout(Path::new(&worktree.root), &["reset", "--merge"]);
+            return Err(anyhow!("project commit failed: {error}"));
+        }
     }
 
     remove_checkout(

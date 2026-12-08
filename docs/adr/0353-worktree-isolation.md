@@ -59,11 +59,12 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    `base_branch` with no conflicting uncommitted changes. It checkpoints the
    worktree, merges `base_branch` into the worktree, and resolves any conflict
    there. Only after the worktree contains the base does the host merge it into
-   the project with `git merge --squash` and create one commit. A conflict in
-   the project aborts the merge and leaves the worktree intact; the project
-   working tree is restored. The v1 UI offers the squash commit and an
-   on-demand, capped unified diff; `--no-ff` and apply-without-commit are
-   follow-ups.
+   the project with `git merge --squash` and create one commit, or with
+   `git merge --no-ff` and a merge commit when the dialog selects that style.
+   A conflict in the project aborts the merge and leaves the worktree intact;
+   the project working tree is restored. The v1 UI offers the squash and
+   `--no-ff` styles plus an on-demand, capped unified diff; apply-without-commit
+   remains a follow-up.
 6. **Discard is explicit and destructive.** `worktree.discard` force-removes the
    checkout and deletes its branch after the UI has confirmed the file count.
    Deleting a session performs the same cleanup. A startup sweep marks missing
@@ -76,7 +77,7 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    `session.create.worktree` and the optional `session.create.worktreeBase`. `status`
    returns branch, base, changed files, ahead count, project dirtiness, and a
    blocked reason; `diff` returns a capped unified diff for review, and `merge`
-   accepts an optional commit message from the dialog. The host RPC router
+   accepts an optional commit message and `mergeMode` (`squash` or `no-ff`). The host RPC router
    dispatches `worktree.*` to the same session handler; a `session.`-only
    prefix leaves these methods unreachable even when they compile. New IPC
    channels mirror those operations and add `worktree.open`, which reveals the

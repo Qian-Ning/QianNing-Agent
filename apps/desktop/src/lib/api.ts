@@ -664,10 +664,15 @@ export const api = {
     ),
   forgetWorktree: (sessionId: string) =>
     invoke<{ ok: boolean }>(IPC.invoke.worktreeForget, { sessionId }),
-  mergeWorktree: (sessionId: string, message?: string) =>
+  mergeWorktree: (
+    sessionId: string,
+    message?: string,
+    mergeMode: "squash" | "no-ff" = "squash",
+  ) =>
     invoke<{ worktree: SessionSummary["worktree"] }>(IPC.invoke.worktreeMerge, {
       sessionId,
       message,
+      mergeMode,
     }).then((result) => result.worktree),
   discardWorktree: (sessionId: string) =>
     invoke<{ worktree: SessionSummary["worktree"] }>(IPC.invoke.worktreeDiscard, {
