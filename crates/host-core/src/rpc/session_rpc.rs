@@ -115,8 +115,15 @@ pub(super) async fn handle(
                 .get("message")
                 .and_then(Value::as_str)
                 .unwrap_or_default();
+            let mode = params
+                .get("mergeMode")
+                .and_then(Value::as_str)
+                .unwrap_or(worktree::MERGE_SQUASH);
+            if mode != worktree::MERGE_SQUASH && mode != worktree::MERGE_NO_FF {
+                return Err(rpc_err(1002, "unknown merge mode", "INVALID_PARAMS"));
+            }
             let st = state.lock().await;
-            let worktree = worktree::merge(&st.db, &session_id, message)
+            let worktree = worktree::merge_with_mode(&st.db, &session_id, message, mode)
                 .map_err(|e| rpc_err(1008, e.to_string(), "CONFLICT"))?;
             Ok(json!({ "worktree": worktree }))
         }

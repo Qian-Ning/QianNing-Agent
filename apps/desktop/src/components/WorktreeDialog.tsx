@@ -4,11 +4,43 @@ import type { SessionSummary, WorktreeDiff, WorktreeStatus } from "@pi-desktop/s
 import { api } from "../lib/api";
 import { useBlockingOverlay } from "../lib/blocking-overlay";
 import { portalToBody } from "../lib/portal-visibility";
-import { Button, Input } from "./ui";
+import { Button, Input, Select } from "./ui";
 import { IconBranch, IconCheck, IconClose, IconTrash } from "./icons";
 
 function errorMessage(caught: unknown): string {
   return caught instanceof Error ? caught.message : String(caught);
+}
+
+function MergeStyleField({
+  value,
+  disabled,
+  onChange,
+}: {
+  value: "squash" | "no-ff";
+  disabled: boolean;
+  onChange: (value: "squash" | "no-ff") => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="project-create-dialog-section">
+      <label className="project-memory-dialog-section-title" htmlFor="worktree-merge-mode">
+        {t("worktree.mergeMode", { defaultValue: "Merge style" })}
+      </label>
+      <Select
+        id="worktree-merge-mode"
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value === "no-ff" ? "no-ff" : "squash")}
+      >
+        <option value="squash">
+          {t("worktree.mergeSquash", { defaultValue: "Squash into one commit" })}
+        </option>
+        <option value="no-ff">
+          {t("worktree.mergeNoFf", { defaultValue: "Merge commit (--no-ff)" })}
+        </option>
+      </Select>
+    </div>
+  );
 }
 
 /**
@@ -205,6 +237,7 @@ export function WorktreeDialog({
   const [busy, setBusy] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [mergeMessage, setMergeMessage] = useState("");
+  const [mergeMode, setMergeMode] = useState<"squash" | "no-ff">("squash");
   const worktree = status?.worktree ?? session.worktree;
 
   useEffect(() => {
@@ -228,7 +261,7 @@ export function WorktreeDialog({
     setError(null);
     try {
       if (operation === "merge") {
-        await api.mergeWorktree(session.id, mergeMessage.trim() || undefined);
+        await api.mergeWorktree(session.id, mergeMessage.trim() || undefined, mergeMode);
       } else if (operation === "forget") {
         await api.forgetWorktree(session.id);
       } else {
@@ -318,6 +351,7 @@ export function WorktreeDialog({
                 disabled={busy}
               />
             </div>
+            <MergeStyleField value={mergeMode} disabled={busy} onChange={setMergeMode} />
 
             {blockedReason ? (
               <p className="project-delete-dialog-warning">
