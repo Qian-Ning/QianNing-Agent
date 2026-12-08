@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.11.0",
+    date: "2026-12-08",
+    highlights: [
+      "A revisão de worktree pode executar uma passagem única e somente leitura do Codex no checkout. Ele não pode editar arquivos e o resultado fica no diálogo.",
+    ],
+  },
+  {
     version: "2.10.0",
     date: "2026-12-07",
     highlights: [

@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.11.0",
+    date: "2026-12-08",
+    highlights: [
+      "Worktree review can run a one-shot, read-only Codex pass in the checkout. It cannot edit files and the result stays in the dialog.",
+    ],
+  },
+  {
     version: "2.10.0",
     date: "2026-12-07",
     highlights: [
@@ -1296,6 +1303,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.11.0",
+    date: "2026-12-08",
+    highlights: [
+      "Worktree 审阅可以在 checkout 中运行一次性、只读的 Codex 审阅。它不能修改文件，结果只显示在弹窗里。",
+    ],
+  },
+  {
     version: "2.10.0",
     date: "2026-12-07",
     highlights: [
@@ -2561,6 +2575,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.11.0",
+    date: "2026-12-08",
+    highlights: [
+      "Worktree 檢閱可以在 checkout 中執行一次性、唯讀的 Codex 檢閱。它不能修改檔案，結果只顯示在視窗裡。",
+    ],
+  },
   {
     version: "2.10.0",
     date: "2026-12-07",

@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.11.0",
+    date: "2026-12-08",
+    highlights: [
+      "La revue worktree peut lancer une passe Codex unique en lecture seule dans le checkout. Elle ne peut pas modifier de fichier et le résultat reste dans la boîte de dialogue.",
+    ],
+  },
+  {
     version: "2.10.0",
     date: "2026-12-07",
     highlights: [
