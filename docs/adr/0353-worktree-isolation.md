@@ -64,7 +64,8 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    A conflict in the project aborts the merge and leaves the worktree intact;
    the project working tree is restored. The v1 UI offers the squash and
    `--no-ff` styles plus an on-demand, capped unified diff; apply-without-commit
-   remains a follow-up.
+   remains a follow-up. The dialog can also run one read-only Codex review of
+   the checkout under ADR 0354; that review does not write to the transcript.
 6. **Discard is explicit and destructive.** `worktree.discard` force-removes the
    checkout and deletes its branch after the UI has confirmed the file count.
    Deleting a session performs the same cleanup. A startup sweep marks missing

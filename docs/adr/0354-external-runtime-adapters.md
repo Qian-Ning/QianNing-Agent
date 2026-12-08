@@ -1,6 +1,6 @@
 # ADR 0354: External agent runtime adapters
 
-- Status: Partially implemented (detection only)
+- Status: Partially implemented (detection and one-shot Codex review)
 - Date: 2026-12-07
 - Deciders: QianNing Agent maintainers
 - Implementation: `runtime.adapters.list`, the Settings detection card, and `packages/agent-runtime/src/runtime-adapters.ts`
@@ -77,6 +77,15 @@ cannot safely resume. This record rejects that shortcut.
    The implemented slice resolves `claude`, `codex`, and `opencode` on PATH,
    runs only `--version` with a four-second timeout, and reports every tool,
    transcript, resume, and image capability as `false`.
+
+9. **The next slice is one-shot, read-only Codex review only.** The worktree
+   review dialog may run `codex exec --json --sandbox read-only` with a fixed
+   review prompt. The main process resolves the checkout from host metadata and
+   enforces the worktree data-directory boundary; the renderer never supplies a
+   path. There is no stdin, no file editing, a 120-second timeout, and the
+   result is displayed in the dialog rather than written to the host transcript.
+   Interactive sessions, streaming into chat, resume, and transcript ownership
+   are still open decisions, not silently enabled by this slice.
 
 ## Consequences
 

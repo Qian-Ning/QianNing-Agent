@@ -26,7 +26,7 @@ import {
 } from "./sidecar-config.js";
 import { applyNodeNetworkProxy } from "./node-proxy.js";
 import { NATIVE_PI_SESSION_PREFIX, nativePiService } from "./native-pi-session.js";
-import { listRuntimeAdapters } from "./runtime-adapters.js";
+import { listRuntimeAdapters, runCodexReview } from "./runtime-adapters.js";
 import {
   isCommandShellOption,
   normalizeMode,
@@ -393,29 +393,44 @@ async function configureSidecar(params: any): Promise<unknown> {
   return { ok: true, mode: "host-proxy" };
 }
 
+async function redactionStatus(): Promise<unknown> {
+  if (!lastRedactionDir) return { enabled: false, count: 0, oldest: null, newest: null };
+  const store = await openMappingStore(lastRedactionDir);
+  return { enabled: true, ...store.stats() };
+}
+
+async function redactionClear(): Promise<unknown> {
+  if (!lastRedactionDir) return { cleared: 0 };
+  const store = await openMappingStore(lastRedactionDir);
+  const cleared = store.size();
+  await store.clear();
+  await store.flush();
+  return { cleared };
+}
+
+async function runRuntimeAdapter(params: Record<string, any>): Promise<unknown> {
+  if (params.adapter !== "codex") throw new Error("unsupported runtime adapter");
+  const cwd = typeof params.cwd === "string" ? params.cwd : "";
+  const prompt = typeof params.prompt === "string" ? params.prompt : "";
+  return runCodexReview(cwd, prompt);
+}
+
 async function handle(method: string, params: any): Promise<unknown> {
   switch (method) {
     case "sidecar.configure":
       return configureSidecar(params);
     case "sidecar.health":
       return { ok: true, runtimes: runtimes.size };
-    case "redaction.status": {
-      if (!lastRedactionDir) return { enabled: false, count: 0, oldest: null, newest: null };
-      const store = await openMappingStore(lastRedactionDir);
-      return { enabled: true, ...store.stats() };
-    }
-    case "redaction.clear": {
-      if (!lastRedactionDir) return { cleared: 0 };
-      const store = await openMappingStore(lastRedactionDir);
-      const cleared = store.size();
-      await store.clear();
-      await store.flush();
-      return { cleared };
-    }
+    case "redaction.status":
+      return redactionStatus();
+    case "redaction.clear":
+      return redactionClear();
     case "native.session.list":
       return { sessions: await nativePiService().list() };
     case "runtime.adapters.list":
       return { adapters: await listRuntimeAdapters() };
+    case "runtime.adapters.run":
+      return await runRuntimeAdapter(params);
     case "native.session.search":
       return nativePiService().search(String(params.query ?? ""));
     case "native.session.get":

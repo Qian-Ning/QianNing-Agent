@@ -935,3 +935,19 @@
 .projects-detail-task-rename:active:not(:disabled) {
   transform: scale(0.97);
 }
+.worktree-codex-output {
+  max-height: 18rem;
+  margin: 0.75rem 0 0;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-sunken);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+

@@ -134,6 +134,7 @@ async function worktreeCheckout(
 function registerWorktreeIpc(
   invoke: WorktreeInvoke,
   getHost: () => HostProcess | null,
+  getSidecar: () => AgentSidecar | null,
   dataDir: string,
 ): void {
   invoke(IPC.invoke.worktreeStatus, async (input = {}) => {
@@ -168,6 +169,19 @@ function registerWorktreeIpc(
     const host = getHost();
     if (!host) throw new Error("host unavailable");
     return host.call("worktree.forget", input);
+  });
+  invoke(IPC.invoke.worktreeCodexReview, async (input = {}) => {
+    const host = getHost();
+    const sidecar = getSidecar();
+    if (!host) throw new Error("host unavailable");
+    if (!sidecar) throw new Error("sidecar unavailable");
+    const checkout = await worktreeCheckout(host, dataDir, input);
+    return sidecar.call("runtime.adapters.run", {
+      adapter: "codex",
+      cwd: checkout,
+      prompt:
+        "Review the uncommitted changes in this checkout. Do not edit files. List concrete problems, then a short verdict.",
+    });
   });
   invoke(IPC.invoke.worktreeMerge, async (input = {}) => {
     const host = getHost();
@@ -206,7 +220,7 @@ export function registerSessionIpc({
       return fn(...args);
     });
   };
-  registerWorktreeIpc(handle, getHost, dataDir);
+  registerWorktreeIpc(handle, getHost, getSidecar, dataDir);
   handle(IPC.invoke.sessionSearch, async (input) => {
     if (!host) throw new Error("host unavailable");
     return searchSessionsAcrossSources(host, sidecar, input);

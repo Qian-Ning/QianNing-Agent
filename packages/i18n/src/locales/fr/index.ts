@@ -3869,6 +3869,11 @@ sklm: {
     "mergeMode": "Style de fusion",
     "mergeSquash": "Compresser en un commit",
     "mergeNoFf": "Commit de fusion (--no-ff)",
+    "codexReview": "Revue Codex",
+    "codexReviewHint": "Exécute Codex en lecture seule dans ce checkout. Aucune modification de fichier.",
+
+    "codexReviewing": "Revue en cours…",    "codexReviewAction": "Demander une revue à Codex",
+    "codexReviewFailed": "La revue Codex a échoué.",
     "diff": "Afficher le diff",
     "hideDiff": "Masquer le diff",
     "diffLoading": "Chargement du diff…",
