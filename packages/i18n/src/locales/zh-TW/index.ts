@@ -3867,9 +3867,10 @@ sklm: {
 
     codexReviewing: "正在檢閱…",    codexReviewAction: "讓 Codex 檢閱",
     codexReviewFailed: "Codex 檢閱失敗。",
-    codexReviewEphemeral: "此對話不會儲存。",
+    codexReviewEphemeral: "此對話隨 worktree 儲存。",
     codexFollowUp: "針對此 checkout 繼續提問…",
     codexSend: "傳送",
+    codexClear: "清除檢閱",
     diff: "檢視差異",
     hideDiff: "隱藏差異",
     diffLoading: "正在載入差異…",

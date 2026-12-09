@@ -1,6 +1,13 @@
 import { shell } from "electron";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { mkdirSync } from "node:fs";
+
+import {
+  appendCodexReviewTurn,
+  clearCodexReviewHistory,
+  readCodexReviewHistory,
+  writeCodexReviewHistory,
+} from "../codex-review-history";
 import {
   ErrorCodes,
   IPC,
@@ -182,17 +189,44 @@ function registerWorktreeIpc(
         : "Review the uncommitted changes in this checkout. Do not edit files. List concrete problems, then a short verdict.";
     if (!prompt) throw new Error("a Codex prompt is required");
     if (prompt.length > 8_000) throw new Error("Codex prompt is too long");
-    const threadId = typeof request.threadId === "string" ? request.threadId : undefined;
+    let threadId = typeof request.threadId === "string" ? request.threadId : undefined;
     if (threadId && !/^[A-Za-z0-9_-]{1,128}$/.test(threadId)) {
       throw new Error("invalid Codex thread id");
     }
     const checkout = await worktreeCheckout(host, dataDir, input);
-    return sidecar.call("runtime.adapters.run", {
+    const sessionId = String((input as { sessionId?: unknown }).sessionId ?? "");
+    const history = await readCodexReviewHistory(dataDir, sessionId);
+    threadId ??= history.threadId;
+    const result = (await sidecar.call("runtime.adapters.run", {
       adapter: "codex",
       cwd: checkout,
       prompt,
       threadId,
-    });
+    })) as { ok?: boolean; output?: string; threadId?: string; error?: string };
+    if (!result.ok) return result;
+    let next = history;
+    if (typeof request.prompt === "string") {
+      next = appendCodexReviewTurn(next, "user", prompt);
+    }
+    next = appendCodexReviewTurn(next, "codex", result.output ?? "");
+    next = { ...next, threadId: result.threadId ?? threadId };
+    await writeCodexReviewHistory(dataDir, sessionId, next);
+    return { ...result, history: next };
+  });
+  invoke(IPC.invoke.worktreeCodexHistory, async (input = {}) => {
+    const host = getHost();
+    if (!host) throw new Error("host unavailable");
+    await worktreeCheckout(host, dataDir, input);
+    const sessionId = String((input as { sessionId?: unknown }).sessionId ?? "");
+    return readCodexReviewHistory(dataDir, sessionId);
+  });
+  invoke(IPC.invoke.worktreeCodexHistoryClear, async (input = {}) => {
+    const host = getHost();
+    if (!host) throw new Error("host unavailable");
+    await worktreeCheckout(host, dataDir, input);
+    const sessionId = String((input as { sessionId?: unknown }).sessionId ?? "");
+    await clearCodexReviewHistory(dataDir, sessionId);
+    return { turns: [] };
   });
   invoke(IPC.invoke.worktreeMerge, async (input = {}) => {
     const host = getHost();

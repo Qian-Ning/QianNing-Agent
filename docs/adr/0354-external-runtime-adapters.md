@@ -84,10 +84,13 @@ cannot safely resume. This record rejects that shortcut.
    enforces the worktree data-directory boundary; the renderer never supplies a
    path. There is no stdin, no file editing, a 120-second timeout, and the
    result is displayed in the dialog rather than written to the host transcript.
-   A follow-up may resume the returned Codex thread ID, but the conversation is
-   still dialog-local and is lost when the dialog closes. Interactive sessions,
-   streaming into chat, persistent transcript ownership, and resume across app
-   restarts are still open decisions, not silently enabled by this slice.
+   A follow-up may resume the returned Codex thread ID. The dialog persists the
+   thread id and turns in `codex-review/<session-id>.json` under the desktop data
+   directory, so closing and reopening the dialog restores the conversation; the
+   file is capped and cleared explicitly. It is not part of the host transcript,
+   search index, usage accounting, or session export. Interactive sessions,
+   streaming into chat, and transcript ownership beyond this sidecar file are
+   still open decisions, not silently enabled by this slice.
 
 ## Consequences
 
