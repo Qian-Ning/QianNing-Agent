@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.13.0",
+    date: "2026-12-09",
+    highlights: [
+      "As conversas de revisão do Codex em worktrees agora sobrevivem ao fechamento do diálogo e à reinicialização, com uma ação para limpar. Elas continuam separadas do transcript principal.",
+    ],
+  },
+  {
     version: "2.12.0",
     date: "2026-12-08",
     highlights: [

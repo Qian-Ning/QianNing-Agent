@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.13.0",
+    date: "2026-12-09",
+    highlights: [
+      "Codex review conversations in worktrees now persist across dialog close and app restart, with a Clear review action. They remain separate from the main transcript.",
+    ],
+  },
+  {
     version: "2.12.0",
     date: "2026-12-08",
     highlights: [
@@ -1310,6 +1317,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.13.0",
+    date: "2026-12-09",
+    highlights: [
+      "Worktree 里的 Codex 审阅对话现在会在关闭弹窗或重启应用后保留，并可手动清除。它仍然独立于主 transcript。",
+    ],
+  },
+  {
     version: "2.12.0",
     date: "2026-12-08",
     highlights: [
@@ -2589,6 +2603,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.13.0",
+    date: "2026-12-09",
+    highlights: [
+      "Worktree 裡的 Codex 檢閱對話現在會在關閉視窗或重啟應用後保留，並可手動清除。它仍然獨立於主 transcript。",
+    ],
+  },
   {
     version: "2.12.0",
     date: "2026-12-08",

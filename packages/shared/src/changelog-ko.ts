@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.13.0",
+    date: "2026-12-09",
+    highlights: [
+      "worktree의 Codex 검토 대화가 대화상자를 닫거나 앱을 다시 시작해도 유지되며, 지우기 기능도 제공합니다. 기본 transcript와는 계속 분리됩니다.",
+    ],
+  },
+  {
     version: "2.12.0",
     date: "2026-12-08",
     highlights: [
