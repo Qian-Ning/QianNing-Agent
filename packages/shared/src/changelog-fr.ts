@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.13.0",
+    date: "2026-12-09",
+    highlights: [
+      "Les conversations de revue Codex dans les worktrees survivent désormais à la fermeture du dialogue et au redémarrage, avec une action d’effacement. Elles restent séparées du transcript principal.",
+    ],
+  },
+  {
     version: "2.12.0",
     date: "2026-12-08",
     highlights: [

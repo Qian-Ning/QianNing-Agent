@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.13.0",
+    date: "2026-12-09",
+    highlights: [
+      "Codex-Review-Gespräche in Worktrees bleiben nach dem Schließen des Dialogs und einem Neustart erhalten und lassen sich löschen. Sie bleiben vom Haupt-Transcript getrennt.",
+    ],
+  },
+  {
     version: "2.12.0",
     date: "2026-12-08",
     highlights: [
