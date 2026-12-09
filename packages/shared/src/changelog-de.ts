@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.12.0",
+    date: "2026-12-08",
+    highlights: [
+      "Die Codex-Review in Worktrees unterstützt jetzt Rückfragen im selben Thread. Das Gespräch bleibt im Dialog und wird nicht gespeichert.",
+    ],
+  },
+  {
     version: "2.11.0",
     date: "2026-12-08",
     highlights: [
