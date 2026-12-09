@@ -1,13 +1,7 @@
 import { shell } from "electron";
-import { isAbsolute, join, relative, resolve } from "node:path";
-import { mkdirSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 
-import {
-  appendCodexReviewTurn,
-  clearCodexReviewHistory,
-  readCodexReviewHistory,
-  writeCodexReviewHistory,
-} from "../codex-review-history";
 import {
   ErrorCodes,
   IPC,
@@ -19,6 +13,8 @@ import {
   type ModelConfigImportDraft,
   type Mode,
   type SessionThinkingLevel,
+  type CodexReviewHistory,
+  type CodexReviewTurn,
 } from "@pi-desktop/shared";
 import {
   convertSession,
@@ -120,6 +116,79 @@ type WorktreeInvoke = (
   fn: (...args: any[]) => Promise<any>,
 ) => void;
 
+const CODEX_HISTORY_MAX_TURNS = 80;
+const CODEX_HISTORY_MAX_TEXT = 16_000;
+
+function codexHistoryFile(dataDir: string, sessionId: string): string {
+  if (!/^[A-Za-z0-9_-]{1,128}$/.test(sessionId)) {
+    throw new Error("invalid Codex review session id");
+  }
+  return resolve(dataDir, "codex-review", `${sessionId}.json`);
+}
+
+function cleanCodexTurn(value: unknown): CodexReviewTurn | null {
+  if (!value || typeof value !== "object") return null;
+  const record = value as Record<string, unknown>;
+  if (record.role !== "user" && record.role !== "codex") return null;
+  if (typeof record.text !== "string" || !record.text.trim()) return null;
+  return {
+    role: record.role,
+    text: record.text.trim().slice(0, CODEX_HISTORY_MAX_TEXT),
+    createdAt:
+      typeof record.createdAt === "number" && Number.isFinite(record.createdAt)
+        ? record.createdAt
+        : Date.now(),
+  };
+}
+
+function readCodexHistory(dataDir: string, sessionId: string): CodexReviewHistory {
+  try {
+    const parsed = JSON.parse(readFileSync(codexHistoryFile(dataDir, sessionId), "utf8")) as Record<
+      string,
+      unknown
+    >;
+    const turns = Array.isArray(parsed.turns)
+      ? parsed.turns.map(cleanCodexTurn).filter((turn): turn is CodexReviewTurn => turn !== null)
+      : [];
+    return {
+      threadId:
+        typeof parsed.threadId === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(parsed.threadId)
+          ? parsed.threadId
+          : undefined,
+      turns: turns.slice(-CODEX_HISTORY_MAX_TURNS),
+    };
+  } catch {
+    return { turns: [] };
+  }
+}
+
+function writeCodexHistory(dataDir: string, sessionId: string, history: CodexReviewHistory): void {
+  const path = codexHistoryFile(dataDir, sessionId);
+  const turns = history.turns
+    .map(cleanCodexTurn)
+    .filter((turn): turn is CodexReviewTurn => turn !== null)
+    .slice(-CODEX_HISTORY_MAX_TURNS);
+  mkdirSync(dirname(path), { recursive: true });
+  const temp = `${path}.${process.pid}.tmp`;
+  writeFileSync(temp, JSON.stringify({ threadId: history.threadId, turns }, null, 2), "utf8");
+  renameSync(temp, path);
+}
+
+function appendCodexTurn(
+  history: CodexReviewHistory,
+  role: CodexReviewTurn["role"],
+  text: string,
+): CodexReviewHistory {
+  const trimmed = text.trim().slice(0, CODEX_HISTORY_MAX_TEXT);
+  if (!trimmed) return history;
+  return {
+    ...history,
+    turns: [...history.turns, { role, text: trimmed, createdAt: Date.now() }].slice(
+      -CODEX_HISTORY_MAX_TURNS,
+    ),
+  };
+}
+
 /** Resolve a worktree checkout from host metadata and enforce the data-dir boundary. */
 async function worktreeCheckout(
   host: HostProcess,
@@ -195,7 +264,7 @@ function registerWorktreeIpc(
     }
     const checkout = await worktreeCheckout(host, dataDir, input);
     const sessionId = String((input as { sessionId?: unknown }).sessionId ?? "");
-    const history = await readCodexReviewHistory(dataDir, sessionId);
+    const history = readCodexHistory(dataDir, sessionId);
     threadId ??= history.threadId;
     const result = (await sidecar.call("runtime.adapters.run", {
       adapter: "codex",
@@ -206,11 +275,11 @@ function registerWorktreeIpc(
     if (!result.ok) return result;
     let next = history;
     if (typeof request.prompt === "string") {
-      next = appendCodexReviewTurn(next, "user", prompt);
+      next = appendCodexTurn(next, "user", prompt);
     }
-    next = appendCodexReviewTurn(next, "codex", result.output ?? "");
+    next = appendCodexTurn(next, "codex", result.output ?? "");
     next = { ...next, threadId: result.threadId ?? threadId };
-    await writeCodexReviewHistory(dataDir, sessionId, next);
+    writeCodexHistory(dataDir, sessionId, next);
     return { ...result, history: next };
   });
   invoke(IPC.invoke.worktreeCodexHistory, async (input = {}) => {
@@ -218,14 +287,14 @@ function registerWorktreeIpc(
     if (!host) throw new Error("host unavailable");
     await worktreeCheckout(host, dataDir, input);
     const sessionId = String((input as { sessionId?: unknown }).sessionId ?? "");
-    return readCodexReviewHistory(dataDir, sessionId);
+    return readCodexHistory(dataDir, sessionId);
   });
   invoke(IPC.invoke.worktreeCodexHistoryClear, async (input = {}) => {
     const host = getHost();
     if (!host) throw new Error("host unavailable");
     await worktreeCheckout(host, dataDir, input);
     const sessionId = String((input as { sessionId?: unknown }).sessionId ?? "");
-    await clearCodexReviewHistory(dataDir, sessionId);
+    rmSync(codexHistoryFile(dataDir, sessionId), { force: true });
     return { turns: [] };
   });
   invoke(IPC.invoke.worktreeMerge, async (input = {}) => {
