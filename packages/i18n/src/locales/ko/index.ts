@@ -3914,9 +3914,10 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
 
     codexReviewing: "검토 중…",    codexReviewAction: "Codex에 검토 요청",
     codexReviewFailed: "Codex 검토에 실패했습니다.",
-    codexReviewEphemeral: "이 대화는 저장되지 않습니다.",
+    codexReviewEphemeral: "이 대화는 worktree와 함께 저장됩니다.",
     codexFollowUp: "이 체크아웃에 대해 추가 질문…",
     codexSend: "보내기",
+    codexClear: "검토 지우기",
     diff: "차이 보기",
     hideDiff: "차이 숨기기",
     diffLoading: "차이 불러오는 중…",

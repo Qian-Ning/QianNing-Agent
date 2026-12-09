@@ -345,5 +345,19 @@ export type RuntimeCodexReview = {
   output: string;
   threadId?: string;
   error?: string;
+  /** Present after the main process persists a successful turn. */
+  history?: CodexReviewHistory;
 };
 
+/** One persisted turn in a worktree's read-only Codex review (ADR 0354). */
+export type CodexReviewTurn = {
+  role: "user" | "codex";
+  text: string;
+  createdAt: number;
+};
+
+/** Main-owned, dialog-local Codex review history; never the host transcript. */
+export type CodexReviewHistory = {
+  threadId?: string;
+  turns: CodexReviewTurn[];
+};

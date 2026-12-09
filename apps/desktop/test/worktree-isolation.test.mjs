@@ -46,6 +46,9 @@ test("the worktree dialog gates merge on host status", () => {
   assert.match(api, /reviewWorktreeWithCodex/);
   assert.match(enLocale, /codexFollowUp/);
   assert.match(protocol, /worktreeCodexReview/);
+  assert.match(protocol, /worktreeCodexHistory/);
+  assert.match(api, /codexReviewHistory/);
+  assert.match(api, /clearCodexReviewHistory/);
   assert.match(dialog, /mergeMode/);
   assert.match(dialog, /api\.discardWorktree\(session\.id\)/);
   assert.match(dialog, /api\.openWorktree\(sessionId\)/);

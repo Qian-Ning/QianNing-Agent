@@ -37,6 +37,7 @@ import type {
   QueuedTurnSummary,
   AgentStatus,
   RuntimeAdapterInfo,
+  CodexReviewHistory,
   RuntimeCodexReview,
   AskToolResolution,
   AppSettings,
@@ -671,6 +672,10 @@ export const api = {
       prompt,
       threadId,
     }),
+  codexReviewHistory: (sessionId: string) =>
+    invoke<CodexReviewHistory>(IPC.invoke.worktreeCodexHistory, { sessionId }),
+  clearCodexReviewHistory: (sessionId: string) =>
+    invoke<CodexReviewHistory>(IPC.invoke.worktreeCodexHistoryClear, { sessionId }),
   mergeWorktree: (
     sessionId: string,
     message?: string,

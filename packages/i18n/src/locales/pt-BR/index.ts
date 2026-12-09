@@ -3837,9 +3837,10 @@ export const ptBR = {
 
     codexReviewing: "Revisando…",    codexReviewAction: "Pedir revisão ao Codex",
     codexReviewFailed: "A revisão do Codex falhou.",
-    codexReviewEphemeral: "Esta conversa não é salva.",
+    codexReviewEphemeral: "Esta conversa é salva com o worktree.",
     codexFollowUp: "Faça uma pergunta sobre este checkout…",
     codexSend: "Enviar",
+    codexClear: "Limpar revisão",
     diff: "Mostrar diff",
     hideDiff: "Ocultar diff",
     diffLoading: "Carregando diff…",

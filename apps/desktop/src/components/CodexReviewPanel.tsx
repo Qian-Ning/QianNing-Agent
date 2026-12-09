@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { api } from "../lib/api";
@@ -6,13 +6,28 @@ import { Button, Input } from "./ui";
 
 type Turn = { role: "user" | "codex"; text: string; failed?: boolean };
 
-/** Ephemeral, read-only Codex review and follow-up turns in a worktree. */
+/** Persisted, read-only Codex review and follow-up turns in a worktree. */
 export function CodexReviewPanel({ sessionId }: { sessionId: string }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [threadId, setThreadId] = useState<string | undefined>();
   const [turns, setTurns] = useState<Turn[]>([]);
   const [followUp, setFollowUp] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .codexReviewHistory(sessionId)
+      .then((history) => {
+        if (cancelled) return;
+        setThreadId(history.threadId);
+        setTurns(history.turns);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId]);
 
   const send = async (prompt?: string) => {
     const text = prompt?.trim();
@@ -22,17 +37,20 @@ export function CodexReviewPanel({ sessionId }: { sessionId: string }) {
     try {
       const result = await api.reviewWorktreeWithCodex(sessionId, text, threadId);
       if (result.threadId) setThreadId(result.threadId);
-      setTurns((previous) => [
-        ...previous,
-        {
-          role: "codex",
-          text: result.ok
-            ? result.output
-            : result.error ||
+      if (result.history) {
+        setTurns(result.history.turns);
+      } else {
+        setTurns((previous) => [
+          ...previous,
+          {
+            role: "codex",
+            text:
+              result.error ||
               t("worktree.codexReviewFailed", { defaultValue: "Codex review failed." }),
-          failed: !result.ok,
-        },
-      ]);
+            failed: true,
+          },
+        ]);
+      }
       if (result.ok) setFollowUp("");
     } catch (error) {
       setTurns((previous) => [
@@ -51,6 +69,21 @@ export function CodexReviewPanel({ sessionId }: { sessionId: string }) {
   const submitFollowUp = () => {
     const text = followUp.trim();
     if (!busy && text && threadId) void send(text);
+  };
+
+  const clear = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await api.clearCodexReviewHistory(sessionId);
+      setThreadId(undefined);
+      setTurns([]);
+      setFollowUp("");
+    } catch {
+      // A failed clear leaves the persisted history in place.
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -127,6 +160,11 @@ export function CodexReviewPanel({ sessionId }: { sessionId: string }) {
             : t("worktree.codexReviewAction", { defaultValue: "Ask Codex to review" })}
         </Button>
       )}
+      {turns.length > 0 && !busy ? (
+        <Button type="button" variant="ghost" size="sm" onClick={() => void clear()}>
+          {t("worktree.codexClear", { defaultValue: "Clear review" })}
+        </Button>
+      ) : null}
     </div>
   );
 }
