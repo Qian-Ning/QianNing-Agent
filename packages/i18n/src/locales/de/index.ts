@@ -3874,6 +3874,9 @@ sklm: {
 
     "codexReviewing": "Review läuft…",    "codexReviewAction": "Codex um Review bitten",
     "codexReviewFailed": "Codex-Review fehlgeschlagen.",
+    "codexReviewEphemeral": "Dieses Gespräch wird nicht gespeichert.",
+    "codexFollowUp": "Stelle eine Rückfrage zu diesem Checkout…",
+    "codexSend": "Senden",
     "diff": "Diff anzeigen",
     "hideDiff": "Diff ausblenden",
     "diffLoading": "Diff wird geladen…",

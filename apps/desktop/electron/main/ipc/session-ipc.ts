@@ -175,12 +175,23 @@ function registerWorktreeIpc(
     const sidecar = getSidecar();
     if (!host) throw new Error("host unavailable");
     if (!sidecar) throw new Error("sidecar unavailable");
+    const request = input as { prompt?: unknown; threadId?: unknown };
+    const prompt =
+      typeof request.prompt === "string"
+        ? request.prompt.trim()
+        : "Review the uncommitted changes in this checkout. Do not edit files. List concrete problems, then a short verdict.";
+    if (!prompt) throw new Error("a Codex prompt is required");
+    if (prompt.length > 8_000) throw new Error("Codex prompt is too long");
+    const threadId = typeof request.threadId === "string" ? request.threadId : undefined;
+    if (threadId && !/^[A-Za-z0-9_-]{1,128}$/.test(threadId)) {
+      throw new Error("invalid Codex thread id");
+    }
     const checkout = await worktreeCheckout(host, dataDir, input);
     return sidecar.call("runtime.adapters.run", {
       adapter: "codex",
       cwd: checkout,
-      prompt:
-        "Review the uncommitted changes in this checkout. Do not edit files. List concrete problems, then a short verdict.",
+      prompt,
+      threadId,
     });
   });
   invoke(IPC.invoke.worktreeMerge, async (input = {}) => {

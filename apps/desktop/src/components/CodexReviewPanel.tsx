@@ -2,26 +2,55 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { api } from "../lib/api";
-import { Button } from "./ui";
+import { Button, Input } from "./ui";
 
-/** One-shot, read-only Codex review of a worktree checkout (ADR 0354). */
+type Turn = { role: "user" | "codex"; text: string; failed?: boolean };
+
+/** Ephemeral, read-only Codex review and follow-up turns in a worktree. */
 export function CodexReviewPanel({ sessionId }: { sessionId: string }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ ok: boolean; output: string; error?: string } | null>(
-    null,
-  );
+  const [threadId, setThreadId] = useState<string | undefined>();
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [followUp, setFollowUp] = useState("");
 
-  const run = async () => {
+  const send = async (prompt?: string) => {
+    const text = prompt?.trim();
+    if (!text && threadId) return;
     setBusy(true);
-    setResult(null);
+    if (text) setTurns((previous) => [...previous, { role: "user", text }]);
     try {
-      setResult(await api.reviewWorktreeWithCodex(sessionId));
+      const result = await api.reviewWorktreeWithCodex(sessionId, text, threadId);
+      if (result.threadId) setThreadId(result.threadId);
+      setTurns((previous) => [
+        ...previous,
+        {
+          role: "codex",
+          text: result.ok
+            ? result.output
+            : result.error ||
+              t("worktree.codexReviewFailed", { defaultValue: "Codex review failed." }),
+          failed: !result.ok,
+        },
+      ]);
+      if (result.ok) setFollowUp("");
     } catch (error) {
-      setResult({ ok: false, output: "", error: error instanceof Error ? error.message : String(error) });
+      setTurns((previous) => [
+        ...previous,
+        {
+          role: "codex",
+          text: error instanceof Error ? error.message : String(error),
+          failed: true,
+        },
+      ]);
     } finally {
       setBusy(false);
     }
+  };
+
+  const submitFollowUp = () => {
+    const text = followUp.trim();
+    if (!busy && text && threadId) void send(text);
   };
 
   return (
@@ -32,18 +61,72 @@ export function CodexReviewPanel({ sessionId }: { sessionId: string }) {
       <p className="worktree-dialog-hint">
         {t("worktree.codexReviewHint", {
           defaultValue: "Runs Codex read-only in this checkout. It cannot edit files.",
+        })}{" "}
+        {t("worktree.codexReviewEphemeral", {
+          defaultValue: "This conversation is not saved.",
         })}
       </p>
-      <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => void run()}>
-        {busy
-          ? t("worktree.codexReviewing", { defaultValue: "Reviewing…" })
-          : t("worktree.codexReviewAction", { defaultValue: "Ask Codex to review" })}
-      </Button>
-      {result ? (
-        <pre className="worktree-codex-output" aria-live="polite">
-          {result.ok ? result.output : result.error || t("worktree.codexReviewFailed", { defaultValue: "Codex review failed." })}
-        </pre>
+      {turns.length > 0 ? (
+        <div className="worktree-codex-thread" aria-live="polite">
+          {turns.map((turn, index) =>
+            turn.role === "user" ? (
+              <p className="worktree-codex-user" key={`${index}-user`}>
+                {turn.text}
+              </p>
+            ) : (
+              <pre
+                className="worktree-codex-output"
+                data-failed={turn.failed ? "true" : undefined}
+                key={`${index}-codex`}
+              >
+                {turn.text}
+              </pre>
+            ),
+          )}
+        </div>
       ) : null}
+      {threadId ? (
+        <div className="worktree-codex-followup">
+          <Input
+            value={followUp}
+            disabled={busy}
+            placeholder={t("worktree.codexFollowUp", {
+              defaultValue: "Ask a follow-up about this checkout…",
+            })}
+            aria-label={t("worktree.codexFollowUp", {
+              defaultValue: "Ask a follow-up about this checkout…",
+            })}
+            onChange={(event) => setFollowUp(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                submitFollowUp();
+              }
+            }}
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={busy || !followUp.trim()}
+            onClick={submitFollowUp}
+          >
+            {t("worktree.codexSend", { defaultValue: "Send" })}
+          </Button>
+        </div>
+      ) : (
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          disabled={busy}
+          onClick={() => void send()}
+        >
+          {busy
+            ? t("worktree.codexReviewing", { defaultValue: "Reviewing…" })
+            : t("worktree.codexReviewAction", { defaultValue: "Ask Codex to review" })}
+        </Button>
+      )}
     </div>
   );
 }

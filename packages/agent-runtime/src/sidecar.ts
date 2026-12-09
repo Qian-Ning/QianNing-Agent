@@ -412,7 +412,8 @@ async function runRuntimeAdapter(params: Record<string, any>): Promise<unknown> 
   if (params.adapter !== "codex") throw new Error("unsupported runtime adapter");
   const cwd = typeof params.cwd === "string" ? params.cwd : "";
   const prompt = typeof params.prompt === "string" ? params.prompt : "";
-  return runCodexReview(cwd, prompt);
+  const threadId = typeof params.threadId === "string" ? params.threadId : undefined;
+  return runCodexReview(cwd, prompt, threadId);
 }
 
 async function handle(method: string, params: any): Promise<unknown> {

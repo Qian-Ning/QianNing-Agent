@@ -3920,6 +3920,9 @@ importConfirm: "Imported extensions run inside the agent process with the same a
 
     codexReviewing: "Reviewing…",    codexReviewAction: "Ask Codex to review",
     codexReviewFailed: "Codex review failed.",
+    codexReviewEphemeral: "This conversation is not saved.",
+    codexFollowUp: "Ask a follow-up about this checkout…",
+    codexSend: "Send",
     diff: "Show diff",
     hideDiff: "Hide diff",
     diffLoading: "Loading diff…",

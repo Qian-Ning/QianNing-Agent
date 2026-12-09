@@ -206,8 +206,8 @@ export type CodexReview = {
   error?: string;
 };
 
-function codexArgs(cwd: string, prompt: string): string[] {
-  return [
+function codexArgs(cwd: string, prompt: string, threadId?: string): string[] {
+  const options = [
     "exec",
     "--json",
     "--sandbox",
@@ -215,11 +215,17 @@ function codexArgs(cwd: string, prompt: string): string[] {
     "--skip-git-repo-check",
     "-C",
     cwd,
-    prompt,
   ];
+  if (threadId) return [...options, "resume", threadId, prompt];
+  return [...options, prompt];
 }
 
-function codexCommand(executable: string, cwd: string, prompt: string): { file: string; args: string[] } {
+function codexCommand(
+  executable: string,
+  cwd: string,
+  prompt: string,
+  threadId?: string,
+): { file: string; args: string[] } {
   if (process.platform === "win32" && /\.(cmd|bat)$/i.test(executable)) {
     return {
       file: process.env.ComSpec || "cmd.exe",
@@ -229,23 +235,30 @@ function codexCommand(executable: string, cwd: string, prompt: string): { file: 
         "/c",
         "call",
         quoteCmdArg(executable),
-        ...codexArgs(cwd, prompt).map(quoteCmdArg),
+        ...codexArgs(cwd, prompt, threadId).map(quoteCmdArg),
       ],
     };
   }
-  return { file: executable, args: codexArgs(cwd, prompt) };
+  return { file: executable, args: codexArgs(cwd, prompt, threadId) };
 }
 
-/** Run one read-only Codex review in `cwd`; no stdin and no file edits. */
-export async function runCodexReview(cwd: string, prompt: string): Promise<CodexReview> {
+/** Run one read-only Codex turn in `cwd`; no stdin and no file edits. */
+export async function runCodexReview(
+  cwd: string,
+  prompt: string,
+  threadId?: string,
+): Promise<CodexReview> {
   const trimmed = prompt.trim();
   if (!trimmed) throw new Error("a Codex review prompt is required");
+  if (threadId && !/^[A-Za-z0-9_-]{1,128}$/.test(threadId)) {
+    throw new Error("invalid Codex thread id");
+  }
   const executable = await findExecutable("codex");
   if (!executable) throw new Error("Codex is not installed or not on PATH");
   const directory = await stat(cwd).catch(() => undefined);
   if (!directory?.isDirectory()) throw new Error("Codex review directory is missing");
 
-  const { file, args } = codexCommand(executable, cwd, trimmed);
+  const { file, args } = codexCommand(executable, cwd, trimmed, threadId);
   return new Promise((resolve) => {
     const child = spawn(file, args, {
       cwd,

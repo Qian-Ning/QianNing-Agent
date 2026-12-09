@@ -950,4 +950,41 @@
   white-space: pre-wrap;
   word-break: break-word;
 }
+.worktree-codex-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.worktree-codex-user {
+  align-self: flex-end;
+  max-width: 85%;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--ds-bg-hover);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.worktree-codex-output[data-failed="true"] {
+  border-color: var(--ds-error);
+  color: var(--ds-error);
+}
+
+.worktree-codex-followup {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.worktree-codex-followup input {
+  flex: 1;
+  min-width: 0;
+}
 
