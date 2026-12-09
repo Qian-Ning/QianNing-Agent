@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.12.0",
+    date: "2026-12-08",
+    highlights: [
+      "worktree의 Codex 검토에서 같은 스레드에 추가 질문을 할 수 있습니다. 대화는 대화상자에만 남고 저장되지 않습니다.",
+    ],
+  },
+  {
     version: "2.11.0",
     date: "2026-12-08",
     highlights: [

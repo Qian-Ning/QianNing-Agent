@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.12.0",
+    date: "2026-12-08",
+    highlights: [
+      "Worktree’lerdeki Codex incelemesi artık aynı thread’de ek soruları destekler. Konuşma pencerede kalır ve kaydedilmez.",
+    ],
+  },
+  {
     version: "2.11.0",
     date: "2026-12-08",
     highlights: [

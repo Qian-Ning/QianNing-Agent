@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.12.0",
+    date: "2026-12-08",
+    highlights: [
+      "La revisión de Codex en worktrees ahora admite preguntas de seguimiento en el mismo hilo. La conversación queda en el diálogo y no se guarda.",
+    ],
+  },
+  {
     version: "2.11.0",
     date: "2026-12-08",
     highlights: [

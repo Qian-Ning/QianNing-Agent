@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.12.0",
+    date: "2026-12-08",
+    highlights: [
+      "Codex review in worktrees now supports follow-up turns in the same thread. The conversation stays in the dialog and is not saved.",
+    ],
+  },
+  {
     version: "2.11.0",
     date: "2026-12-08",
     highlights: [
@@ -1303,6 +1310,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.12.0",
+    date: "2026-12-08",
+    highlights: [
+      "Worktree 中的 Codex 审阅支持在同一线程内追问。对话只保留在弹窗里，不会保存。",
+    ],
+  },
+  {
     version: "2.11.0",
     date: "2026-12-08",
     highlights: [
@@ -2575,6 +2589,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.12.0",
+    date: "2026-12-08",
+    highlights: [
+      "Worktree 中的 Codex 檢閱支援在同一執行緒內追問。對話只保留在視窗裡，不會儲存。",
+    ],
+  },
   {
     version: "2.11.0",
     date: "2026-12-08",
