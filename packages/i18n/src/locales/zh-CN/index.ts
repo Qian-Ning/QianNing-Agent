@@ -3869,6 +3869,9 @@ sklm: {
 
     codexReviewing: "正在审阅…",    codexReviewAction: "让 Codex 审阅",
     codexReviewFailed: "Codex 审阅失败。",
+    codexReviewEphemeral: "此对话不会保存。",
+    codexFollowUp: "针对此 checkout 继续提问…",
+    codexSend: "发送",
     diff: "查看差异",
     hideDiff: "隐藏差异",
     diffLoading: "正在加载差异…",

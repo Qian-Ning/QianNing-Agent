@@ -97,6 +97,16 @@ describe("codex review", () => {
       expect(args).toContain("read-only");
       expect(args).toContain("--skip-git-repo-check");
       expect(args).toContain("Review the uncommitted changes");
+
+      const resumed = await runCodexReview(directory, "Follow up", "thread-1");
+      expect(resumed).toMatchObject({ ok: true, output: "The review is clean." });
+      const resumeArgs = await readFile(argsFile, "utf8");
+      expect(resumeArgs).toContain("resume");
+      expect(resumeArgs).toContain("thread-1");
+      expect(resumeArgs).toContain("Follow up");
+      await expect(runCodexReview(directory, "Follow up", "bad id; rm -rf")).rejects.toThrow(
+        /invalid Codex thread id/,
+      );
     } finally {
       process.env.PATH = previous;
       await rm(directory, { recursive: true, force: true });

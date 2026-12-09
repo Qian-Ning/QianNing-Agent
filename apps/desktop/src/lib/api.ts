@@ -665,8 +665,12 @@ export const api = {
     ),
   forgetWorktree: (sessionId: string) =>
     invoke<{ ok: boolean }>(IPC.invoke.worktreeForget, { sessionId }),
-  reviewWorktreeWithCodex: (sessionId: string) =>
-    invoke<RuntimeCodexReview>(IPC.invoke.worktreeCodexReview, { sessionId }),
+  reviewWorktreeWithCodex: (sessionId: string, prompt?: string, threadId?: string) =>
+    invoke<RuntimeCodexReview>(IPC.invoke.worktreeCodexReview, {
+      sessionId,
+      prompt,
+      threadId,
+    }),
   mergeWorktree: (
     sessionId: string,
     message?: string,

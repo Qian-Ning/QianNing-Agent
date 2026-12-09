@@ -3874,6 +3874,9 @@ sklm: {
 
     "codexReviewing": "Revisando…",    "codexReviewAction": "Pedir revisión a Codex",
     "codexReviewFailed": "La revisión de Codex falló.",
+    "codexReviewEphemeral": "Esta conversación no se guarda.",
+    "codexFollowUp": "Haz una pregunta de seguimiento sobre este checkout…",
+    "codexSend": "Enviar",
     "diff": "Mostrar diff",
     "hideDiff": "Ocultar diff",
     "diffLoading": "Cargando diff…",

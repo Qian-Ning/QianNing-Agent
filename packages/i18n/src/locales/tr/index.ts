@@ -3904,6 +3904,9 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
 
     codexReviewing: "İnceleniyor…",    codexReviewAction: "Codex’ten inceleme iste",
     codexReviewFailed: "Codex incelemesi başarısız.",
+    codexReviewEphemeral: "Bu konuşma kaydedilmez.",
+    codexFollowUp: "Bu checkout hakkında ek soru sor…",
+    codexSend: "Gönder",
     diff: "Farkı göster",
     hideDiff: "Farkı gizle",
     diffLoading: "Fark yükleniyor…",
