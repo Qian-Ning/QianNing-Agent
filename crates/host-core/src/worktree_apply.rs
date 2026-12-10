@@ -23,7 +23,6 @@ pub(crate) fn conflict_suffix(files: &str) -> String {
     }
 }
 
-#[cfg(test)]
 pub(crate) fn apply_conflict_files(stderr: &str) -> String {
     let mut files = Vec::new();
     for line in stderr.lines() {
