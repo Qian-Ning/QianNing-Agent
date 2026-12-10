@@ -185,7 +185,8 @@ test("native model readiness never depends on a Desktop provider but read-only f
   assert.equal(ready(false, {}, undefined, undefined), false);
   assert.equal(ready(false, {}, { enabled: true, hasSecret: false }, "model"), false);
   assert.equal(ready(false, {}, { enabled: true, hasSecret: true }, "model"), true);
-  assert.equal(ready(false, { source: "codex" }, undefined, undefined), true);
+  assert.equal(ready(false, { source: "codex", worktree: { path: "x" } }, undefined, undefined), true);
+  assert.equal(ready(false, { source: "codex" }, undefined, undefined), false);
   const settings = { imageGeneration: { providerId: "images", modelId: "model" } };
   const imageProvider = { id: "images", enabled: true, hasSecret: true };
   assert.equal(ready(false, {}, imageProvider, "model", settings), false);
