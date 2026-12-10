@@ -75,7 +75,7 @@ describe("codex review", () => {
       '{"type":"thread.started","thread_id":"thread-1"}',
       '{"type":"turn.started"}',
       '{"type":"item.completed","item":{"type":"agent_message","text":"The review is clean."}}',
-      '{"type":"turn.completed"}',
+      '{"type":"turn.completed","usage":{"input_tokens":100,"cached_input_tokens":40,"output_tokens":20,"reasoning_output_tokens":5}}',
     ];
     const argsFile = join(directory, "args.txt");
     const body =
@@ -91,6 +91,13 @@ describe("codex review", () => {
         ok: true,
         output: "The review is clean.",
         threadId: "thread-1",
+        usage: {
+          inputTokens: 100,
+          outputTokens: 20,
+          cacheReadTokens: 40,
+          reasoningTokens: 5,
+          totalTokens: 120,
+        },
       });
       const args = await readFile(argsFile, "utf8");
       expect(args).toContain("--sandbox");
