@@ -137,6 +137,22 @@ function WorktreePrepareButton({ sessionId }: { sessionId: string }) {
   );
 }
 
+function WorktreeFailure({ sessionId, error }: { sessionId: string; error: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="project-delete-dialog-warning">
+      <p>{error}</p>
+      <p className="project-memory-dialog-hint">
+        {t("worktree.conflictHint", {
+          defaultValue:
+            "The checkout is preserved. Resolve the conflict there, then retry; the project is left untouched when apply stops.",
+        })}
+      </p>
+      <WorktreeOpenButton sessionId={sessionId} />
+    </div>
+  );
+}
+
 function WorktreeOpenButton({ sessionId }: { sessionId: string }) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
@@ -391,7 +407,7 @@ export function WorktreeDialog({
             <WorktreeEnvButton sessionId={session.id} />
             <WorktreePrepareButton sessionId={session.id} />
 
-            {error ? <p className="project-delete-dialog-warning">{error}</p> : null}
+            {error ? <WorktreeFailure sessionId={session.id} error={error} /> : null}
           </div>
         ) : (
           <div className="project-delete-dialog-body">

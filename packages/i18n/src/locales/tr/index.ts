@@ -3902,6 +3902,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     mergeNoFf: "Birleştirme commit’i (--no-ff)",
     apply: "Commit olmadan uygula",
     applying: "Uygulanıyor…",
+    conflictHint: "Checkout korunur. Çakışmayı orada çözüp yeniden deneyin; apply durduğunda proje değişmez.",
     codexReview: "Codex incelemesi",
     codexReviewHint: "Codex’i bu checkout’ta salt okunur çalıştırır. Dosyaları düzenleyemez.",
 

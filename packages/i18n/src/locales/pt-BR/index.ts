@@ -3835,6 +3835,7 @@ export const ptBR = {
     mergeNoFf: "Commit de merge (--no-ff)",
     apply: "Aplicar sem commit",
     applying: "Aplicando…",
+    conflictHint: "O checkout é preservado. Resolva o conflito nele e tente de novo; o projeto não é tocado quando o apply para.",
     codexReview: "Revisão do Codex",
     codexReviewHint: "Executa o Codex em modo somente leitura neste checkout. Ele não pode editar arquivos.",
 

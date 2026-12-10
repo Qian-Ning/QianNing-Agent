@@ -3872,6 +3872,7 @@ sklm: {
     "mergeNoFf": "Merge-Commit (--no-ff)",
     "apply": "Ohne Commit übernehmen",
     "applying": "Wird übernommen…",
+    "conflictHint": "Der Checkout bleibt erhalten. Konflikt dort lösen und erneut versuchen; beim Abbruch von apply wird das Projekt nicht verändert.",
     "codexReview": "Codex-Review",
     "codexReviewHint": "Führt Codex schreibgeschützt in diesem Checkout aus. Keine Dateiänderungen.",
 

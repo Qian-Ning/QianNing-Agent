@@ -3872,6 +3872,7 @@ sklm: {
     "mergeNoFf": "Commit de fusion (--no-ff)",
     "apply": "Appliquer sans commit",
     "applying": "Application…",
+    "conflictHint": "Le checkout est conservé. Résolvez le conflit sur place, puis réessayez ; le projet reste intact si apply s’arrête.",
     "codexReview": "Revue Codex",
     "codexReviewHint": "Exécute Codex en lecture seule dans ce checkout. Aucune modification de fichier.",
 
