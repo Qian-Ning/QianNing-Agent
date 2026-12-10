@@ -199,12 +199,32 @@ export async function listRuntimeAdapters(): Promise<RuntimeAdapterInfo[]> {
   return Promise.all(DESCRIPTORS.map((descriptor) => probeAdapter(descriptor)));
 }
 
+export type CodexUsage = {
+  inputTokens: number;
+  outputTokens: number;
+  cacheReadTokens?: number;
+  reasoningTokens?: number;
+  totalTokens: number;
+};
+
 export type CodexReview = {
   ok: boolean;
   output: string;
   threadId?: string;
+  usage?: CodexUsage;
   error?: string;
 };
+
+const activeCodexRuns = new Map<string, ReturnType<typeof spawn>>();
+
+/** Kill one in-flight external turn. Returns false when it already settled. */
+export function cancelCodexReview(runId: string): boolean {
+  const child = activeCodexRuns.get(runId);
+  if (!child) return false;
+  child.kill();
+  activeCodexRuns.delete(runId);
+  return true;
+}
 
 function codexArgs(cwd: string, prompt: string, threadId?: string): string[] {
   const options = [
@@ -242,11 +262,28 @@ function codexCommand(
   return { file: executable, args: codexArgs(cwd, prompt, threadId) };
 }
 
+function parseCodexUsage(value: unknown): CodexUsage | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const raw = value as Record<string, unknown>;
+  const input = Number(raw.input_tokens ?? 0) || 0;
+  const output = Number(raw.output_tokens ?? 0) || 0;
+  const cacheRead = Number(raw.cached_input_tokens ?? 0) || 0;
+  const reasoning = Number(raw.reasoning_output_tokens ?? 0) || 0;
+  return {
+    inputTokens: input,
+    outputTokens: output,
+    ...(cacheRead ? { cacheReadTokens: cacheRead } : {}),
+    ...(reasoning ? { reasoningTokens: reasoning } : {}),
+    totalTokens: input + output,
+  };
+}
+
 /** Run one read-only Codex turn in `cwd`; no stdin and no file edits. */
 export async function runCodexReview(
   cwd: string,
   prompt: string,
   threadId?: string,
+  runId?: string,
 ): Promise<CodexReview> {
   const trimmed = prompt.trim();
   if (!trimmed) throw new Error("a Codex review prompt is required");
@@ -266,9 +303,11 @@ export async function runCodexReview(
       stdio: ["ignore", "pipe", "pipe"],
       env: process.env,
     });
+    if (runId) activeCodexRuns.set(runId, child);
     let pending = "";
     let output = "";
     let threadId: string | undefined;
+    let usage: CodexUsage | undefined;
     let settled = false;
     let timer: NodeJS.Timeout | undefined;
 
@@ -276,6 +315,7 @@ export async function runCodexReview(
       if (settled) return;
       settled = true;
       if (timer) clearTimeout(timer);
+      if (runId) activeCodexRuns.delete(runId);
       resolve(result);
     };
     const consume = (line: string) => {
@@ -297,6 +337,9 @@ export async function runCodexReview(
       ) {
         output = output ? `${output}\n\n${item.text.trim()}` : item.text.trim();
         if (output.length > CODEX_OUTPUT_LIMIT) output = output.slice(0, CODEX_OUTPUT_LIMIT);
+      }
+      if (event?.type === "turn.completed") {
+        usage = parseCodexUsage(event.usage);
       }
       if (event?.type === "error" && typeof event.message === "string") {
         finish({ ok: false, output, threadId, error: event.message });
@@ -332,7 +375,7 @@ export async function runCodexReview(
         finish({ ok: false, output, threadId, error: "Codex finished without an assistant message" });
         return;
       }
-      finish({ ok: true, output, threadId });
+      finish({ ok: true, output, threadId, usage });
     });
   });
 }

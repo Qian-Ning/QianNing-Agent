@@ -9,7 +9,7 @@ use rusqlite::{params, OptionalExtension};
 use uuid::Uuid;
 
 use crate::db::{ms_to_ts, now_ms, Database};
-use crate::sessions::{append_message, get_session, SessionDetail, UiMessage};
+use crate::sessions::{append_message, get_session, MessageUsage, SessionDetail, UiMessage};
 
 /// Mark a session as driven by an external runtime. Only `codex` is accepted
 /// today; omitting the source keeps the normal desktop/Pi path.
@@ -55,7 +55,13 @@ pub fn set_codex_thread(db: &Database, session_id: &str, thread_id: &str) -> Res
     Ok(())
 }
 
-fn codex_message(id: String, role: &str, content: &str, created_at: &str) -> UiMessage {
+fn codex_message(
+    id: String,
+    role: &str,
+    content: &str,
+    created_at: &str,
+    usage: Option<MessageUsage>,
+) -> UiMessage {
     UiMessage {
         id,
         role: role.into(),
@@ -70,7 +76,7 @@ fn codex_message(id: String, role: &str, content: &str, created_at: &str) -> UiM
         status: Some("complete".into()),
         model_id: None,
         provider_id: None,
-        usage: None,
+        usage,
         response_duration_ms: None,
         response_output_tokens: None,
         error: None,
@@ -102,6 +108,7 @@ pub fn append_codex_turn(
     assistant_content: &str,
     user_message_id: Option<&str>,
     thread_id: &str,
+    usage: Option<MessageUsage>,
 ) -> Result<SessionDetail> {
     let source: Option<String> = db
         .conn()
@@ -130,7 +137,7 @@ pub fn append_codex_turn(
     append_message(
         db,
         session_id,
-        &codex_message(user_id, "user", user_content, &now),
+        &codex_message(user_id, "user", user_content, &now, None),
         None,
     )?;
     append_message(
@@ -141,6 +148,7 @@ pub fn append_codex_turn(
             "assistant",
             assistant_content,
             &now,
+            usage,
         ),
         None,
     )?;
@@ -171,6 +179,14 @@ mod tests {
             "The diff adds a field.",
             Some("user-fixed-id"),
             "thread-1",
+            Some(MessageUsage {
+                input_tokens: 100,
+                output_tokens: 20,
+                cache_read_tokens: Some(40),
+                cache_write_tokens: None,
+                reasoning_tokens: Some(5),
+                total_tokens: 120,
+            }),
         )
         .unwrap();
         assert_eq!(detail.summary.source.as_deref(), Some("codex"));
@@ -179,6 +195,13 @@ mod tests {
         assert_eq!(detail.messages[0].content, "Explain the diff");
         assert_eq!(detail.messages[1].role, "assistant");
         assert_eq!(detail.messages[1].content, "The diff adds a field.");
+        assert_eq!(
+            detail.messages[1]
+                .usage
+                .as_ref()
+                .map(|usage| usage.total_tokens),
+            Some(120)
+        );
         assert_eq!(
             codex_thread_id(&db, &session.id).unwrap().as_deref(),
             Some("thread-1")
@@ -189,6 +212,6 @@ mod tests {
     fn codex_turn_rejects_a_non_codex_session() {
         let db = test_db();
         let session = create_session(&db, None, None, None, None, None).unwrap();
-        assert!(append_codex_turn(&db, &session.id, "q", "a", None, "thread-1").is_err());
+        assert!(append_codex_turn(&db, &session.id, "q", "a", None, "thread-1", None).is_err());
     }
 }

@@ -139,6 +139,12 @@ pub(super) async fn handle(
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| rpc_err(1005, "threadId is required", "INVALID_PARAMS"))?;
             let user_message_id = params.get("userMessageId").and_then(|v| v.as_str());
+            let usage = params
+                .get("usage")
+                .cloned()
+                .map(serde_json::from_value::<sessions::MessageUsage>)
+                .transpose()
+                .map_err(|e| rpc_err(1005, e.to_string(), "INVALID_PARAMS"))?;
             let st = state.lock().await;
             let session = sessions::append_codex_turn(
                 &st.db,
@@ -147,6 +153,7 @@ pub(super) async fn handle(
                 assistant_content,
                 user_message_id,
                 thread_id,
+                usage,
             )
             .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?;
             Ok(json!({ "session": session }))

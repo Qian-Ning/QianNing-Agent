@@ -35,6 +35,19 @@ export type TranscriptSliceDependencies = StoreAccess & {
   flushPendingSessionConfiguration: (sessionId: string) => Promise<void>;
 };
 
+async function abortCodexSession(
+  sessionId: string,
+  set: StoreAccess["set"],
+  runtime: SessionRuntime,
+): Promise<void> {
+  await api.cancelCodex(sessionId);
+  runtime.submittedComposerDrafts.delete(sessionId);
+  set((current) => ({
+    isRunning: current.activeSessionId === sessionId ? false : current.isRunning,
+    runningSessions: { ...current.runningSessions, [sessionId]: false },
+  }));
+}
+
 export function createTranscriptSlice({
   get,
   set,
@@ -530,6 +543,7 @@ export function createTranscriptSlice({
         }));
         return;
       }
+      if (stateBeforeAbort.sessions.find((session) => session.id === sessionId)?.source === "codex") return abortCodexSession(sessionId, set, runtime);
       const submittedDraft = runtime.submittedComposerDrafts.get(sessionId);
       const preserveSteering = stateBeforeAbort.messages
         .slice(submittedDraft?.messageCountBeforeSend ?? 0)
@@ -614,8 +628,7 @@ export function createTranscriptSlice({
             : {},
         );
       }
-      submittedDraft?.resolveAbort?.(false);
-      runtime.submittedComposerDrafts.delete(sessionId);
+      submittedDraft?.resolveAbort?.(false); runtime.submittedComposerDrafts.delete(sessionId);
       const stoppedRows = (rows: UiMessage[]) =>
         rows.map((message) => {
           if (message.role === "assistant" && message.status === "streaming") {

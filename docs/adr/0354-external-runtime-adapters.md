@@ -87,8 +87,9 @@ cannot safely resume. This record rejects that shortcut.
    A follow-up may resume the returned Codex thread ID. The dialog persists the
    thread id and turns in `codex-review/<session-id>.json` under the desktop data
    directory, so closing and reopening the dialog restores the conversation; the
-   file is capped and cleared explicitly. It is not part of the host transcript,
-   search index, usage accounting, or session export. Interactive sessions,
+   file is capped and cleared explicitly, and merge/discard/session delete
+   removes it. It is not part of the host transcript, search index, usage
+   accounting, or session export. Interactive sessions,
    streaming into chat, and transcript ownership beyond this sidecar file are
    still open decisions, not silently enabled by this slice.
 
@@ -97,9 +98,10 @@ cannot safely resume. This record rejects that shortcut.
     `session_codex_threads` (schema v29). A prompt is run by the main process
     through the same read-only adapter, then the user row and answer are written
     as ordinary host messages, so the normal transcript, search, export, and
-    session lifecycle apply. A failed run writes no assistant row. This is
-    still one-shot per prompt, not streaming, and stop is not wired for an
-    external turn; imported Codex sessions without a worktree are not accepted.
+    session lifecycle apply. A failed run writes no assistant row. Stop kills
+    the child process through the sidecar, and `turn.completed` usage is stored
+    on the assistant row. This is still one-shot per prompt, not token
+    streaming; imported Codex sessions without a worktree are not accepted.
 
 ## Consequences
 

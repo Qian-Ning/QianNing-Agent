@@ -206,6 +206,19 @@ async function worktreeCheckout(
   return checkout;
 }
 
+function registerCodexCancel(
+  invoke: WorktreeInvoke,
+  getSidecar: () => AgentSidecar | null,
+): void {
+  invoke(IPC.invoke.codexCancel, async (input = {}) => {
+    const sidecar = getSidecar();
+    if (!sidecar) throw new Error("sidecar unavailable");
+    const sessionId = String((input as { sessionId?: unknown }).sessionId ?? "");
+    if (!sessionId) throw new Error("sessionId is required");
+    return sidecar.call("runtime.adapters.run", { cancel: true, runId: sessionId });
+  });
+}
+
 /** Worktree IPC is split out so the session handler stays inside its budget. */
 function registerWorktreeIpc(
   invoke: WorktreeInvoke,
@@ -277,7 +290,20 @@ function registerWorktreeIpc(
       cwd: checkout,
       prompt: content,
       threadId: thread.threadId ?? undefined,
-    })) as { ok?: boolean; output?: string; threadId?: string; error?: string };
+      runId: sessionId,
+    })) as {
+      ok?: boolean;
+      output?: string;
+      threadId?: string;
+      usage?: {
+        inputTokens: number;
+        outputTokens: number;
+        cacheReadTokens?: number;
+        reasoningTokens?: number;
+        totalTokens: number;
+      };
+      error?: string;
+    };
     if (!result.ok || !result.output || !result.threadId) {
       throw new Error(result.error || "Codex did not return an answer");
     }
@@ -287,9 +313,11 @@ function registerWorktreeIpc(
       assistantContent: result.output,
       userMessageId: messageId,
       threadId: result.threadId,
+      usage: result.usage,
     })) as { session?: unknown };
     return { session: appended.session };
   });
+  registerCodexCancel(invoke, getSidecar);
   invoke(IPC.invoke.worktreeCodexReview, async (input = {}) => {
     const host = getHost();
     const sidecar = getSidecar();
@@ -344,12 +372,18 @@ function registerWorktreeIpc(
   invoke(IPC.invoke.worktreeMerge, async (input = {}) => {
     const host = getHost();
     if (!host) throw new Error("host unavailable");
-    return host.call("worktree.merge", input);
+    const result = await host.call("worktree.merge", input);
+    const sessionId = String((input as { sessionId?: unknown }).sessionId ?? "");
+    if (sessionId) rmSync(codexHistoryFile(dataDir, sessionId), { force: true });
+    return result;
   });
   invoke(IPC.invoke.worktreeDiscard, async (input = {}) => {
     const host = getHost();
     if (!host) throw new Error("host unavailable");
-    return host.call("worktree.discard", input);
+    const result = await host.call("worktree.discard", input);
+    const sessionId = String((input as { sessionId?: unknown }).sessionId ?? "");
+    if (sessionId) rmSync(codexHistoryFile(dataDir, sessionId), { force: true });
+    return result;
   });
 }
 
@@ -384,8 +418,7 @@ export function registerSessionIpc({
     return searchSessionsAcrossSources(host, sidecar, input);
   });
   handle(IPC.invoke.sessionSearchContext, async (input) => {
-    if (!host) throw new Error("host unavailable");
-    return host.call("search.context", input);
+    if (!host) throw new Error("host unavailable"); return host.call("search.context", input);
   });
   handle(IPC.invoke.sessionList, async () => {
     if (!host) throw new Error("host unavailable");
@@ -595,6 +628,7 @@ export function registerSessionIpc({
     }
     if (!host) throw new Error("host unavailable");
     const res = await host.call("session.delete", { id });
+    rmSync(codexHistoryFile(dataDir, id), { force: true });
     await persistenceOutbox.dropSession(id);
     // Drop the session's pi-agent so a later session with the same id (or a
     // stale runtime) can't answer with this session's context.

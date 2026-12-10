@@ -652,6 +652,8 @@ export const api = {
     messageId?: string;
   }) =>
     invoke<{ session: SessionDetail }>(IPC.invoke.codexPrompt, input),
+  cancelCodex: (sessionId: string) =>
+    invoke<{ cancelled: boolean }>(IPC.invoke.codexCancel, { sessionId }),
   worktreeStatus: (sessionId: string) =>
     invoke<{ worktree: WorktreeStatus }>(IPC.invoke.worktreeStatus, { sessionId }).then(
       (result) => result.worktree,
