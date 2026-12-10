@@ -74,6 +74,7 @@ test("the new channels are declared and used through api.ts", () => {
   assert.match(protocol, /worktreeCopyEnv: "pi-desktop\/worktree\/copyEnv"/);
   assert.match(protocol, /worktreeForget: "pi-desktop\/worktree\/forget"/);
   assert.match(protocol, /worktreeMerge: "pi-desktop\/worktree\/merge"/);
+  assert.match(protocol, /worktreeApply: "pi-desktop\/worktree\/apply"/);
   assert.match(protocol, /worktreeDiscard: "pi-desktop\/worktree\/discard"/);
   assert.match(api, /worktreeStatus: \(sessionId: string\)/);
   assert.match(api, /worktreeDiff: \(sessionId: string\)/);

@@ -77,6 +77,42 @@ fn worktree_lifecycle_merges_into_the_real_project() {
 }
 
 #[test]
+fn apply_copies_changes_without_committing_or_removing_the_checkout() {
+    let dir = tempfile::tempdir().unwrap();
+    let project = dir.path().join("project");
+    repo(&project);
+    let db = Database::open(&dir.path().join("test.sqlite")).unwrap();
+    let session = create(&db, &project);
+    let worktree = session.worktree.expect("worktree metadata");
+    std::fs::write(Path::new(&worktree.path).join("README.md"), "base\nwork\n").unwrap();
+    std::fs::write(Path::new(&worktree.path).join("feature.txt"), "new file\n").unwrap();
+
+    let applied = apply(&db, &session.id).unwrap();
+    assert_eq!(applied.files, 2);
+    assert_eq!(
+        std::fs::read_to_string(project.join("README.md"))
+            .unwrap()
+            .replace("\r\n", "\n"),
+        "base\nwork\n"
+    );
+    assert_eq!(
+        std::fs::read_to_string(project.join("feature.txt"))
+            .unwrap()
+            .replace("\r\n", "\n"),
+        "new file\n"
+    );
+    let status_text = git_stdout(&project, &["status", "--porcelain"]).unwrap();
+    assert!(status_text.contains("README.md"));
+    assert!(status_text.contains("feature.txt"));
+    assert_eq!(
+        git_stdout(&project, &["log", "-1", "--pretty=%s"]).unwrap(),
+        "base"
+    );
+    assert!(Path::new(&worktree.path).is_dir());
+    assert_eq!(find(&db, &session.id).unwrap().unwrap().state, STATE_ACTIVE);
+}
+
+#[test]
 fn missing_checkout_is_marked_orphaned_on_boot() {
     let dir = tempfile::tempdir().unwrap();
     let project = dir.path().join("project");

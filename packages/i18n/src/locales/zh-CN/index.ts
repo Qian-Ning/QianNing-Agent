@@ -3865,6 +3865,8 @@ sklm: {
     mergeMode: "合并方式",
     mergeSquash: "压缩为一个提交",
     mergeNoFf: "合并提交（--no-ff）",
+    apply: "应用但不提交",
+    applying: "正在应用…",
     codexReview: "Codex 审阅",
     codexReviewHint: "在此 checkout 中以只读方式运行 Codex，不会修改文件。",
 

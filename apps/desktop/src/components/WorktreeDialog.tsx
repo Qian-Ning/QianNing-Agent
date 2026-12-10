@@ -258,12 +258,14 @@ export function WorktreeDialog({
     };
   }, [session.id]);
 
-  const run = async (operation: "merge" | "discard" | "forget") => {
+  const run = async (operation: "apply" | "merge" | "discard" | "forget") => {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      if (operation === "merge") {
+      if (operation === "apply") {
+        await api.applyWorktree(session.id);
+      } else if (operation === "merge") {
         await api.mergeWorktree(session.id, mergeMessage.trim() || undefined, mergeMode);
       } else if (operation === "forget") {
         await api.forgetWorktree(session.id);
@@ -438,6 +440,17 @@ export function WorktreeDialog({
                         defaultValue: "Discard changes?",
                       })
                     : t("worktree.discard", { defaultValue: "Discard worktree" })}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                data-action="worktree-apply"
+                disabled={busy || !status?.canMerge}
+                onClick={() => void run("apply")}
+              >
+                {busy
+                  ? t("worktree.applying", { defaultValue: "Applying…" })
+                  : t("worktree.apply", { defaultValue: "Apply without commit" })}
               </Button>
               <Button
                 type="button"

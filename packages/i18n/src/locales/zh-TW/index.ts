@@ -3863,6 +3863,8 @@ sklm: {
     mergeMode: "合併方式",
     mergeSquash: "壓縮為一個提交",
     mergeNoFf: "合併提交（--no-ff）",
+    apply: "套用但不提交",
+    applying: "正在套用…",
     codexReview: "Codex 檢閱",
     codexReviewHint: "在此 checkout 中以唯讀方式執行 Codex，不會修改檔案。",
 
