@@ -203,6 +203,13 @@ pub(super) async fn handle(
                 .map_err(|e| rpc_err(1008, e.to_string(), "CONFLICT"))?;
             Ok(json!({ "worktree": worktree }))
         }
+        "worktree.apply" => {
+            let session_id = worktree_session_id(&params)?;
+            let st = state.lock().await;
+            let applied = worktree::apply(&st.db, &session_id)
+                .map_err(|e| rpc_err(1008, e.to_string(), "CONFLICT"))?;
+            Ok(json!({ "applied": applied }))
+        }
         "worktree.discard" => {
             let session_id = worktree_session_id(&params)?;
             let st = state.lock().await;

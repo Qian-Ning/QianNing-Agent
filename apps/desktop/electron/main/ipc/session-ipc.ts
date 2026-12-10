@@ -408,6 +408,11 @@ function registerWorktreeIpc(
     if (sessionId) rmSync(codexHistoryFile(dataDir, sessionId), { force: true });
     return result;
   });
+  invoke(IPC.invoke.worktreeApply, async (input = {}) => {
+    const host = getHost();
+    if (!host) throw new Error("host unavailable");
+    return host.call("worktree.apply", input);
+  });
   invoke(IPC.invoke.worktreeDiscard, async (input = {}) => {
     const host = getHost();
     if (!host) throw new Error("host unavailable");

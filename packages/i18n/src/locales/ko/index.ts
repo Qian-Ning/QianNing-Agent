@@ -3910,6 +3910,8 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     mergeMode: "병합 방식",
     mergeSquash: "하나의 커밋으로 압축",
     mergeNoFf: "병합 커밋(--no-ff)",
+    apply: "커밋 없이 적용",
+    applying: "적용 중…",
     codexReview: "Codex 검토",
     codexReviewHint: "이 체크아웃에서 Codex를 읽기 전용으로 실행합니다. 파일을 수정할 수 없습니다.",
 

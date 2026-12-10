@@ -153,6 +153,7 @@ export const IPC = {
     worktreeCodexHistory: "pi-desktop/worktree/codexHistory",
     worktreeCodexHistoryClear: "pi-desktop/worktree/codexHistoryClear",
     worktreeMerge: "pi-desktop/worktree/merge",
+    worktreeApply: "pi-desktop/worktree/apply",
     worktreeDiscard: "pi-desktop/worktree/discard",
     sessionSkillsRevision: "pi-desktop/session/skillsRevision",
     /**

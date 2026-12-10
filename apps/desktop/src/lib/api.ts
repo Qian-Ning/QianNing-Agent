@@ -699,6 +699,8 @@ export const api = {
       message,
       mergeMode,
     }).then((result) => result.worktree),
+  applyWorktree: (sessionId: string) =>
+    invoke<{ applied: { files: number } }>(IPC.invoke.worktreeApply, { sessionId }),
   discardWorktree: (sessionId: string) =>
     invoke<{ worktree: SessionSummary["worktree"] }>(IPC.invoke.worktreeDiscard, {
       sessionId,

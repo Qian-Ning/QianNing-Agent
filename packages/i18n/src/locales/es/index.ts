@@ -3870,6 +3870,8 @@ sklm: {
     "mergeMode": "Estilo de fusión",
     "mergeSquash": "Comprimir en un commit",
     "mergeNoFf": "Commit de fusión (--no-ff)",
+    "apply": "Aplicar sin confirmar",
+    "applying": "Aplicando…",
     "codexReview": "Revisión de Codex",
     "codexReviewHint": "Ejecuta Codex en modo de solo lectura en este checkout. No puede editar archivos.",
 

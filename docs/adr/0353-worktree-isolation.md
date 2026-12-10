@@ -61,7 +61,12 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    there. Only after the worktree contains the base does the host merge it into
    the project with `git merge --squash` and create one commit, or with
    `git merge --no-ff` and a merge commit when the dialog selects that style.
-   A conflict in the project aborts the merge and leaves the worktree intact;
+   `worktree.apply` is the non-committing sibling: it turns the checkout's
+   working-tree delta (tracked and untracked) into a binary patch through a
+   temporary index, checks it against the project, applies it, and leaves the
+   result uncommitted. It refuses when the project is dirty or has moved, so a
+   partial apply cannot happen. A conflict in the project aborts the merge and
+   leaves the worktree intact;
    the project working tree is restored. The v1 UI offers the squash and
    `--no-ff` styles plus an on-demand, capped unified diff; apply-without-commit
    remains a follow-up. The dialog can also run one read-only Codex review of
@@ -74,6 +79,7 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    only the metadata row for an orphaned checkout whose path is still missing;
    it deletes no directory and refuses when the path has reappeared.
 7. **RPC surface.** Add `worktree.status`, `worktree.diff`, `worktree.merge`,
+   `worktree.apply`,
    `worktree.discard`, and `worktree.forget` to host RPC, plus
    `session.create.worktree` and the optional `session.create.worktreeBase`. `status`
    returns branch, base, changed files, ahead count, project dirtiness, and a

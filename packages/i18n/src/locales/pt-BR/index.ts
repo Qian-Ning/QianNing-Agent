@@ -3833,6 +3833,8 @@ export const ptBR = {
     mergeMode: "Estilo de merge",
     mergeSquash: "Comprimir em um commit",
     mergeNoFf: "Commit de merge (--no-ff)",
+    apply: "Aplicar sem commit",
+    applying: "Aplicando…",
     codexReview: "Revisão do Codex",
     codexReviewHint: "Executa o Codex em modo somente leitura neste checkout. Ele não pode editar arquivos.",
 

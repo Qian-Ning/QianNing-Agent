@@ -3900,6 +3900,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     mergeMode: "Birleştirme biçimi",
     mergeSquash: "Tek commit’e sıkıştır",
     mergeNoFf: "Birleştirme commit’i (--no-ff)",
+    apply: "Commit olmadan uygula",
+    applying: "Uygulanıyor…",
     codexReview: "Codex incelemesi",
     codexReviewHint: "Codex’i bu checkout’ta salt okunur çalıştırır. Dosyaları düzenleyemez.",
 

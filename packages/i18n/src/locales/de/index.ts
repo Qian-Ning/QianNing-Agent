@@ -3870,6 +3870,8 @@ sklm: {
     "mergeMode": "Merge-Stil",
     "mergeSquash": "Zu einem Commit zusammenfassen",
     "mergeNoFf": "Merge-Commit (--no-ff)",
+    "apply": "Ohne Commit übernehmen",
+    "applying": "Wird übernommen…",
     "codexReview": "Codex-Review",
     "codexReviewHint": "Führt Codex schreibgeschützt in diesem Checkout aus. Keine Dateiänderungen.",
 
