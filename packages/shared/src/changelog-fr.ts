@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.15.0",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code et OpenCode peuvent désormais tourner comme sessions worktree de première classe aux côtés de Codex, avec le même transcript, la recherche, l’export et Stop.",
+      "Les réponses Codex arrivent dans le transcript pendant le tour, et l’adaptateur refuse les versions de CLI non prises en charge.",
+      "Les worktrees peuvent appliquer leurs changements au projet sans commit ; les conflits nomment les fichiers et gardent le checkout prêt à corriger.",
+    ],
+  },
+  {
     version: "2.14.0",
     date: "2026-12-10",
     highlights: [

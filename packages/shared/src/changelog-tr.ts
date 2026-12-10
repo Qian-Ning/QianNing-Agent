@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.15.0",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code ve OpenCode artık Codex gibi birinci sınıf worktree oturumları olarak çalışır; transcript, arama, dışa aktarma ve Stop ortaktır.",
+      "Codex yanıtları tur çalışırken transcript’e akar ve adaptör desteklenmeyen CLI sürümlerini reddeder.",
+      "Worktree değişiklikleri commit olmadan projeye uygulanabilir; çakışmalar dosyaları adlandırır ve checkout’u düzeltmeye hazır bırakır.",
+    ],
+  },
+  {
     version: "2.14.0",
     date: "2026-12-10",
     highlights: [
@@ -72,7 +81,7 @@ export const trEntries: ChangelogEntry[] = [
     date: "2026-12-06",
     highlights: [
       "Worktree status, diff, merge, discard ve prepare artık host RPC handler'a ulaşıyor; bu düzeltmeden önce worktree oluşturulduktan sonra UI method not found yanıtı alıyordu.",
-      "Gerçek bir Electron worktree E2E'si: yalıtılmış oturum oluştur, diff'i göster, birleştir ve checkout'un kaldırıldığını doğrula.",
+      "Gerçek bir Electron worktree E2E'si: yalıtılmış oturum oluştur, diff'i göster, birleştir ve checkout’un kaldırıldığını doğrula.",
     ],
   },
   {
@@ -88,7 +97,7 @@ export const trEntries: ChangelogEntry[] = [
     version: "2.6.0",
     date: "2026-12-06",
     highlights: [
-      "Yeni görevler yalıtılmış bir git worktree içinde çalışabilir: diff'i inceleyin, checkout'u açın, bağımlılıkları yükleyin ve tek bir squash commit olarak birleştirin ya da worktree'yi atın.",
+      "Yeni görevler yalıtılmış bir git worktree içinde çalışabilir: diff'i inceleyin, checkout’u açın, bağımlılıkları yükleyin ve tek bir squash commit olarak birleştirin ya da worktree'yi atın.",
       "Bir proje yeni görevleri için yalıtılmış worktree'yi varsayılan yapabilir; yalıtılmış oturumlar kenar çubuğunda ve hover kartında işaretlenir.",
       "Yeni bir checkout, sabit bir lockfile listesinden bağımlılıkları Node yaşam döngüsü betikleri kapalı olarak yükleyebilir; desteklenmeyen proje türleri manuel kalır.",
     ],
