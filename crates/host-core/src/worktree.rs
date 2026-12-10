@@ -17,7 +17,9 @@ use rusqlite::{params, OptionalExtension};
 use serde::{Deserialize, Serialize};
 
 use crate::db::{ms_to_ts, now_ms, Database};
-use crate::worktree_apply::{apply_conflict_files, conflict_suffix};
+#[cfg(test)]
+use crate::worktree_apply::apply_conflict_files;
+use crate::worktree_apply::conflict_suffix;
 
 pub const STATE_ACTIVE: &str = "active";
 pub const STATE_MERGED: &str = "merged";
