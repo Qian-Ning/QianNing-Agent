@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.14.0",
+    date: "2026-12-10",
+    highlights: [
+      "O Codex agora é um runtime de sessão de primeira classe: crie uma tarefa Codex em um worktree, mantenha o thread entre reinícios e veja os dois lados de cada turno no transcript normal. Schema v29.",
+    ],
+  },
+  {
     version: "2.13.0",
     date: "2026-12-09",
     highlights: [

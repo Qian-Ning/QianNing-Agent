@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.14.0",
+    date: "2026-12-10",
+    highlights: [
+      "Codex ist jetzt eine erstklassige Session-Runtime: Codex-Aufgabe im Worktree anlegen, Thread über Neustarts behalten und beide Seiten jedes Turns im normalen Transcript sehen. Schema v29.",
+    ],
+  },
+  {
     version: "2.13.0",
     date: "2026-12-09",
     highlights: [
