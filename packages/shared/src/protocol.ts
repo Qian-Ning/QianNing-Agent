@@ -146,6 +146,7 @@ export const IPC = {
     worktreeCopyEnv: "pi-desktop/worktree/copyEnv",
     worktreeForget: "pi-desktop/worktree/forget",
     worktreeCodexReview: "pi-desktop/worktree/codexReview",
+    codexPrompt: "pi-desktop/codex/prompt",
     worktreeCodexHistory: "pi-desktop/worktree/codexHistory",
     worktreeCodexHistoryClear: "pi-desktop/worktree/codexHistoryClear",
     worktreeMerge: "pi-desktop/worktree/merge",

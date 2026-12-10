@@ -85,7 +85,7 @@ pub fn search(db: &Database, query: &str, offset: i64) -> Result<SearchPage> {
                 s.thinking_level, s.permission_mode, s.system_prompt, s.updated_at, s.created_at,
                 s.owner,
                 w.root, w.path, w.branch, w.base_branch, w.base_commit, w.state,
-                w.created_at, w.merged_at,
+                w.created_at, w.merged_at, s.source,
                 p.name, COALESCE(matched.count, 0),
                 (pi_search_contains(s.title, ?1) OR pi_search_contains(p.name, ?1)
                  OR pi_search_contains(p.path, ?1)) AS metadata_match
@@ -101,9 +101,9 @@ pub fn search(db: &Database, query: &str, offset: i64) -> Result<SearchPage> {
         .query_map(params![query, quoted, offset], |row| {
             Ok(SessionMatch {
                 session: sessions::summary_from_row(row)?,
-                project_name: row.get(21)?,
-                message_count: row.get(22)?,
-                metadata_match: row.get(23)?,
+                project_name: row.get(22)?,
+                message_count: row.get(23)?,
+                metadata_match: row.get(24)?,
                 matches: vec![],
             })
         })?

@@ -9,8 +9,11 @@ const transcript = await read("../src/stores/slices/transcript-slice.ts");
 const events = await read("../src/stores/slices/events-slice.ts");
 const sidecarDispatch = await read("../../../packages/agent-runtime/src/sidecar.ts");
 
-test("native model readiness uses capability instead of Desktop secrets", () => {
-  assert.match(composer, /const modelReady\s*=\s*nativeSession\s*\?\s*activeSessionSummary\??\.capabilities\?\.canPrompt === true\s*:/);
+test("native model readiness uses capability instead of Desktop secrets", async () => {
+  assert.match(composer, /composerModelReady\(activeSessionSummary, nativeSession, providerReady\)/);
+  const helper = await read("../src/features/chat/composer/model-ready.ts");
+  assert.match(helper, /summary\?\.source === "codex"/);
+  assert.match(helper, /capabilities\?\.canPrompt/);
 });
 
 test("native abort bypasses smart-stop rewrite and refreshes source detail", () => {
@@ -155,17 +158,34 @@ test("native prompt only dispatches sidecar and cannot create a host queue entry
 });
 
 
-test("native model readiness never depends on a Desktop provider but read-only fails closed", () => {
-  const expression = composer.match(/const modelReady = ([\s\S]*?);/)[1];
-  const evaluateReady = new Function("isGenerationModel", "generationCandidates", "settings", "nativeSession", "activeSessionSummary", "provider", "modelId", `return ${expression}`);
+test("native model readiness never depends on a Desktop provider but read-only fails closed", async () => {
+  const { default: ts } = await import("typescript");
+  const source = await read("../src/features/chat/composer/model-ready.ts");
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  });
+  const helperModule = { exports: {} };
+  new Function("require", "exports", "module", outputText)(
+    () => ({}),
+    helperModule.exports,
+    helperModule,
+  );
+  const { composerModelReady } = helperModule.exports;
+  const expression = composer.match(/const providerReady =\s*([\s\S]*?);/)[1];
+  const evaluateReady = new Function("isGenerationModel", "generationCandidates", "settings", "provider", "modelId", `return ${expression}`);
   const ready = (nativeSession, activeSessionSummary, provider, modelId, settings) =>
-    evaluateReady(isImageGenerationModel, imageGenerationBindings(settings?.imageGenerationModels, settings?.imageGeneration), settings, nativeSession, activeSessionSummary, provider, modelId);
+    composerModelReady(
+      activeSessionSummary,
+      nativeSession,
+      evaluateReady(isImageGenerationModel, imageGenerationBindings(settings?.imageGenerationModels, settings?.imageGeneration), settings, provider, modelId),
+    );
   assert.equal(ready(true, { capabilities: { canPrompt: true } }, undefined, undefined), true);
   assert.equal(ready(true, { capabilities: { canPrompt: false } }, { enabled: true, hasSecret: true }, "model"), false);
   assert.equal(ready(true, {}, undefined, undefined), false);
   assert.equal(ready(false, {}, undefined, undefined), false);
   assert.equal(ready(false, {}, { enabled: true, hasSecret: false }, "model"), false);
   assert.equal(ready(false, {}, { enabled: true, hasSecret: true }, "model"), true);
+  assert.equal(ready(false, { source: "codex" }, undefined, undefined), true);
   const settings = { imageGeneration: { providerId: "images", modelId: "model" } };
   const imageProvider = { id: "images", enabled: true, hasSecret: true };
   assert.equal(ready(false, {}, imageProvider, "model", settings), false);
@@ -174,7 +194,6 @@ test("native model readiness never depends on a Desktop provider but read-only f
   assert.equal(ready(true, { capabilities: { canPrompt: true } }, imageProvider, "model", settings), true);
   assert.equal(ready(true, { capabilities: { canPrompt: false } }, imageProvider, "model", settings), false);
 });
-
 
 test("unknown or delayed durable acknowledgements never insert a duplicate renderer row", () => {
   const rows = [user("durable")];
@@ -419,10 +438,10 @@ const queueSlice = await read("../src/stores/slices/queue-slice.ts");
 
 test("a running native side-chat send fails before the Desktop queue", () => {
   const guard = queueSlice.slice(
-    queueSlice.indexOf("?.source ==="),
+    queueSlice.indexOf("const runningSource"),
     queueSlice.indexOf("const accepted = await get().enqueuePrompt"),
   );
-  assert.match(guard, /"pi-native"/);
+  assert.match(guard, /runningSource === "pi-native"/);
   assert.match(guard, /showToast\(i18n\.t\("chat\.nativeSessionBusy"\)/);
   assert.match(guard, /return false/);
 });

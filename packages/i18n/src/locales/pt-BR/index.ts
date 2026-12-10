@@ -2742,6 +2742,7 @@ export const ptBR = {
     open: "Abrir projeto",
     openFolder: "Abrir pasta",
     newIsolatedTask: "Nova tarefa isolada",
+    newCodexTask: "Nova tarefa do Codex",
     none: "Sem projeto",
     clear: "Limpar projeto",
     title: "Projetos",

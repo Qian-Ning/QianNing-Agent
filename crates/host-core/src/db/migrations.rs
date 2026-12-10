@@ -1187,4 +1187,6 @@ pub(crate) use session_grants_schema::{migrate_v26_to_v27, migrate_v26_to_v27_tx
 
 #[path = "session_worktree_schema.rs"]
 mod session_worktree_schema;
-pub(crate) use session_worktree_schema::{migrate_v27_to_v28, migrate_v27_to_v28_tx};
+pub(crate) use session_worktree_schema::{
+    migrate_v27_to_v28, migrate_v27_to_v28_tx, migrate_v28_to_v29, migrate_v28_to_v29_tx,
+};

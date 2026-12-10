@@ -15,7 +15,7 @@ import type { PlanningState } from "./plans.js";
  *   over RACP-WS. The renderer treats it exactly like a `desktop` session apart
  *   from a display badge; the local/remote split is resolved in Electron main.
  */
-export type SessionSource = "desktop" | "pi-native" | "remote";
+export type SessionSource = "desktop" | "pi-native" | "remote" | "codex";
 
 export type SessionCapabilities = {
   canPrompt: boolean;

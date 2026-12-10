@@ -38,6 +38,7 @@ export type PersistSessionOptions = {
   projectPath?: string | null;
   worktree?: boolean;
   worktreeBase?: string;
+  source?: "codex";
   draftConfiguration?: DraftSessionConfiguration | null;
 };
 
@@ -322,6 +323,7 @@ export function createSessionCoordination({
         projectPath: projectPath ?? undefined,
         worktree: options.worktree === true,
         worktreeBase: options.worktreeBase,
+        source: options.source,
       });
     } catch (error) {
       if (previousSessionId && runtime.navigationIntentIsCurrent(active)) {

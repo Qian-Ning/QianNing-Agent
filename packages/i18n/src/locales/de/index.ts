@@ -2779,6 +2779,7 @@ sklm: {
     "open": "Projekt öffnen",
     "openFolder": "Ordner öffnen",
     "newIsolatedTask": "Neue isolierte Aufgabe",
+    "newCodexTask": "Neue Codex-Aufgabe",
     "none": "Kein Projekt",
     "clear": "Projekt löschen",
     "title": "Projekte",

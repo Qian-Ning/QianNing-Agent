@@ -646,6 +646,12 @@ export const api = {
     invoke<{ session: SessionSummary }>(IPC.invoke.sessionCreate, input ?? {}).then(
       (result) => ({ ...result, session: normalizeSession(result.session) }),
     ),
+  promptCodex: (input: {
+    sessionId: string;
+    content: string;
+    messageId?: string;
+  }) =>
+    invoke<{ session: SessionDetail }>(IPC.invoke.codexPrompt, input),
   worktreeStatus: (sessionId: string) =>
     invoke<{ worktree: WorktreeStatus }>(IPC.invoke.worktreeStatus, { sessionId }).then(
       (result) => result.worktree,

@@ -1,5 +1,7 @@
 use super::*;
 
+#[path = "session_codex_tests.rs"]
+mod session_codex_tests;
 #[path = "session_worktree_tests.rs"]
 mod session_worktree_tests;
 
