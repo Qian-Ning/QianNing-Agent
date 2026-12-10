@@ -278,12 +278,21 @@ function parseCodexUsage(value: unknown): CodexUsage | undefined {
   };
 }
 
+function supportedCodexVersion(version: string | undefined): boolean {
+  const match = version?.match(/(\d+)\.(\d+)\.(\d+)/);
+  if (!match) return false;
+  const major = Number(match[1]);
+  const minor = Number(match[2]);
+  return major > 0 || minor >= 100;
+}
+
 /** Run one read-only Codex turn in `cwd`; no stdin and no file edits. */
 export async function runCodexReview(
   cwd: string,
   prompt: string,
   threadId?: string,
   runId?: string,
+  onText?: (text: string) => void,
 ): Promise<CodexReview> {
   const trimmed = prompt.trim();
   if (!trimmed) throw new Error("a Codex review prompt is required");
@@ -292,6 +301,11 @@ export async function runCodexReview(
   }
   const executable = await findExecutable("codex");
   if (!executable) throw new Error("Codex is not installed or not on PATH");
+  const descriptor = DESCRIPTORS.find((item) => item.id === "codex");
+  const probe = descriptor ? await probeAdapter(descriptor) : undefined;
+  if (!probe?.available || !supportedCodexVersion(probe.version)) {
+    throw new Error("Codex version is not supported; update Codex and retry");
+  }
   const directory = await stat(cwd).catch(() => undefined);
   if (!directory?.isDirectory()) throw new Error("Codex review directory is missing");
 
@@ -331,12 +345,13 @@ export async function runCodexReview(
       }
       const item = event?.item;
       if (
-        event?.type === "item.completed" &&
+        (event?.type === "item.updated" || event?.type === "item.completed") &&
         (item?.type === "agent_message" || item?.type === "assistant_message") &&
         typeof item.text === "string"
       ) {
-        output = output ? `${output}\n\n${item.text.trim()}` : item.text.trim();
+        output = item.text.trim();
         if (output.length > CODEX_OUTPUT_LIMIT) output = output.slice(0, CODEX_OUTPUT_LIMIT);
+        onText?.(output);
       }
       if (event?.type === "turn.completed") {
         usage = parseCodexUsage(event.usage);

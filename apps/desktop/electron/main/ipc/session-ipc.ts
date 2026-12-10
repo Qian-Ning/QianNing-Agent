@@ -268,10 +268,13 @@ function registerWorktreeIpc(
       sessionId?: unknown;
       content?: unknown;
       messageId?: unknown;
+      assistantMessageId?: unknown;
     };
     const sessionId = typeof request.sessionId === "string" ? request.sessionId : "";
     const content = typeof request.content === "string" ? request.content.trim() : "";
     const messageId = typeof request.messageId === "string" ? request.messageId : undefined;
+    const assistantMessageId =
+      typeof request.assistantMessageId === "string" ? request.assistantMessageId : undefined;
     if (!sessionId) throw new Error("sessionId is required");
     if (!content) throw new Error("a Codex prompt is required");
     if (content.length > 8_000) throw new Error("Codex prompt is too long");
@@ -291,6 +294,7 @@ function registerWorktreeIpc(
       prompt: content,
       threadId: thread.threadId ?? undefined,
       runId: sessionId,
+      assistantMessageId,
     })) as {
       ok?: boolean;
       output?: string;
@@ -312,6 +316,7 @@ function registerWorktreeIpc(
       userContent: content,
       assistantContent: result.output,
       userMessageId: messageId,
+      assistantMessageId,
       threadId: result.threadId,
       usage: result.usage,
     })) as { session?: unknown };

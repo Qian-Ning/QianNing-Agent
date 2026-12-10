@@ -99,9 +99,12 @@ cannot safely resume. This record rejects that shortcut.
     through the same read-only adapter, then the user row and answer are written
     as ordinary host messages, so the normal transcript, search, export, and
     session lifecycle apply. A failed run writes no assistant row. Stop kills
-    the child process through the sidecar, and `turn.completed` usage is stored
-    on the assistant row. This is still one-shot per prompt, not token
-    streaming; imported Codex sessions without a worktree are not accepted.
+    the child process through the sidecar, `turn.completed` usage is stored on
+    the assistant row, and `item.updated` text is projected through
+    `codex.event` while the run is in flight. The adapter requires a Codex
+    version it knows how to drive (0.100 or newer in the 0.x line). This is
+    still one prompt per turn; imported Codex sessions without a worktree are
+    not accepted.
 
 ## Consequences
 
