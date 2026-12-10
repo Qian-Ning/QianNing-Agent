@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.14.0",
+    date: "2026-12-10",
+    highlights: [
+      "Codex is now a first-class session runtime: create a Codex task in a worktree, keep its thread across restarts, and see both sides of each turn in the normal transcript. Schema v29.",
+    ],
+  },
+  {
     version: "2.13.0",
     date: "2026-12-09",
     highlights: [
@@ -1317,6 +1324,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.14.0",
+    date: "2026-12-10",
+    highlights: [
+      "Codex 现在是一等会话运行时：在 worktree 里新建 Codex 任务，线程跨重启保留，每轮对话进入正常 transcript。Schema v29。",
+    ],
+  },
+  {
     version: "2.13.0",
     date: "2026-12-09",
     highlights: [
@@ -2603,6 +2617,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.14.0",
+    date: "2026-12-10",
+    highlights: [
+      "Codex 現在是一等會話執行環境：在 worktree 裡新增 Codex 任務，執行緒跨重啟保留，每輪對話進入正常 transcript。Schema v29。",
+    ],
+  },
   {
     version: "2.13.0",
     date: "2026-12-09",

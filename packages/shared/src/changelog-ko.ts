@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.14.0",
+    date: "2026-12-10",
+    highlights: [
+      "Codex가 이제 일급 세션 런타임입니다. worktree에서 Codex 작업을 만들고, 재시작 후에도 스레드를 유지하며, 각 턴의 양쪽 메시지를 일반 transcript에서 확인할 수 있습니다. 스키마 v29.",
+    ],
+  },
+  {
     version: "2.13.0",
     date: "2026-12-09",
     highlights: [

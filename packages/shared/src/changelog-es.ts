@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.14.0",
+    date: "2026-12-10",
+    highlights: [
+      "Codex ahora es un runtime de sesión de primera clase: crea una tarea Codex en un worktree, conserva el hilo entre reinicios y ve ambos lados de cada turno en el transcript normal. Schema v29.",
+    ],
+  },
+  {
     version: "2.13.0",
     date: "2026-12-09",
     highlights: [
