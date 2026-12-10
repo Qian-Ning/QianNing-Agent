@@ -2770,6 +2770,8 @@ sklm: {
     openFolder: "打开文件夹",
     newIsolatedTask: "新建隔离任务",
     newCodexTask: "新建 Codex 任务",
+    newClaudeTask: "新建 Claude Code 任务",
+    newOpenCodeTask: "新建 OpenCode 任务",
     none: "无项目",
     clear: "关闭项目",
     title: "项目",

@@ -38,7 +38,7 @@ export type PersistSessionOptions = {
   projectPath?: string | null;
   worktree?: boolean;
   worktreeBase?: string;
-  source?: "codex";
+  source?: "codex" | "claude-code" | "opencode";
   draftConfiguration?: DraftSessionConfiguration | null;
 };
 

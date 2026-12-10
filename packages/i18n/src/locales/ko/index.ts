@@ -2796,6 +2796,8 @@ sklm: {
     openFolder: "폴더 열기",
     newIsolatedTask: "새 격리 작업",
     newCodexTask: "새 Codex 작업",
+    newClaudeTask: "새 Claude Code 작업",
+    newOpenCodeTask: "새 OpenCode 작업",
     none: "프로젝트 없음",
     clear: "프로젝트 지우기",
     title: "프로젝트",

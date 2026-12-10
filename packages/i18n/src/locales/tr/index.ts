@@ -2786,6 +2786,8 @@ sklm: {
     openFolder: "Klasörü aç",
     newIsolatedTask: "Yeni yalıtılmış görev",
     newCodexTask: "Yeni Codex görevi",
+    newClaudeTask: "Yeni Claude Code görevi",
+    newOpenCodeTask: "Yeni OpenCode görevi",
     none: "Proje yok",
     clear: "Projeyi temizle",
     title: "Projeler",

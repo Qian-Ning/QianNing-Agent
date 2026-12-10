@@ -2780,6 +2780,8 @@ sklm: {
     "openFolder": "Abrir carpeta",
     "newIsolatedTask": "Nueva tarea aislada",
     "newCodexTask": "Nueva tarea de Codex",
+    "newClaudeTask": "Nueva tarea de Claude Code",
+    "newOpenCodeTask": "Nueva tarea de OpenCode",
     "none": "Sin proyecto",
     "clear": "Borrar proyecto",
     "title": "Proyectos",

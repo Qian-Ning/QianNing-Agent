@@ -234,7 +234,7 @@ function worktreeProjectMenuItem(
   newSession: (options?: {
     projectPath?: string | null;
     worktree?: boolean;
-    source?: "codex";
+    source?: "codex" | "claude-code" | "opencode";
   }) => Promise<void>,
   closeMenus: (restoreFocus?: boolean) => void,
 ) {
@@ -254,28 +254,31 @@ function worktreeProjectMenuItem(
   );
 }
 
-function codexProjectMenuItem(
+function externalProjectMenuItem(
   entry: ProjectEntry,
   t: (key: string, options?: { defaultValue?: string }) => string,
   newSession: (options?: {
     projectPath?: string | null;
     worktree?: boolean;
-    source?: "codex";
+    source?: "codex" | "claude-code" | "opencode";
   }) => Promise<void>,
   closeMenus: (restoreFocus?: boolean) => void,
+  source: "codex" | "claude-code" | "opencode",
+  labelKey: string,
+  label: string,
 ) {
   return (
     <button
       type="button"
       role="menuitem"
-      data-action="new-codex-task"
+      data-action={source === "codex" ? "new-codex-task" : `new-${source}-task`}
       onClick={() => {
         closeMenus(false);
-        void newSession({ projectPath: entry.path, worktree: true, source: "codex" });
+        void newSession({ projectPath: entry.path, worktree: true, source });
       }}
     >
       <IconCode size={14} />
-      {t("project.newCodexTask", { defaultValue: "New Codex task" })}
+      {t(labelKey, { defaultValue: label })}
     </button>
   );
 }
@@ -286,14 +289,16 @@ function projectRuntimeMenuItems(
   newSession: (options?: {
     projectPath?: string | null;
     worktree?: boolean;
-    source?: "codex";
+    source?: "codex" | "claude-code" | "opencode";
   }) => Promise<void>,
   closeMenus: (restoreFocus?: boolean) => void,
 ) {
   return (
     <>
       {worktreeProjectMenuItem(entry, t, newSession, closeMenus)}
-      {codexProjectMenuItem(entry, t, newSession, closeMenus)}
+      {externalProjectMenuItem(entry, t, newSession, closeMenus, "codex", "project.newCodexTask", "New Codex task")}
+      {externalProjectMenuItem(entry, t, newSession, closeMenus, "claude-code", "project.newClaudeTask", "New Claude Code task")}
+      {externalProjectMenuItem(entry, t, newSession, closeMenus, "opencode", "project.newOpenCodeTask", "New OpenCode task")}
     </>
   );
 }

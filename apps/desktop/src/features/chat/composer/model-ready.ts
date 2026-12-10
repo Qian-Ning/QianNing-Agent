@@ -6,7 +6,7 @@ export function composerModelReady(
   nativeSession: boolean,
   providerReady: boolean,
 ): boolean {
-  if (summary?.source === "codex") return Boolean(summary.worktree);
+  if (["codex", "claude-code", "opencode"].includes(summary?.source ?? "")) return Boolean(summary?.worktree);
   if (nativeSession) return summary?.capabilities?.canPrompt === true;
   return providerReady;
 }

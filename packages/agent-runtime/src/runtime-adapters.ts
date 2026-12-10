@@ -216,13 +216,15 @@ export type CodexReview = {
 };
 
 const activeCodexRuns = new Map<string, ReturnType<typeof spawn>>();
+const activeExternalRuns = new Map<string, ReturnType<typeof spawn>>();
 
 /** Kill one in-flight external turn. Returns false when it already settled. */
 export function cancelCodexReview(runId: string): boolean {
-  const child = activeCodexRuns.get(runId);
+  const child = activeCodexRuns.get(runId) ?? activeExternalRuns.get(runId);
   if (!child) return false;
   child.kill();
   activeCodexRuns.delete(runId);
+  activeExternalRuns.delete(runId);
   return true;
 }
 
@@ -304,6 +306,7 @@ export async function runClaudeReview(
   cwd: string,
   prompt: string,
   onText?: (text: string) => void,
+  runId?: string,
 ): Promise<CodexReview> {
   const trimmed = prompt.trim();
   if (!trimmed) throw new Error("a Claude review prompt is required");
@@ -319,6 +322,7 @@ export async function runClaudeReview(
       stdio: ["ignore", "pipe", "pipe"],
       env: process.env,
     });
+    if (runId) activeExternalRuns.set(runId, child);
     let pending = "";
     let output = "";
     let settled = false;
@@ -326,6 +330,7 @@ export async function runClaudeReview(
     const finish = (result: CodexReview) => {
       if (settled) return;
       settled = true;
+      if (runId) activeExternalRuns.delete(runId);
       if (timer) clearTimeout(timer);
       resolve(result);
     };
@@ -417,6 +422,7 @@ export async function runOpenCodeReview(
   prompt: string,
   threadId?: string,
   onText?: (text: string) => void,
+  runId?: string,
 ): Promise<CodexReview> {
   const trimmed = prompt.trim();
   if (!trimmed) throw new Error("an OpenCode review prompt is required");
@@ -435,6 +441,7 @@ export async function runOpenCodeReview(
       stdio: ["ignore", "pipe", "pipe"],
       env: process.env,
     });
+    if (runId) activeExternalRuns.set(runId, child);
     let pending = "";
     let output = "";
     let sessionId: string | undefined = threadId;
@@ -443,6 +450,7 @@ export async function runOpenCodeReview(
     const finish = (result: CodexReview) => {
       if (settled) return;
       settled = true;
+      if (runId) activeExternalRuns.delete(runId);
       if (timer) clearTimeout(timer);
       resolve(result);
     };

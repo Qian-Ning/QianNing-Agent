@@ -276,20 +276,24 @@ function registerWorktreeIpc(
     const assistantMessageId =
       typeof request.assistantMessageId === "string" ? request.assistantMessageId : undefined;
     if (!sessionId) throw new Error("sessionId is required");
-    if (!content) throw new Error("a Codex prompt is required");
-    if (content.length > 8_000) throw new Error("Codex prompt is too long");
+    if (!content) throw new Error("a prompt is required");
+    if (content.length > 8_000) throw new Error("prompt is too long");
     const detail = (await host.call("session.get", { id: sessionId })) as {
       session?: { summary?: { source?: string } };
     };
-    if (detail.session?.summary?.source !== "codex") {
-      throw new Error("session is not a Codex runtime session");
+    const source = detail.session?.summary?.source;
+    if (source !== "codex" && source !== "claude-code" && source !== "opencode") {
+      throw new Error("session is not an external runtime session");
     }
     const checkout = await worktreeCheckout(host, dataDir, { sessionId });
-    const thread = (await host.call("session.codexThread", { sessionId })) as {
-      threadId?: string | null;
-    };
+    const thread =
+      source === "codex"
+        ? ((await host.call("session.codexThread", { sessionId })) as {
+            threadId?: string | null;
+          })
+        : {};
     const result = (await sidecar.call("runtime.adapters.run", {
-      adapter: "codex",
+      adapter: source,
       cwd: checkout,
       prompt: content,
       threadId: thread.threadId ?? undefined,
@@ -308,8 +312,8 @@ function registerWorktreeIpc(
       };
       error?: string;
     };
-    if (!result.ok || !result.output || !result.threadId) {
-      throw new Error(result.error || "Codex did not return an answer");
+    if (!result.ok || !result.output) {
+      throw new Error(result.error || "the runtime did not return an answer");
     }
     const appended = (await host.call("session.appendCodexTurn", {
       sessionId,

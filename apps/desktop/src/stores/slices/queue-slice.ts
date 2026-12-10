@@ -23,6 +23,7 @@ import type {
   ComposerPrefill,
 } from "../../lib/composer-smart-stop";
 import { optimisticUserMessage } from "../../lib/session-transcript";
+import { isExternalSessionSource } from "../../lib/external-sources";
 import type { AppState } from "../app-state";
 import {
   type SessionRuntime,
@@ -68,7 +69,7 @@ function maybeRenameFromPrompt(
   });
 }
 
-async function sendCodexPrompt(
+async function sendExternalPrompt(
   set: StoreAccess["set"],
   runtime: SessionRuntime,
   sessionId: string,
@@ -508,7 +509,7 @@ export function createQueueSlice({
             }));
             return false;
           }
-          if (current?.source === "codex") return sendCodexPrompt(set, runtime, sessionId, content, optimisticMessage.id, startedIn, onAccepted);
+          if (isExternalSessionSource(current?.source)) return sendExternalPrompt(set, runtime, sessionId, content, optimisticMessage.id, startedIn, onAccepted);
           const submissionRecord = runtime.submittedComposerDrafts.get(startedIn);
           if (submissionRecord?.abortResolution && (await submissionRecord.abortResolution)) {
             runtime.submittedComposerDrafts.delete(startedIn);

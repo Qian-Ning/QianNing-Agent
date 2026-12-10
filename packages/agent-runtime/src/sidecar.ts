@@ -422,13 +422,15 @@ async function runRuntimeAdapter(params: Record<string, any>): Promise<unknown> 
   if (params.adapter === "claude-code") {
     const cwd = typeof params.cwd === "string" ? params.cwd : "";
     const prompt = typeof params.prompt === "string" ? params.prompt : "";
-    return runClaudeReview(cwd, prompt);
+    const runId = typeof params.runId === "string" ? params.runId : undefined;
+    return runClaudeReview(cwd, prompt, undefined, runId);
   }
   if (params.adapter === "opencode") {
     const cwd = typeof params.cwd === "string" ? params.cwd : "";
     const prompt = typeof params.prompt === "string" ? params.prompt : "";
     const threadId = typeof params.threadId === "string" ? params.threadId : undefined;
-    return runOpenCodeReview(cwd, prompt, threadId);
+    const runId = typeof params.runId === "string" ? params.runId : undefined;
+    return runOpenCodeReview(cwd, prompt, threadId, undefined, runId);
   }
   if (params.adapter !== "codex") throw new Error("unsupported runtime adapter");
   const cwd = typeof params.cwd === "string" ? params.cwd : "";

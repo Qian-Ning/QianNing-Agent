@@ -93,8 +93,9 @@ cannot safely resume. This record rejects that shortcut.
    streaming into chat, and transcript ownership beyond this sidecar file are
    still open decisions, not silently enabled by this slice.
 
-10. **Codex can also own a first-class session.** A session created with
-    `source = "codex"` requires a worktree and stores its opaque thread id in
+10. **External runtimes own first-class sessions.** A session created with
+    `source = "codex" | "claude-code" | "opencode"` requires a worktree and stores
+    its opaque thread id in
     `session_codex_threads` (schema v29). A prompt is run by the main process
     through the same read-only adapter, then the user row and answer are written
     as ordinary host messages, so the normal transcript, search, export, and
@@ -105,8 +106,9 @@ cannot safely resume. This record rejects that shortcut.
     version it knows how to drive (0.100 or newer in the 0.x line). This is
     still one prompt per turn; imported Codex sessions without a worktree are
     not accepted. Claude Code runs with `--permission-mode plan`; OpenCode runs
-    with `--agent plan`. Both are one-shot read-only review calls in this
-    stage, not first-class sessions.
+    with `--agent plan`. Claude, Codex and OpenCode sessions all use the same session
+    row, transcript tables, worktree lifecycle and project menu; the runtime
+    source on the session selects the adapter.
 
 ## Consequences
 

@@ -12,6 +12,7 @@ import {
   mergeLiveSessionMessages,
 } from "../../lib/session-transcript";
 import { optimisticUserMessage } from "../../lib/session-transcript";
+import { isExternalSessionSource } from "../../lib/external-sources";
 import {
   clampTranscriptForSummary,
   conversationPlainText,
@@ -543,9 +544,8 @@ export function createTranscriptSlice({
         }));
         return;
       }
-      if (stateBeforeAbort.sessions.find((session) => session.id === sessionId)?.source === "codex") return abortCodexSession(sessionId, set, runtime);
-      const submittedDraft = runtime.submittedComposerDrafts.get(sessionId);
-      const preserveSteering = stateBeforeAbort.messages
+      if (isExternalSessionSource(stateBeforeAbort.sessions.find((session) => session.id === sessionId)?.source)) return abortCodexSession(sessionId, set, runtime);
+      const submittedDraft = runtime.submittedComposerDrafts.get(sessionId); const preserveSteering = stateBeforeAbort.messages
         .slice(submittedDraft?.messageCountBeforeSend ?? 0)
         .findLast((message) => message.role === "user")?.steering;
       const stoppedAtMs = Date.now();

@@ -35,17 +35,20 @@ pub(super) async fn handle(
                 .get("worktree")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
-            if source.as_deref().is_some_and(|value| value != "codex") {
+            if source
+                .as_deref()
+                .is_some_and(|value| !crate::codex_sessions::EXTERNAL_SOURCES.contains(&value))
+            {
                 return Err(rpc_err(
                     1005,
                     "unsupported session runtime",
                     "INVALID_PARAMS",
                 ));
             }
-            if source.as_deref() == Some("codex") && !worktree {
+            if source.is_some() && !worktree {
                 return Err(rpc_err(
                     1005,
-                    "a Codex session needs a worktree",
+                    "an external session needs a worktree",
                     "INVALID_PARAMS",
                 ));
             }
@@ -134,10 +137,7 @@ pub(super) async fn handle(
                 .get("assistantContent")
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| rpc_err(1005, "assistantContent is required", "INVALID_PARAMS"))?;
-            let thread_id = params
-                .get("threadId")
-                .and_then(|v| v.as_str())
-                .ok_or_else(|| rpc_err(1005, "threadId is required", "INVALID_PARAMS"))?;
+            let thread_id = params.get("threadId").and_then(|v| v.as_str());
             let user_message_id = params.get("userMessageId").and_then(|v| v.as_str());
             let assistant_message_id = params.get("assistantMessageId").and_then(|v| v.as_str());
             let usage = params
