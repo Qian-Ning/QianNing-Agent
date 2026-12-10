@@ -3918,6 +3918,7 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     mergeNoFf: "Merge commit (--no-ff)",
     apply: "Apply without commit",
     applying: "Applying…",
+    conflictHint: "The checkout is preserved. Resolve the conflict there, then retry; the project is left untouched when apply stops.",
     codexReview: "Codex review",
     codexReviewHint: "Runs Codex read-only in this checkout. It cannot edit files.",
 

@@ -69,6 +69,7 @@ mod user_skills;
 mod user_subagents;
 mod workspace;
 mod worktree;
+mod worktree_apply;
 
 use std::sync::Arc;
 use tokio::sync::Mutex;

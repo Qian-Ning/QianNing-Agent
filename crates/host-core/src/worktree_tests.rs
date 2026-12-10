@@ -398,3 +398,9 @@ fn worktree_discard_removes_the_checkout_and_branch() {
     assert!(!Path::new(&worktree.path).exists());
     assert!(!git_ok(&project, &["rev-parse", "--verify", &worktree.branch]).unwrap());
 }
+
+#[test]
+fn apply_conflict_message_names_the_path() {
+    let stderr = "error: patch failed: README.md:1\nerror: README.md: patch does not apply\n";
+    assert_eq!(apply_conflict_files(stderr), "README.md");
+}

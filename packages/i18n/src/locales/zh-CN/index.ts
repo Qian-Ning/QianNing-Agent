@@ -3867,6 +3867,7 @@ sklm: {
     mergeNoFf: "合并提交（--no-ff）",
     apply: "应用但不提交",
     applying: "正在应用…",
+    conflictHint: "checkout 会保留。在那里解决冲突后重试；apply 中止时项目不会被写入。",
     codexReview: "Codex 审阅",
     codexReviewHint: "在此 checkout 中以只读方式运行 Codex，不会修改文件。",
 

@@ -66,7 +66,9 @@ path-level, not a sandbox; this record fixes that boundary explicitly.
    temporary index, checks it against the project, applies it, and leaves the
    result uncommitted. It refuses when the project is dirty or has moved, so a
    partial apply cannot happen. A conflict in the project aborts the merge and
-   leaves the worktree intact;
+   leaves the worktree intact; the dialog names the conflicted files and keeps
+   an "open checkout" action next to the error so the user can resolve them
+   there and retry;
    the project working tree is restored. The v1 UI offers the squash and
    `--no-ff` styles plus an on-demand, capped unified diff; apply-without-commit
    remains a follow-up. The dialog can also run one read-only Codex review of
