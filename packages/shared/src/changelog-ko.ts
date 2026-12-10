@@ -2,6 +2,15 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.15.0",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code와 OpenCode가 이제 Codex와 같은 worktree 일급 세션으로 실행되며 transcript, 검색, 내보내기, Stop을 공유합니다.",
+      "Codex 응답이 턴 실행 중 transcript로 스트리밍되고, 어댑터는 지원하지 않는 CLI 버전을 거부합니다.",
+      "Worktree 변경을 커밋 없이 프로젝트에 적용할 수 있으며, 충돌 시 파일을 알려주고 checkout을 유지합니다.",
+    ],
+  },
+  {
     version: "2.14.0",
     date: "2026-12-10",
     highlights: [

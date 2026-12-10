@@ -30,6 +30,15 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.15.0",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code and OpenCode can now run as first-class worktree sessions alongside Codex, with the same transcript, search, export and stop behavior.",
+      "Codex replies stream into the transcript while the turn runs, and the adapter refuses unsupported CLI versions.",
+      "Worktrees can apply their changes to the project without committing; conflicts name the files and keep the checkout ready to fix.",
+    ],
+  },
+  {
     version: "2.14.0",
     date: "2026-12-10",
     highlights: [
@@ -1324,6 +1333,15 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.15.0",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code 与 OpenCode 现在可以和 Codex 一样作为 worktree 内的一等会话运行，共用同一套 transcript、搜索、导出与 Stop 行为。",
+      "Codex 回复在运行过程中流式进入 transcript，适配器会拒绝不受支持的 CLI 版本。",
+      "Worktree 可以把改动应用到项目但不提交；冲突会列出文件，并保留 checkout 以便修复。",
+    ],
+  },
+  {
     version: "2.14.0",
     date: "2026-12-10",
     highlights: [
@@ -2617,6 +2635,15 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.15.0",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code 與 OpenCode 現在可以和 Codex 一樣作為 worktree 內的一等會話執行，共用同一套 transcript、搜尋、匯出與 Stop 行為。",
+      "Codex 回覆在執行過程中串流進入 transcript，適配器會拒絕不支援的 CLI 版本。",
+      "Worktree 可以把變更套用到專案但不提交；衝突會列出檔案，並保留 checkout 以便修復。",
+    ],
+  },
   {
     version: "2.14.0",
     date: "2026-12-10",
