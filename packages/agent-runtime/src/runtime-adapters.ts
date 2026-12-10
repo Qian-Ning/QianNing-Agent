@@ -262,6 +262,243 @@ function codexCommand(
   return { file: executable, args: codexArgs(cwd, prompt, threadId) };
 }
 
+function claudeArgs(cwd: string, prompt: string): string[] {
+  return [
+    "-p",
+    prompt,
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--permission-mode",
+    "plan",
+  ];
+}
+
+function claudeCommand(executable: string, cwd: string, prompt: string): { file: string; args: string[] } {
+  if (process.platform === "win32" && /\.(cmd|bat)$/i.test(executable)) {
+    return {
+      file: process.env.ComSpec || "cmd.exe",
+      args: [
+        "/d",
+        "/s",
+        "/c",
+        "call",
+        quoteCmdArg(executable),
+        ...claudeArgs(cwd, prompt).map(quoteCmdArg),
+      ],
+    };
+  }
+  return { file: executable, args: claudeArgs(cwd, prompt) };
+}
+
+function claudeText(event: any): string | undefined {
+  if (event?.type !== "assistant" || !Array.isArray(event.message?.content)) return undefined;
+  const parts = event.message.content
+    .filter((part: any) => part?.type === "text" && typeof part.text === "string")
+    .map((part: any) => part.text);
+  return parts.length ? parts.join("") : undefined;
+}
+
+/** Run one read-only Claude Code review in `cwd`; plan mode cannot write files. */
+export async function runClaudeReview(
+  cwd: string,
+  prompt: string,
+  onText?: (text: string) => void,
+): Promise<CodexReview> {
+  const trimmed = prompt.trim();
+  if (!trimmed) throw new Error("a Claude review prompt is required");
+  const executable = await findExecutable("claude");
+  if (!executable) throw new Error("Claude Code is not installed or not on PATH");
+  const directory = await stat(cwd).catch(() => undefined);
+  if (!directory?.isDirectory()) throw new Error("Claude review directory is missing");
+  const { file, args } = claudeCommand(executable, cwd, trimmed);
+  return new Promise((resolve) => {
+    const child = spawn(file, args, {
+      cwd,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+      env: process.env,
+    });
+    let pending = "";
+    let output = "";
+    let settled = false;
+    let timer: NodeJS.Timeout | undefined;
+    const finish = (result: CodexReview) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      resolve(result);
+    };
+    const consume = (line: string) => {
+      if (!line.trim()) return;
+      let event: any;
+      try {
+        event = JSON.parse(line);
+      } catch {
+        return;
+      }
+      if (event?.type === "result" && typeof event.result === "string") {
+        output = event.result.trim();
+        if (output.length > CODEX_OUTPUT_LIMIT) output = output.slice(0, CODEX_OUTPUT_LIMIT);
+        onText?.(output);
+      } else {
+        const text = claudeText(event);
+        if (text) {
+          output = text.trim();
+          if (output.length > CODEX_OUTPUT_LIMIT) output = output.slice(0, CODEX_OUTPUT_LIMIT);
+          onText?.(output);
+        }
+      }
+      if (event?.type === "error" && typeof event.message === "string") {
+        finish({ ok: false, output, error: event.message });
+      }
+    };
+    const collect = (chunk: Buffer) => {
+      if (settled) return;
+      pending += chunk.toString("utf8");
+      const lines = pending.split(/\r?\n/);
+      pending = lines.pop() ?? "";
+      for (const line of lines) consume(line);
+    };
+    timer = setTimeout(() => {
+      child.kill();
+      finish({ ok: false, output, error: "Claude review timed out" });
+    }, CODEX_TIMEOUT_MS);
+    child.stdout?.on("data", collect);
+    child.stderr?.on("data", collect);
+    child.on("error", (error) => finish({ ok: false, output, error: error.message }));
+    child.on("close", (code) => {
+      if (pending) consume(pending);
+      if (code !== 0) {
+        finish({ ok: false, output, error: `Claude exited with code ${code ?? "unknown"}` });
+        return;
+      }
+      if (!output) {
+        finish({ ok: false, output, error: "Claude finished without an assistant message" });
+        return;
+      }
+      finish({ ok: true, output });
+    });
+  });
+}
+
+function opencodeArgs(cwd: string, prompt: string, threadId?: string): string[] {
+  const args = ["run", "--format", "json", "--agent", "plan"];
+  if (threadId) args.push("--session", threadId);
+  args.push(prompt);
+  return args;
+}
+
+function opencodeCommand(
+  executable: string,
+  cwd: string,
+  prompt: string,
+  threadId?: string,
+): { file: string; args: string[] } {
+  if (process.platform === "win32" && /\.(cmd|bat)$/i.test(executable)) {
+    return {
+      file: process.env.ComSpec || "cmd.exe",
+      args: [
+        "/d",
+        "/s",
+        "/c",
+        "call",
+        quoteCmdArg(executable),
+        ...opencodeArgs(cwd, prompt, threadId).map(quoteCmdArg),
+      ],
+    };
+  }
+  return { file: executable, args: opencodeArgs(cwd, prompt, threadId) };
+}
+
+/** Run one plan-agent OpenCode turn in `cwd`; no stdin and no file edits. */
+export async function runOpenCodeReview(
+  cwd: string,
+  prompt: string,
+  threadId?: string,
+  onText?: (text: string) => void,
+): Promise<CodexReview> {
+  const trimmed = prompt.trim();
+  if (!trimmed) throw new Error("an OpenCode review prompt is required");
+  if (threadId && !/^[A-Za-z0-9_-]{1,128}$/.test(threadId)) {
+    throw new Error("invalid OpenCode session id");
+  }
+  const executable = await findExecutable("opencode");
+  if (!executable) throw new Error("OpenCode is not installed or not on PATH");
+  const directory = await stat(cwd).catch(() => undefined);
+  if (!directory?.isDirectory()) throw new Error("OpenCode review directory is missing");
+  const { file, args } = opencodeCommand(executable, cwd, trimmed, threadId);
+  return new Promise((resolve) => {
+    const child = spawn(file, args, {
+      cwd,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+      env: process.env,
+    });
+    let pending = "";
+    let output = "";
+    let sessionId: string | undefined = threadId;
+    let settled = false;
+    let timer: NodeJS.Timeout | undefined;
+    const finish = (result: CodexReview) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      resolve(result);
+    };
+    const consume = (line: string) => {
+      if (!line.trim()) return;
+      let event: any;
+      try {
+        event = JSON.parse(line);
+      } catch {
+        return;
+      }
+      if (typeof event?.sessionID === "string") sessionId = event.sessionID;
+      if (event?.type === "text" && typeof event.text === "string") {
+        output += event.text;
+        if (output.length > CODEX_OUTPUT_LIMIT) output = output.slice(0, CODEX_OUTPUT_LIMIT);
+        onText?.(output);
+      }
+      if (event?.type === "error") {
+        const message =
+          typeof event.error === "string"
+            ? event.error
+            : typeof event.error?.message === "string"
+              ? event.error.message
+              : "OpenCode returned an error";
+        finish({ ok: false, output, threadId: sessionId, error: message });
+      }
+    };
+    const collect = (chunk: Buffer) => {
+      if (settled) return;
+      pending += chunk.toString("utf8");
+      const lines = pending.split(/\r?\n/);
+      pending = lines.pop() ?? "";
+      for (const line of lines) consume(line);
+    };
+    timer = setTimeout(() => {
+      child.kill();
+      finish({ ok: false, output, threadId: sessionId, error: "OpenCode review timed out" });
+    }, CODEX_TIMEOUT_MS);
+    child.stdout?.on("data", collect);
+    child.stderr?.on("data", collect);
+    child.on("error", (error) => finish({ ok: false, output, threadId: sessionId, error: error.message }));
+    child.on("close", (code) => {
+      if (pending) consume(pending);
+      if (code !== 0) {
+        finish({ ok: false, output, threadId: sessionId, error: `OpenCode exited with code ${code ?? "unknown"}` });
+        return;
+      }
+      if (!output.trim()) {
+        finish({ ok: false, output, threadId: sessionId, error: "OpenCode finished without text" });
+        return;
+      }
+      finish({ ok: true, output: output.trim(), threadId: sessionId });
+    });
+  });
+}
+
 function parseCodexUsage(value: unknown): CodexUsage | undefined {
   if (!value || typeof value !== "object") return undefined;
   const raw = value as Record<string, unknown>;

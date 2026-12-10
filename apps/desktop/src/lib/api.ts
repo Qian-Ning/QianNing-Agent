@@ -681,6 +681,10 @@ export const api = {
       prompt,
       threadId,
     }),
+  reviewWorktreeWithOpenCode: (sessionId: string) =>
+    invoke<RuntimeCodexReview>(IPC.invoke.worktreeOpenCodeReview, { sessionId }),
+  reviewWorktreeWithClaude: (sessionId: string) =>
+    invoke<RuntimeCodexReview>(IPC.invoke.worktreeClaudeReview, { sessionId }),
   codexReviewHistory: (sessionId: string) =>
     invoke<CodexReviewHistory>(IPC.invoke.worktreeCodexHistory, { sessionId }),
   clearCodexReviewHistory: (sessionId: string) =>

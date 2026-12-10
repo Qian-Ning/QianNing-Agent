@@ -26,7 +26,13 @@ import {
 } from "./sidecar-config.js";
 import { applyNodeNetworkProxy } from "./node-proxy.js";
 import { NATIVE_PI_SESSION_PREFIX, nativePiService } from "./native-pi-session.js";
-import { cancelCodexReview, listRuntimeAdapters, runCodexReview } from "./runtime-adapters.js";
+import {
+  cancelCodexReview,
+  listRuntimeAdapters,
+  runClaudeReview,
+  runCodexReview,
+  runOpenCodeReview,
+} from "./runtime-adapters.js";
 import {
   isCommandShellOption,
   normalizeMode,
@@ -412,6 +418,17 @@ async function runRuntimeAdapter(params: Record<string, any>): Promise<unknown> 
   if (params.cancel === true) {
     const runId = typeof params.runId === "string" ? params.runId : "";
     return { cancelled: runId ? cancelCodexReview(runId) : false };
+  }
+  if (params.adapter === "claude-code") {
+    const cwd = typeof params.cwd === "string" ? params.cwd : "";
+    const prompt = typeof params.prompt === "string" ? params.prompt : "";
+    return runClaudeReview(cwd, prompt);
+  }
+  if (params.adapter === "opencode") {
+    const cwd = typeof params.cwd === "string" ? params.cwd : "";
+    const prompt = typeof params.prompt === "string" ? params.prompt : "";
+    const threadId = typeof params.threadId === "string" ? params.threadId : undefined;
+    return runOpenCodeReview(cwd, prompt, threadId);
   }
   if (params.adapter !== "codex") throw new Error("unsupported runtime adapter");
   const cwd = typeof params.cwd === "string" ? params.cwd : "";

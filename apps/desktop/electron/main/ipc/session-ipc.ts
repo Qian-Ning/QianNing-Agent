@@ -323,6 +323,32 @@ function registerWorktreeIpc(
     return { session: appended.session };
   });
   registerCodexCancel(invoke, getSidecar);
+  invoke(IPC.invoke.worktreeOpenCodeReview, async (input = {}) => {
+    const host = getHost();
+    const sidecar = getSidecar();
+    if (!host) throw new Error("host unavailable");
+    if (!sidecar) throw new Error("sidecar unavailable");
+    const checkout = await worktreeCheckout(host, dataDir, input);
+    return sidecar.call("runtime.adapters.run", {
+      adapter: "opencode",
+      cwd: checkout,
+      prompt:
+        "Review the uncommitted changes in this checkout. Do not edit files. List concrete problems, then a short verdict.",
+    });
+  });
+  invoke(IPC.invoke.worktreeClaudeReview, async (input = {}) => {
+    const host = getHost();
+    const sidecar = getSidecar();
+    if (!host) throw new Error("host unavailable");
+    if (!sidecar) throw new Error("sidecar unavailable");
+    const checkout = await worktreeCheckout(host, dataDir, input);
+    return sidecar.call("runtime.adapters.run", {
+      adapter: "claude-code",
+      cwd: checkout,
+      prompt:
+        "Review the uncommitted changes in this checkout. Do not edit files. List concrete problems, then a short verdict.",
+    });
+  });
   invoke(IPC.invoke.worktreeCodexReview, async (input = {}) => {
     const host = getHost();
     const sidecar = getSidecar();

@@ -6,6 +6,8 @@ import { useBlockingOverlay } from "../lib/blocking-overlay";
 import { portalToBody } from "../lib/portal-visibility";
 import { Button, Input, Select } from "./ui";
 import { CodexReviewPanel } from "./CodexReviewPanel";
+import { ClaudeReviewPanel } from "./ClaudeReviewPanel";
+import { OpenCodeReviewPanel } from "./OpenCodeReviewPanel";
 import { IconBranch, IconCheck, IconClose, IconTrash } from "./icons";
 
 function errorMessage(caught: unknown): string {
@@ -354,6 +356,8 @@ export function WorktreeDialog({
             </div>
             <MergeStyleField value={mergeMode} disabled={busy} onChange={setMergeMode} />
             <CodexReviewPanel sessionId={session.id} />
+            <ClaudeReviewPanel sessionId={session.id} />
+            <OpenCodeReviewPanel sessionId={session.id} />
 
             {blockedReason ? (
               <p className="project-delete-dialog-warning">

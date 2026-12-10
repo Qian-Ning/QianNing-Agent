@@ -6,7 +6,9 @@ import {
   findExecutable,
   listRuntimeAdapters,
   probeAdapter,
+  runClaudeReview,
   runCodexReview,
+  runOpenCodeReview,
   type RuntimeAdapterDescriptor,
 } from "./runtime-adapters.js";
 
@@ -139,5 +141,70 @@ describe("codex review", () => {
     await expect(runCodexReview(join(tmpdir(), "qn-codex-missing-dir"), "Review")).rejects.toThrow(
       /directory is missing|not installed/,
     );
+  });
+});
+
+describe("claude review", () => {
+  it("runs a plan-mode JSONL turn and returns the result", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "qn-claude-"));
+    const previous = process.env.PATH;
+    const script = process.platform === "win32" ? "claude.cmd" : "claude";
+    const file = join(directory, script);
+    const jsonl = [
+      '{"type":"system","subtype":"init","session_id":"claude-1"}',
+      '{"type":"assistant","message":{"content":[{"type":"text","text":"Claude review"}]}}',
+      '{"type":"result","result":"Claude review done."}',
+    ];
+    const body =
+      process.platform === "win32"
+        ? `@echo off\r\n${jsonl.map((line) => `echo ${line}`).join("\r\n")}\r\n`
+        : `#!/bin/sh\n${jsonl.map((line) => `echo '${line}'`).join("\n")}\n`;
+    try {
+      await writeFile(file, body);
+      await chmod(file, 0o755);
+      process.env.PATH = `${directory}${process.platform === "win32" ? ";" : ":"}${previous ?? ""}`;
+      const streamed: string[] = [];
+      const result = await runClaudeReview(directory, "Review the diff", (text) =>
+        streamed.push(text),
+      );
+      expect(result).toMatchObject({ ok: true, output: "Claude review done." });
+      expect(streamed).toContain("Claude review");
+    } finally {
+      process.env.PATH = previous;
+      await rm(directory, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("opencode review", () => {
+  it("runs a plan-agent JSONL turn and returns accumulated text", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "qn-opencode-"));
+    const previous = process.env.PATH;
+    const script = process.platform === "win32" ? "opencode.cmd" : "opencode";
+    const file = join(directory, script);
+    const jsonl = [
+      '{"type":"step_start","sessionID":"oc-1"}',
+      '{"type":"text","text":"Open"}',
+      '{"type":"text","text":"Code review."}',
+      '{"type":"step_finish","sessionID":"oc-1"}',
+    ];
+    const body =
+      process.platform === "win32"
+        ? `@echo off\r\n${jsonl.map((line) => `echo ${line}`).join("\r\n")}\r\n`
+        : `#!/bin/sh\n${jsonl.map((line) => `echo '${line}'`).join("\n")}\n`;
+    try {
+      await writeFile(file, body);
+      await chmod(file, 0o755);
+      process.env.PATH = `${directory}${process.platform === "win32" ? ";" : ":"}${previous ?? ""}`;
+      const result = await runOpenCodeReview(directory, "Review the diff");
+      expect(result).toMatchObject({
+        ok: true,
+        output: "OpenCode review.",
+        threadId: "oc-1",
+      });
+    } finally {
+      process.env.PATH = previous;
+      await rm(directory, { recursive: true, force: true });
+    }
   });
 });
