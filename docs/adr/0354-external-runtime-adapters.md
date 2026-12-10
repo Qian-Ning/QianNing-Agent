@@ -104,7 +104,9 @@ cannot safely resume. This record rejects that shortcut.
     `codex.event` while the run is in flight. The adapter requires a Codex
     version it knows how to drive (0.100 or newer in the 0.x line). This is
     still one prompt per turn; imported Codex sessions without a worktree are
-    not accepted.
+    not accepted. Claude Code runs with `--permission-mode plan`; OpenCode runs
+    with `--agent plan`. Both are one-shot read-only review calls in this
+    stage, not first-class sessions.
 
 ## Consequences
 
