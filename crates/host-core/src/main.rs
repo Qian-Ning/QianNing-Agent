@@ -2,6 +2,7 @@ mod activation;
 mod agent_capabilities;
 mod artifacts;
 mod audit;
+mod codex_sessions;
 mod computer;
 mod config_sync;
 mod connection;

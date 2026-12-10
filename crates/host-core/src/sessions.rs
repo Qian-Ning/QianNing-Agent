@@ -1148,7 +1148,7 @@ const SUMMARY_SELECT: &str =
             s.thinking_level, s.permission_mode, s.system_prompt, s.updated_at, s.created_at,
             s.owner,
             w.root, w.path, w.branch, w.base_branch, w.base_commit, w.state,
-            w.created_at, w.merged_at
+            w.created_at, w.merged_at, s.source
      FROM sessions s LEFT JOIN projects p ON p.id = s.project_id
      LEFT JOIN session_worktrees w ON w.session_id = s.id
      WHERE s.deleted_at IS NULL";
@@ -1356,10 +1356,15 @@ pub fn create_session_with_options(
         system_prompt,
         owner,
         worktree: created_worktree,
+        source: None,
         updated_at: ms_to_ts(now),
         created_at: ms_to_ts(now),
     })
 }
+
+pub use crate::codex_sessions::{
+    append_codex_turn, codex_thread_id, set_codex_thread, set_session_source,
+};
 
 /// Longest per-conversation system prompt accepted. Generous on purpose: the
 /// operator owns this text and the model applies its own context limit.
@@ -1836,6 +1841,7 @@ pub fn fork_session_through(
         system_prompt: source.summary.system_prompt,
         owner: None,
         worktree: None,
+        source: None,
         updated_at: created_at.clone(),
         created_at,
     };
@@ -5126,6 +5132,7 @@ mod tests {
             system_prompt: None,
             owner: None,
             worktree: None,
+            source: None,
             created_at: "2025-01-01T00:00:00Z".into(),
             updated_at: "2025-01-02T00:00:00Z".into(),
         };
@@ -5179,6 +5186,7 @@ mod tests {
             system_prompt: None,
             owner: None,
             worktree: None,
+            source: None,
             created_at: "2025-01-01T00:00:00Z".into(),
             updated_at: "2025-01-01T00:00:00Z".into(),
         };
@@ -5930,6 +5938,7 @@ mod tests {
             system_prompt: None,
             owner: None,
             worktree: None,
+            source: None,
             created_at: "2025-01-01T00:00:00Z".into(),
             updated_at: "2025-01-01T00:00:00Z".into(),
         };

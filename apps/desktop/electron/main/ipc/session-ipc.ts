@@ -246,6 +246,50 @@ function registerWorktreeIpc(
     if (!host) throw new Error("host unavailable");
     return host.call("worktree.forget", input);
   });
+  invoke(IPC.invoke.codexPrompt, async (input = {}) => {
+    const host = getHost();
+    const sidecar = getSidecar();
+    if (!host) throw new Error("host unavailable");
+    if (!sidecar) throw new Error("sidecar unavailable");
+    const request = input as {
+      sessionId?: unknown;
+      content?: unknown;
+      messageId?: unknown;
+    };
+    const sessionId = typeof request.sessionId === "string" ? request.sessionId : "";
+    const content = typeof request.content === "string" ? request.content.trim() : "";
+    const messageId = typeof request.messageId === "string" ? request.messageId : undefined;
+    if (!sessionId) throw new Error("sessionId is required");
+    if (!content) throw new Error("a Codex prompt is required");
+    if (content.length > 8_000) throw new Error("Codex prompt is too long");
+    const detail = (await host.call("session.get", { id: sessionId })) as {
+      session?: { summary?: { source?: string } };
+    };
+    if (detail.session?.summary?.source !== "codex") {
+      throw new Error("session is not a Codex runtime session");
+    }
+    const checkout = await worktreeCheckout(host, dataDir, { sessionId });
+    const thread = (await host.call("session.codexThread", { sessionId })) as {
+      threadId?: string | null;
+    };
+    const result = (await sidecar.call("runtime.adapters.run", {
+      adapter: "codex",
+      cwd: checkout,
+      prompt: content,
+      threadId: thread.threadId ?? undefined,
+    })) as { ok?: boolean; output?: string; threadId?: string; error?: string };
+    if (!result.ok || !result.output || !result.threadId) {
+      throw new Error(result.error || "Codex did not return an answer");
+    }
+    const appended = (await host.call("session.appendCodexTurn", {
+      sessionId,
+      userContent: content,
+      assistantContent: result.output,
+      userMessageId: messageId,
+      threadId: result.threadId,
+    })) as { session?: unknown };
+    return { session: appended.session };
+  });
   invoke(IPC.invoke.worktreeCodexReview, async (input = {}) => {
     const host = getHost();
     const sidecar = getSidecar();

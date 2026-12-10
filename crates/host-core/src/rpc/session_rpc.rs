@@ -27,6 +27,28 @@ pub(super) async fn handle(
             let thinking_level = thinking_level_param(&params)?;
             let permission_parent = permission_parent_param(&params)?;
             let st = state.lock().await;
+            let source = params
+                .get("source")
+                .and_then(|v| v.as_str())
+                .map(str::to_string);
+            let worktree = params
+                .get("worktree")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            if source.as_deref().is_some_and(|value| value != "codex") {
+                return Err(rpc_err(
+                    1005,
+                    "unsupported session runtime",
+                    "INVALID_PARAMS",
+                ));
+            }
+            if source.as_deref() == Some("codex") && !worktree {
+                return Err(rpc_err(
+                    1005,
+                    "a Codex session needs a worktree",
+                    "INVALID_PARAMS",
+                ));
+            }
             let permission_mode = if let Some(parent_id) = permission_parent {
                 Some(
                     sessions::session_permission_mode(&st.db, &parent_id)
@@ -71,15 +93,60 @@ pub(super) async fn handle(
                         .get("owner")
                         .and_then(|v| v.as_str())
                         .map(str::to_string),
-                    worktree: params
-                        .get("worktree")
-                        .and_then(Value::as_bool)
-                        .unwrap_or(false),
+                    worktree,
                     worktree_base: params
                         .get("worktreeBase")
                         .and_then(|v| v.as_str())
                         .map(str::to_string),
                 },
+            )
+            .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?;
+            if let Some(source) = source {
+                sessions::set_session_source(&st.db, &session.id, &source)
+                    .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?;
+                let detail = sessions::get_session(&st.db, &session.id)
+                    .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?
+                    .ok_or_else(|| rpc_err(1006, "session not found", "NOT_FOUND"))?;
+                return Ok(json!({ "session": detail.summary }));
+            }
+            Ok(json!({ "session": session }))
+        }
+        "session.codexThread" => {
+            let session_id = params
+                .get("sessionId")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| rpc_err(1005, "sessionId is required", "INVALID_PARAMS"))?;
+            let st = state.lock().await;
+            let thread_id = sessions::codex_thread_id(&st.db, session_id)
+                .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?;
+            Ok(json!({ "threadId": thread_id }))
+        }
+        "session.appendCodexTurn" => {
+            let session_id = params
+                .get("sessionId")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| rpc_err(1005, "sessionId is required", "INVALID_PARAMS"))?;
+            let user_content = params
+                .get("userContent")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| rpc_err(1005, "userContent is required", "INVALID_PARAMS"))?;
+            let assistant_content = params
+                .get("assistantContent")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| rpc_err(1005, "assistantContent is required", "INVALID_PARAMS"))?;
+            let thread_id = params
+                .get("threadId")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| rpc_err(1005, "threadId is required", "INVALID_PARAMS"))?;
+            let user_message_id = params.get("userMessageId").and_then(|v| v.as_str());
+            let st = state.lock().await;
+            let session = sessions::append_codex_turn(
+                &st.db,
+                session_id,
+                user_content,
+                assistant_content,
+                user_message_id,
+                thread_id,
             )
             .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?;
             Ok(json!({ "session": session }))

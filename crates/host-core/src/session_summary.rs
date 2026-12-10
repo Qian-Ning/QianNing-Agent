@@ -42,6 +42,10 @@ pub struct SessionSummary {
     /// the session runs directly in `project_path`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub worktree: Option<crate::worktree::SessionWorktree>,
+    /// `desktop` is omitted by older hosts; `codex` marks a first-class
+    /// external-runtime session driven by the Codex CLI (ADR 0354).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source: Option<String>,
     pub updated_at: String,
     pub created_at: String,
 }
@@ -63,5 +67,6 @@ pub(crate) fn summary_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<Sess
         created_at: ms_to_ts(row.get(11)?),
         owner: row.get(12)?,
         worktree,
+        source: row.get(21)?,
     })
 }

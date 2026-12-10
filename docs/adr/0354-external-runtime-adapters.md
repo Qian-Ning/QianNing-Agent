@@ -1,6 +1,6 @@
 # ADR 0354: External agent runtime adapters
 
-- Status: Partially implemented (detection and one-shot Codex review)
+- Status: Partially implemented (detection, Codex review, Codex sessions)
 - Date: 2026-12-07
 - Deciders: QianNing Agent maintainers
 - Implementation: `runtime.adapters.list`, the Settings detection card, and `packages/agent-runtime/src/runtime-adapters.ts`
@@ -92,9 +92,19 @@ cannot safely resume. This record rejects that shortcut.
    streaming into chat, and transcript ownership beyond this sidecar file are
    still open decisions, not silently enabled by this slice.
 
+10. **Codex can also own a first-class session.** A session created with
+    `source = "codex"` requires a worktree and stores its opaque thread id in
+    `session_codex_threads` (schema v29). A prompt is run by the main process
+    through the same read-only adapter, then the user row and answer are written
+    as ordinary host messages, so the normal transcript, search, export, and
+    session lifecycle apply. A failed run writes no assistant row. This is
+    still one-shot per prompt, not streaming, and stop is not wired for an
+    external turn; imported Codex sessions without a worktree are not accepted.
+
 ## Consequences
 
-- No external runtime is enabled by this record. It defines the contract and
+- Codex can now be a first-class session as well as a dialog-local review;
+  other external runtimes are still detection-only. It defines the contract and
   the security boundary so the first implementation does not grow a second
   execution path through the renderer.
 - External sessions need worktree isolation before they can be useful; the

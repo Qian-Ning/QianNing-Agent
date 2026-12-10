@@ -76,6 +76,7 @@ import {
   IconServer,
   IconPalette,
   IconBranch,
+  IconCode,
   IconChartColumn,
   IconCheck,
   IconChevronDown,
@@ -230,7 +231,11 @@ function compareOptionalDate(
 function worktreeProjectMenuItem(
   entry: ProjectEntry,
   t: (key: string, options?: { defaultValue?: string }) => string,
-  newSession: (options?: { projectPath?: string | null; worktree?: boolean }) => Promise<void>,
+  newSession: (options?: {
+    projectPath?: string | null;
+    worktree?: boolean;
+    source?: "codex";
+  }) => Promise<void>,
   closeMenus: (restoreFocus?: boolean) => void,
 ) {
   return (
@@ -246,6 +251,50 @@ function worktreeProjectMenuItem(
       <IconBranch size={14} />
       {t("project.newIsolatedTask", { defaultValue: "New isolated task" })}
     </button>
+  );
+}
+
+function codexProjectMenuItem(
+  entry: ProjectEntry,
+  t: (key: string, options?: { defaultValue?: string }) => string,
+  newSession: (options?: {
+    projectPath?: string | null;
+    worktree?: boolean;
+    source?: "codex";
+  }) => Promise<void>,
+  closeMenus: (restoreFocus?: boolean) => void,
+) {
+  return (
+    <button
+      type="button"
+      role="menuitem"
+      data-action="new-codex-task"
+      onClick={() => {
+        closeMenus(false);
+        void newSession({ projectPath: entry.path, worktree: true, source: "codex" });
+      }}
+    >
+      <IconCode size={14} />
+      {t("project.newCodexTask", { defaultValue: "New Codex task" })}
+    </button>
+  );
+}
+
+function projectRuntimeMenuItems(
+  entry: ProjectEntry,
+  t: (key: string, options?: { defaultValue?: string }) => string,
+  newSession: (options?: {
+    projectPath?: string | null;
+    worktree?: boolean;
+    source?: "codex";
+  }) => Promise<void>,
+  closeMenus: (restoreFocus?: boolean) => void,
+) {
+  return (
+    <>
+      {worktreeProjectMenuItem(entry, t, newSession, closeMenus)}
+      {codexProjectMenuItem(entry, t, newSession, closeMenus)}
+    </>
   );
 }
 
@@ -2284,7 +2333,7 @@ export function Sidebar({
               <IconFolder size={14} />
               {t("project.openFolder", { defaultValue: "Open folder" })}
             </button>
-            {worktreeProjectMenuItem(entry, t, newSession, closeMenus)}
+            {projectRuntimeMenuItems(entry, t, newSession, closeMenus)}
             <button
               type="button"
               role="menuitem"

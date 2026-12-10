@@ -216,7 +216,7 @@ test("draft Composer thinking follows the exact model selected in its menu", () 
 test("new sessions default to the selected model binding's thinking level", () => {
   const materializeSource =
     sessionCoordinationSource.match(
-      /async function persistSessionAndSelect[\s\S]*?\n  }\n\n  async function materializeDraftSession/,
+      /async function persistSessionAndSelect[\s\S]*?\r?\n  }\r?\n\r?\n  async function materializeDraftSession/,
     )?.[0] ?? "";
   assert.ok(
     materializeSource.length > 0,

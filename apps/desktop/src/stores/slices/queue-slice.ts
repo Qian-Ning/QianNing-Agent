@@ -50,6 +50,52 @@ export type QueueSliceDependencies = StoreAccess & {
   materializeDraftSession: (intent?: number) => Promise<string | null>;
 };
 
+function maybeRenameFromPrompt(
+  session: { title?: string } | undefined,
+  sessionId: string,
+  content: string,
+  options: {
+    isDefault: (title?: string | null) => boolean;
+    fallbackTitle: (content: string, emptyTitle: string) => string;
+    untitled: () => string;
+    rename: (sessionId: string, title: string) => Promise<unknown>;
+  },
+): void {
+  if (!options.isDefault(session?.title)) return;
+  const nextTitle = options.fallbackTitle(content, options.untitled());
+  void options.rename(sessionId, nextTitle).catch(() => {
+    // Non-fatal title fallback.
+  });
+}
+
+async function sendCodexPrompt(
+  set: StoreAccess["set"],
+  runtime: SessionRuntime,
+  sessionId: string,
+  content: string,
+  messageId: string,
+  startedIn: string,
+  onAccepted?: (sessionId: string) => void,
+): Promise<boolean> {
+  const result = await api.promptCodex({ sessionId, content, messageId });
+  runtime.submittedComposerDrafts.delete(startedIn);
+  runtime.cacheSessionTranscript(
+    startedIn,
+    result.session.messages,
+    runtime.sessionHistoryCache.get(startedIn),
+  );
+  set((state) => ({
+    sessions: state.sessions.map((session) =>
+      session.id === startedIn ? result.session : session,
+    ),
+    ...(state.activeSessionId === startedIn ? { messages: result.session.messages } : {}),
+    isRunning: state.activeSessionId === startedIn ? false : state.isRunning,
+    runningSessions: { ...state.runningSessions, [startedIn]: false },
+  }));
+  onAccepted?.(startedIn);
+  return true;
+}
+
 export function createQueueSlice({
   get,
   set,
@@ -396,10 +442,10 @@ export function createQueueSlice({
           // Native Pi children have no Desktop prompt queue. Reject the send
           // here so the caller restores the draft instead of round-tripping a
           // queue item the backend refuses.
-          if (
-            get().sessions.find((session) => session.id === sessionId)?.source ===
-            "pi-native"
-          ) {
+          const runningSource = get().sessions.find(
+            (session) => session.id === sessionId,
+          )?.source;
+          if (runningSource === "pi-native") {
             get().showToast(i18n.t("chat.nativeSessionBusy"), { variant: "info" });
             return false;
           }
@@ -441,18 +487,12 @@ export function createQueueSlice({
         runtime.insertOptimisticUserMessage(startedIn, optimisticMessage);
         try {
           const current = get().sessions.find((session) => session.id === sessionId);
-          if (isDefaultSessionTitle(current?.title)) {
-            const nextTitle = promptFallbackSessionTitle(
-              content,
-              untitledTaskTitle(),
-            );
-            api
-              .renameSession(sessionId, nextTitle)
-              .then(() => get().refreshSessions())
-              .catch(() => {
-                // Non-fatal title fallback.
-              });
-          }
+          maybeRenameFromPrompt(current, sessionId, content, {
+            isDefault: isDefaultSessionTitle,
+            fallbackTitle: promptFallbackSessionTitle,
+            untitled: untitledTaskTitle,
+            rename: (id, title) => api.renameSession(id, title).then(() => get().refreshSessions()),
+          });
           if (get().pendingPlans[sessionId]?.status === "pending") {
             runtime.submittedComposerDrafts.delete(startedIn);
             runtime.retractOptimisticUserMessage(startedIn, optimisticMessage);
@@ -463,6 +503,7 @@ export function createQueueSlice({
             }));
             return false;
           }
+          if (current?.source === "codex") return sendCodexPrompt(set, runtime, sessionId, content, optimisticMessage.id, startedIn, onAccepted);
           const submissionRecord = runtime.submittedComposerDrafts.get(startedIn);
           if (submissionRecord?.abortResolution && (await submissionRecord.abortResolution)) {
             runtime.submittedComposerDrafts.delete(startedIn);

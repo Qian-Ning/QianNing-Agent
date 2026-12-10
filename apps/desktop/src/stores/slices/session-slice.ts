@@ -93,6 +93,7 @@ export type SessionSliceDependencies = StoreAccess & {
     projectPath?: string | null;
     worktree?: boolean;
     worktreeBase?: string;
+    source?: "codex";
     draftConfiguration?: DraftSessionConfiguration | null;
   }) => Promise<string | null>;
 };
@@ -480,7 +481,7 @@ export function createSessionSlice({
           ? options.projectPath ?? null
           : get().workspace?.path ?? null;
       const { worktree, worktreeBase } = resolveWorktreeForRequest(options, requestedProjectPath, get().projectMeta);
-      const scopeKey = runtime.newSessionScopeKey(requestedProjectPath) + worktreeScopeSuffix(worktree, worktreeBase);
+      const scopeKey = `${runtime.newSessionScopeKey(requestedProjectPath)}${worktreeScopeSuffix(worktree, worktreeBase)}${options?.source ? `:${options.source}` : ""}`;
       const pending = runtime.pendingNewSessionRequests.get(scopeKey);
       if (pending) { await pending; return; }
       const intent = runtime.beginNavigationIntent();
@@ -524,7 +525,7 @@ export function createSessionSlice({
         await persistSessionAndSelect({
           intent,
           projectPath: requestedProjectPath,
-          worktree, worktreeBase,
+          worktree, worktreeBase, source: options?.source,
           draftConfiguration: null,
         });
       })();
@@ -708,12 +709,14 @@ export function createSessionSlice({
 }
 
 function resolveWorktreeForRequest(
-  options: { worktree?: boolean; worktreeBase?: string } | undefined,
+  options: { worktree?: boolean; worktreeBase?: string; source?: "codex" } | undefined,
   path: string | null,
   meta: Record<string, ProjectMeta>,
 ): { worktree: boolean; worktreeBase?: string } {
   return {
-    worktree: options?.worktree ?? projectUsesWorktreeDefault(path ?? "", meta),
+    worktree:
+      options?.source === "codex" ||
+      (options?.worktree ?? projectUsesWorktreeDefault(path ?? "", meta)),
     worktreeBase: options?.worktreeBase ?? projectWorktreeBase(path ?? "", meta),
   };
 }

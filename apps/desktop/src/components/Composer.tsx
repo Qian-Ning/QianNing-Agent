@@ -55,6 +55,7 @@ import { useComposerAttachments } from "../features/chat/composer/hooks/useCompo
 import { useComposerDraft } from "../features/chat/composer/hooks/useComposerDraft";
 import { useComposerInputHistory } from "../features/chat/composer/hooks/useComposerInputHistory";
 import { useComposerSubmit } from "../features/chat/composer/hooks/useComposerSubmit";
+import { composerModelReady } from "../features/chat/composer/model-ready";
 import { ComposerImageAttachments } from "../features/chat/composer/ComposerImageAttachments";
 import { ComposerInput } from "../features/chat/composer/ComposerInput";
 import { useComposerModelMenu } from "../features/chat/composer/hooks/useComposerModelMenu";
@@ -251,7 +252,6 @@ export function Composer({
   const placeholderKey =
     placeholderKeys[placeholderIndex % placeholderKeys.length] ?? placeholderKeys[0];
   const placeholderText = t(placeholderKey);
-
   const textareaMetricsRef = useRef<{ lineHeight: number; verticalChrome: number } | null>(null);
   const appliedHeightRef = useRef<number | null>(null);
   const appliedOverflowRef = useRef<string | null>(null);
@@ -396,13 +396,13 @@ export function Composer({
     thinkingLevel,
     controlsBlocked,
   });
-  const modelReady = nativeSession
-    ? activeSessionSummary.capabilities?.canPrompt === true
-    : !!provider &&
-      provider.enabled &&
-      !!modelId &&
-      !isGenerationModel(generationCandidates, provider.id, modelId) &&
-      (provider.hasSecret || provider.authKind === "none");
+  const providerReady =
+    !!provider &&
+    provider.enabled &&
+    !!modelId &&
+    !isGenerationModel(generationCandidates, provider.id, modelId) &&
+    (provider.hasSecret || provider.authKind === "none");
+  const modelReady = composerModelReady(activeSessionSummary, nativeSession, providerReady);
   const enterToSend = settings?.enterToSend ?? true;
   const hasDraftContent = Boolean(value.trim() || activeFileReferences.length);
 

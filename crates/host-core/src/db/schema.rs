@@ -99,6 +99,15 @@ CREATE TABLE session_worktrees (
   merged_at   INTEGER
 );
 CREATE INDEX idx_session_worktrees_path ON session_worktrees(path);
+-- The external Codex thread bound to a first-class session (ADR 0354). The
+-- transcript stays in the session's normal JSONL/index; only the opaque Codex
+-- thread id lives here so a prompt can resume with `codex exec resume`.
+CREATE TABLE session_codex_threads (
+  session_id TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE,
+  thread_id  TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
 CREATE INDEX idx_sessions_updated ON sessions(updated_at DESC);
 CREATE INDEX idx_sessions_project ON sessions(project_id) WHERE project_id IS NOT NULL;
 CREATE INDEX idx_sessions_deleted ON sessions(deleted_at) WHERE deleted_at IS NOT NULL;

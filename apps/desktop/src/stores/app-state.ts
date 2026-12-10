@@ -208,7 +208,7 @@ export type AppState = {
     id: string,
     opts?: { record?: boolean } & NavigationOptions,
   ) => Promise<void>;
-  newSession: (options?: { projectPath?: string | null; worktree?: boolean; worktreeBase?: string }) => Promise<void>;
+  newSession: (options?: { projectPath?: string | null; worktree?: boolean; worktreeBase?: string; source?: "codex" }) => Promise<void>;
   forkSession: (id: string) => Promise<void>;
   forkAssistantMessage: (messageId: string) => Promise<void>;
   configureActiveSession: (config: {
