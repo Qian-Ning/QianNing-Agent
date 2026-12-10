@@ -181,8 +181,8 @@ export function createSidecarRuntime({
     }
   };
   const wireSidecar = (s: AgentSidecar) => {
-
   s.onNotification((method, params) => {
+    if (method === "codex.event") return sendToRenderer(IPC.event.agentMessage, params as AgentEventEnvelope);
     if (method === "native.agent.event") {
       // Native AgentSession already persisted the event to its canonical Pi
       // JSONL. It owns neither the Desktop outbox nor Host queue/turn state.

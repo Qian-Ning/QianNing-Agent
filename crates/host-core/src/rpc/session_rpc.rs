@@ -139,6 +139,7 @@ pub(super) async fn handle(
                 .and_then(|v| v.as_str())
                 .ok_or_else(|| rpc_err(1005, "threadId is required", "INVALID_PARAMS"))?;
             let user_message_id = params.get("userMessageId").and_then(|v| v.as_str());
+            let assistant_message_id = params.get("assistantMessageId").and_then(|v| v.as_str());
             let usage = params
                 .get("usage")
                 .cloned()
@@ -152,6 +153,7 @@ pub(super) async fn handle(
                 user_content,
                 assistant_content,
                 user_message_id,
+                assistant_message_id,
                 thread_id,
                 usage,
             )

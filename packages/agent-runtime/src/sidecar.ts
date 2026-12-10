@@ -418,7 +418,49 @@ async function runRuntimeAdapter(params: Record<string, any>): Promise<unknown> 
   const prompt = typeof params.prompt === "string" ? params.prompt : "";
   const threadId = typeof params.threadId === "string" ? params.threadId : undefined;
   const runId = typeof params.runId === "string" ? params.runId : undefined;
-  return runCodexReview(cwd, prompt, threadId, runId);
+  const assistantMessageId =
+    typeof params.assistantMessageId === "string" ? params.assistantMessageId : "";
+  const onText = codexTextStream(runId, assistantMessageId);
+  return runCodexReview(cwd, prompt, threadId, runId, onText);
+}
+
+function codexTextStream(runId?: string, assistantMessageId?: string) {
+  if (!runId || !assistantMessageId) return undefined;
+  const createdAt = new Date().toISOString();
+  let started = false;
+  let previous = "";
+  const message = () => ({
+    id: assistantMessageId,
+    role: "assistant" as const,
+    content: "",
+    createdAt,
+    status: "streaming" as const,
+  });
+  return (text: string) => {
+    if (!started) {
+      notify("codex.event", {
+        sessionId: runId,
+        turnId: `codex:${runId}`,
+        ts: Date.now(),
+        event: { type: "message_start", message: message() },
+      });
+      started = true;
+    }
+    const delta = text.startsWith(previous) ? text.slice(previous.length) : text;
+    previous = text;
+    if (!delta) return;
+    notify("codex.event", {
+      sessionId: runId,
+      turnId: `codex:${runId}`,
+      ts: Date.now(),
+      event: {
+        type: "message_update",
+        message: message(),
+        deltaText: delta,
+        stream: "delta",
+      },
+    });
+  };
 }
 
 

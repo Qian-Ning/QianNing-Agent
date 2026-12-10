@@ -650,6 +650,7 @@ export const api = {
     sessionId: string;
     content: string;
     messageId?: string;
+    assistantMessageId?: string;
   }) =>
     invoke<{ session: SessionDetail }>(IPC.invoke.codexPrompt, input),
   cancelCodex: (sessionId: string) =>

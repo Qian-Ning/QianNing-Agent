@@ -107,6 +107,7 @@ pub fn append_codex_turn(
     user_content: &str,
     assistant_content: &str,
     user_message_id: Option<&str>,
+    assistant_message_id: Option<&str>,
     thread_id: &str,
     usage: Option<MessageUsage>,
 ) -> Result<SessionDetail> {
@@ -140,16 +141,13 @@ pub fn append_codex_turn(
         &codex_message(user_id, "user", user_content, &now, None),
         None,
     )?;
+    let assistant_id = assistant_message_id
+        .map(str::to_string)
+        .unwrap_or_else(|| Uuid::new_v4().to_string());
     append_message(
         db,
         session_id,
-        &codex_message(
-            Uuid::new_v4().to_string(),
-            "assistant",
-            assistant_content,
-            &now,
-            usage,
-        ),
+        &codex_message(assistant_id, "assistant", assistant_content, &now, usage),
         None,
     )?;
     set_codex_thread(db, session_id, thread_id)?;
@@ -178,6 +176,7 @@ mod tests {
             "Explain the diff",
             "The diff adds a field.",
             Some("user-fixed-id"),
+            Some("assistant-fixed-id"),
             "thread-1",
             Some(MessageUsage {
                 input_tokens: 100,
@@ -193,6 +192,7 @@ mod tests {
         assert_eq!(detail.messages.len(), 2);
         assert_eq!(detail.messages[0].id, "user-fixed-id");
         assert_eq!(detail.messages[0].content, "Explain the diff");
+        assert_eq!(detail.messages[1].id, "assistant-fixed-id");
         assert_eq!(detail.messages[1].role, "assistant");
         assert_eq!(detail.messages[1].content, "The diff adds a field.");
         assert_eq!(
@@ -212,6 +212,8 @@ mod tests {
     fn codex_turn_rejects_a_non_codex_session() {
         let db = test_db();
         let session = create_session(&db, None, None, None, None, None).unwrap();
-        assert!(append_codex_turn(&db, &session.id, "q", "a", None, "thread-1", None).is_err());
+        assert!(
+            append_codex_turn(&db, &session.id, "q", "a", None, None, "thread-1", None).is_err()
+        );
     }
 }

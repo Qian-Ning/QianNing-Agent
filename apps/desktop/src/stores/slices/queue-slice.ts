@@ -77,7 +77,12 @@ async function sendCodexPrompt(
   startedIn: string,
   onAccepted?: (sessionId: string) => void,
 ): Promise<boolean> {
-  const result = await api.promptCodex({ sessionId, content, messageId });
+  const result = await api.promptCodex({
+    sessionId,
+    content,
+    messageId,
+    assistantMessageId: crypto.randomUUID(),
+  });
   runtime.submittedComposerDrafts.delete(startedIn);
   runtime.cacheSessionTranscript(
     startedIn,

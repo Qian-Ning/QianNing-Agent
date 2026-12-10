@@ -74,19 +74,34 @@ describe("codex review", () => {
     const jsonl = [
       '{"type":"thread.started","thread_id":"thread-1"}',
       '{"type":"turn.started"}',
+      '{"type":"item.updated","item":{"type":"agent_message","text":"The review"}}',
+      '{"type":"item.updated","item":{"type":"agent_message","text":"The review is clean."}}',
       '{"type":"item.completed","item":{"type":"agent_message","text":"The review is clean."}}',
       '{"type":"turn.completed","usage":{"input_tokens":100,"cached_input_tokens":40,"output_tokens":20,"reasoning_output_tokens":5}}',
     ];
     const argsFile = join(directory, "args.txt");
+    const version =
+      process.platform === "win32"
+        ? `if "%~1"=="--version" (\r\necho codex-cli 0.172.0\r\nexit /b 0\r\n)\r\n`
+        : `if [ "$1" = "--version" ]; then echo "codex-cli 0.172.0"; exit 0; fi\n`;
     const body =
       process.platform === "win32"
-        ? `@echo off\r\necho %* > "${argsFile}"\r\n${jsonl.map((line) => `echo ${line}`).join("\r\n")}\r\n`
-        : `#!/bin/sh\nprintf '%s\\n' "$@" > "${argsFile}"\n${jsonl.map((line) => `echo '${line}'`).join("\n")}\n`;
+        ? `@echo off\r\n${version}echo %* > "${argsFile}"\r\n${jsonl.map((line) => `echo ${line}`).join("\r\n")}\r\n`
+        : `#!/bin/sh\n${version}printf '%s\\n' "$@" > "${argsFile}"\n${jsonl.map((line) => `echo '${line}'`).join("\n")}\n`;
     try {
       await writeFile(file, body);
       await chmod(file, 0o755);
       process.env.PATH = `${directory}${process.platform === "win32" ? ";" : ":"}${previous ?? ""}`;
-      const result = await runCodexReview(directory, "Review the uncommitted changes");
+      const streamed: string[] = [];
+      const result = await runCodexReview(
+        directory,
+        "Review the uncommitted changes",
+        undefined,
+        "run-1",
+        (text) => streamed.push(text),
+      );
+      expect(streamed).toContain("The review");
+      expect(streamed.at(-1)).toBe("The review is clean.");
       expect(result).toMatchObject({
         ok: true,
         output: "The review is clean.",
