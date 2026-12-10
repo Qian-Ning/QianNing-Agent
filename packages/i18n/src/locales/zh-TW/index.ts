@@ -2770,6 +2770,8 @@ sklm: {
     openFolder: "開啟資料夾",
     newIsolatedTask: "新建隔離任務",
     newCodexTask: "新增 Codex 任務",
+    newClaudeTask: "新增 Claude Code 任務",
+    newOpenCodeTask: "新增 OpenCode 任務",
     none: "無專案",
     clear: "關閉專案",
     title: "專案",

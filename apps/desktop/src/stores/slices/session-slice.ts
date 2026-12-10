@@ -93,7 +93,7 @@ export type SessionSliceDependencies = StoreAccess & {
     projectPath?: string | null;
     worktree?: boolean;
     worktreeBase?: string;
-    source?: "codex";
+    source?: "codex" | "claude-code" | "opencode";
     draftConfiguration?: DraftSessionConfiguration | null;
   }) => Promise<string | null>;
 };
@@ -709,13 +709,15 @@ export function createSessionSlice({
 }
 
 function resolveWorktreeForRequest(
-  options: { worktree?: boolean; worktreeBase?: string; source?: "codex" } | undefined,
+  options:
+    | { worktree?: boolean; worktreeBase?: string; source?: "codex" | "claude-code" | "opencode" }
+    | undefined,
   path: string | null,
   meta: Record<string, ProjectMeta>,
 ): { worktree: boolean; worktreeBase?: string } {
   return {
     worktree:
-      options?.source === "codex" ||
+      Boolean(options?.source) ||
       (options?.worktree ?? projectUsesWorktreeDefault(path ?? "", meta)),
     worktreeBase: options?.worktreeBase ?? projectWorktreeBase(path ?? "", meta),
   };

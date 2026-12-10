@@ -2800,6 +2800,8 @@ sklm: {
     openFolder: "Open folder",
     newIsolatedTask: "New isolated task",
     newCodexTask: "New Codex task",
+    newClaudeTask: "New Claude Code task",
+    newOpenCodeTask: "New OpenCode task",
     none: "No project",
     clear: "Clear project",
     title: "Projects",

@@ -11,10 +11,12 @@ use uuid::Uuid;
 use crate::db::{ms_to_ts, now_ms, Database};
 use crate::sessions::{append_message, get_session, MessageUsage, SessionDetail, UiMessage};
 
-/// Mark a session as driven by an external runtime. Only `codex` is accepted
-/// today; omitting the source keeps the normal desktop/Pi path.
+pub const EXTERNAL_SOURCES: &[&str] = &["codex", "claude-code", "opencode"];
+
+/// Mark a session as driven by an external runtime. Omitting the source keeps
+/// the normal desktop/Pi path.
 pub fn set_session_source(db: &Database, session_id: &str, source: &str) -> Result<()> {
-    if source != "codex" {
+    if !EXTERNAL_SOURCES.contains(&source) {
         return Err(anyhow!("unsupported session runtime: {source}"));
     }
     db.conn().execute(
@@ -108,7 +110,7 @@ pub fn append_codex_turn(
     assistant_content: &str,
     user_message_id: Option<&str>,
     assistant_message_id: Option<&str>,
-    thread_id: &str,
+    thread_id: Option<&str>,
     usage: Option<MessageUsage>,
 ) -> Result<SessionDetail> {
     let source: Option<String> = db
@@ -120,16 +122,19 @@ pub fn append_codex_turn(
         )
         .optional()?
         .flatten();
-    if source.as_deref() != Some("codex") {
-        return Err(anyhow!("session is not a Codex runtime session"));
+    if !source
+        .as_deref()
+        .is_some_and(|source| EXTERNAL_SOURCES.contains(&source))
+    {
+        return Err(anyhow!("session is not an external runtime session"));
     }
     let user_content = user_content.trim();
     let assistant_content = assistant_content.trim();
     if user_content.is_empty() || assistant_content.is_empty() {
-        return Err(anyhow!("a Codex turn needs both prompts and an answer"));
+        return Err(anyhow!("an external turn needs both prompts and an answer"));
     }
     if user_content.chars().count() > 8_000 {
-        return Err(anyhow!("Codex prompt is too long"));
+        return Err(anyhow!("external prompt is too long"));
     }
     let now = ms_to_ts(now_ms());
     let user_id = user_message_id
@@ -150,8 +155,10 @@ pub fn append_codex_turn(
         &codex_message(assistant_id, "assistant", assistant_content, &now, usage),
         None,
     )?;
-    set_codex_thread(db, session_id, thread_id)?;
-    get_session(db, session_id)?.ok_or_else(|| anyhow!("session not found after Codex turn"))
+    if let Some(thread_id) = thread_id.filter(|id| !id.is_empty()) {
+        set_codex_thread(db, session_id, thread_id)?;
+    }
+    get_session(db, session_id)?.ok_or_else(|| anyhow!("session not found after external turn"))
 }
 
 #[cfg(test)]
@@ -177,7 +184,7 @@ mod tests {
             "The diff adds a field.",
             Some("user-fixed-id"),
             Some("assistant-fixed-id"),
-            "thread-1",
+            Some("thread-1"),
             Some(MessageUsage {
                 input_tokens: 100,
                 output_tokens: 20,
@@ -209,11 +216,30 @@ mod tests {
     }
 
     #[test]
+    fn claude_turn_persists_without_a_thread() {
+        let db = test_db();
+        let session = create_session(&db, Some("Claude".into()), None, None, None, None).unwrap();
+        set_session_source(&db, &session.id, "claude-code").unwrap();
+        let detail =
+            append_codex_turn(&db, &session.id, "Review", "Done.", None, None, None, None).unwrap();
+        assert_eq!(detail.messages.len(), 2);
+        assert!(codex_thread_id(&db, &session.id).unwrap().is_none());
+    }
+
+    #[test]
     fn codex_turn_rejects_a_non_codex_session() {
         let db = test_db();
         let session = create_session(&db, None, None, None, None, None).unwrap();
-        assert!(
-            append_codex_turn(&db, &session.id, "q", "a", None, None, "thread-1", None).is_err()
-        );
+        assert!(append_codex_turn(
+            &db,
+            &session.id,
+            "q",
+            "a",
+            None,
+            None,
+            Some("thread-1"),
+            None
+        )
+        .is_err());
     }
 }

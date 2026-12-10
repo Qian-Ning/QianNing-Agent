@@ -12,7 +12,7 @@ const sidecarDispatch = await read("../../../packages/agent-runtime/src/sidecar.
 test("native model readiness uses capability instead of Desktop secrets", async () => {
   assert.match(composer, /composerModelReady\(activeSessionSummary, nativeSession, providerReady\)/);
   const helper = await read("../src/features/chat/composer/model-ready.ts");
-  assert.match(helper, /summary\?\.source === "codex"/);
+  assert.match(helper, /\["codex", "claude-code", "opencode"\]\.includes\(summary\?\.source \?\? ""\)/);
   assert.match(helper, /capabilities\?\.canPrompt/);
 });
 
