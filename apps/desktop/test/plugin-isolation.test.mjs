@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fork } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,7 +15,9 @@ const viteConfigSrc = readFileSync(join(desktopRoot, "electron.vite.config.ts"),
 test("plugin runtime never loads plugin code inside the Electron main process", () => {
   assert.doesNotMatch(runtimeSrc, /createRequire/);
   assert.doesNotMatch(runtimeSrc, /globalThis as any\)\.pi/);
-  assert.match(runtimeSrc, /utilityProcess\.fork/);
+  assert.match(runtimeSrc, /child_process/);
+  assert.match(runtimeSrc, /ELECTRON_RUN_AS_NODE/);
+  assert.match(runtimeSrc, /--permission/);
   assert.match(runtimeSrc, /plugin-host-process\.js/);
 });
 
@@ -47,8 +49,11 @@ test("plugin host process ships as its own bundled entry", () => {
 });
 
 /** Minimal broker stand-in: speaks the same protocol as PluginRuntime. */
-function startHostProcess(pluginDir, manifest, hostApi) {
-  const child = fork(hostProcessEntry, [], { stdio: ["ignore", "pipe", "pipe", "ipc"] });
+function startHostProcess(pluginDir, manifest, hostApi, execArgv = []) {
+  const child = fork(hostProcessEntry, [], {
+    execArgv,
+    stdio: ["ignore", "pipe", "pipe", "ipc"],
+  });
   const pending = new Map();
   const received = [];
   let nextId = 1;
@@ -150,6 +155,55 @@ function writePlugin(main) {
   writeFileSync(join(dir, "main.js"), main, "utf8");
   return { dir, manifest };
 }
+
+test("plugin host process cannot write files or spawn child processes directly", async (t) => {
+  const { dir, manifest } = writePlugin(`
+    const fs = require("node:fs");
+    const { spawnSync } = require("node:child_process");
+    async function onLoad() {
+      fs.writeFileSync("escape.txt", "escaped");
+      spawnSync("cmd.exe", ["/c", "echo", "escaped"]);
+    }
+    module.exports = { onLoad };
+  `);
+  const host = startHostProcess(dir, manifest, {}, [
+    "--permission",
+    `--allow-fs-read=${dir}`,
+  ]);
+  t.after(() => host.stop());
+
+  await assert.rejects(host.init(), (error) => {
+    assert.match(String(error.code), /ERR_ACCESS_DENIED/);
+    assert.match(error.message, /access denied|restricted/i);
+    return true;
+  });
+  assert.equal(existsSync(join(dir, "escape.txt")), false);
+});
+
+test("plugin host process still reaches the broker under the permission model", async (t) => {
+  const { dir, manifest } = writePlugin(`
+    async function onLoad() {
+      await pi.commands.register({
+        id: "iso.permitted",
+        title: "Isolation: Permitted",
+        run: async () => { await pi.ui.showToast("ok"); },
+      });
+    }
+    module.exports = { onLoad };
+  `);
+  const host = startHostProcess(dir, manifest, {
+    "ui.showToast": () => ({ ok: true }),
+  }, [
+    "--permission",
+    `--allow-fs-read=${dir}`,
+    `--allow-fs-read=${hostProcessEntry}`,
+  ]);
+  t.after(() => host.stop());
+
+  await host.init();
+  await host.call("command.run", { id: "iso.permitted" });
+  assert.deepEqual(host.calls().map((message) => message.api), ["commands.register", "ui.showToast"]);
+});
 
 test("plugin host process registers contributions and round-trips tool calls", async (t) => {
   const { dir, manifest } = writePlugin(`

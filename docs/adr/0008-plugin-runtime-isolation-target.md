@@ -39,8 +39,12 @@ The temporary solution and its migration plan must be noted in the implementatio
 The target architecture shipped; no transitional in-main runtime remains.
 
 - `apps/desktop/electron/main/plugin-host-process.mjs` is the per-plugin entry,
-  forked with `utilityProcess.fork` (one process per plugin, bundled to
-  `out/main/plugin-host-process.js`). It receives a minimal environment from
+  forked with `child_process.fork` through Electron's Node mode
+  (`ELECTRON_RUN_AS_NODE=1`) and Node's `--permission` model (one process per
+  plugin, bundled to `out/main/plugin-host-process.js`). The permission
+  allowlist grants read access to the plugin package and the host entry only:
+  raw filesystem writes, child processes, workers and native addons are denied.
+  It receives a minimal environment from
   `pluginChildEnv` (`child-process-env.ts`): `PATH`, toolchain dirs, `HOME` /
   `USER` / `USERPROFILE`, plus `PI_PLUGIN_ID` and `NODE_ENV`. The host's other
   shell env and provider keys never reach plugin code (issue #717).
@@ -58,8 +62,7 @@ The target architecture shipped; no transitional in-main runtime remains.
 
 Known limits, deliberately out of this change:
 
-- The plugin process is a Node environment; permission gating covers the `pi.*`
-  surface, not raw `require("node:fs")` inside the plugin process. Capability
-  sandboxing (D009) remains future work.
-- Resource limits (CPU/memory) are not enforced yet.
+- Node's permission model covers filesystem writes, child processes, workers and
+  native addons, but not network access; the broker's `net.*` allowlist remains
+  the network boundary. Resource limits (CPU/memory) are not enforced yet.
 - Declared manifest permissions are still auto-granted at load time.
