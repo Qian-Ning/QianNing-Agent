@@ -171,7 +171,7 @@ Remaining work is tracked as product hardening rather than unstarted MVP scope:
 - stronger plugin runtime sandboxing and publisher signatures
 - qualification of a tagged macOS release build and native Windows/Linux qualification
 - full Playwright/UI-driven E2E coverage
-- additional locales beyond the shipped zh-CN catalog
+- shipping nine locales (en, zh-CN, zh-TW, de, es, fr, ko, pt-BR, tr); any further locale is additive
 
 ## Release constraint
 
