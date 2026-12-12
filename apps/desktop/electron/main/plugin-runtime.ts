@@ -11,6 +11,7 @@ import {
 import type { Stats } from "node:fs";
 import { open as openFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
+import { fork } from "node:child_process";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { LoadedSkillDocument } from "./skill-document";
 import {
@@ -1201,16 +1202,26 @@ function resolveWindowBackground(
   return result.light || result.dark ? result : undefined;
 }
 
-/** Default spawner: an Electron utilityProcess per plugin. */
-const spawnUtilityProcess: PluginProcessSpawner = async ({ pluginId, entry }) => {
-  const { utilityProcess } = await import("electron");
-  const child = utilityProcess.fork(entry, [], {
-    serviceName: `pi-plugin-${pluginId.replace(/[^a-zA-Z0-9._-]/g, "_")}`,
-    stdio: "pipe",
-    env: pluginChildEnv(pluginId),
+/**
+ * Default spawner: one Node process per plugin, started through Electron's
+ * Node mode so the Node permission model is available. The plugin may read its
+ * own package and the host entry; writes, child processes, workers and native
+ * addons stay denied. Host capabilities go through the broker.
+ */
+const spawnPluginProcess: PluginProcessSpawner = async ({ pluginId, entry, pluginPath }) => {
+  const child = fork(entry, [], {
+    execPath: process.execPath,
+    execArgv: [
+      "--permission",
+      `--allow-fs-read=${pluginPath}`,
+      `--allow-fs-read=${entry}`,
+    ],
+    cwd: pluginPath,
+    env: { ...pluginChildEnv(pluginId), ELECTRON_RUN_AS_NODE: "1" },
+    stdio: ["ignore", "pipe", "pipe", "ipc"],
   });
   return {
-    postMessage: (message) => child.postMessage(message),
+    postMessage: (message) => child.send(message as object),
     onMessage: (handler) => child.on("message", handler),
     onExit: (handler) => child.on("exit", (code) => handler(code ?? 0)),
     onLog: (handler) => {
@@ -1746,7 +1757,7 @@ export class PluginRuntime {
           );
 
     const entry = this.services.hostEntry ?? join(MAIN_DIR, "plugin-host-process.js");
-    const spawn = this.services.spawnProcess ?? spawnUtilityProcess;
+    const spawn = this.services.spawnProcess ?? spawnPluginProcess;
     const child = await spawn({ pluginId: manifest.id, entry, pluginPath });
 
     const loaded: LoadedPlugin = {
