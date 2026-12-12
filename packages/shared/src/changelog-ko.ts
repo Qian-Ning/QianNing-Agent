@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.15.1",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code와 OpenCode가 이제 응답을 스트리밍하고 저장된 세션을 이어가며 입력/출력/캐시 사용량을 transcript에 기록합니다.",
+      "OpenCode가 실제 part 텍스트와 step_finish 토큰 필드를 읽도록 수정했습니다.",
+    ],
+  },
+  {
     version: "2.15.0",
     date: "2026-12-11",
     highlights: [

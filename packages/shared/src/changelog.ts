@@ -30,6 +30,14 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.15.1",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code and OpenCode now stream their replies, resume their saved session, and record input/output/cache usage in the transcript.",
+      "OpenCode now reads the real part text and step_finish token fields instead of dropping them.",
+    ],
+  },
+  {
     version: "2.15.0",
     date: "2026-12-11",
     highlights: [
@@ -1333,6 +1341,14 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.15.1",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code 与 OpenCode 现在会流式显示回复、续接已保存的会话，并把输入/输出/缓存用量写入 transcript。",
+      "OpenCode 现在读取真实的 part 文本与 step_finish token 字段，不再丢弃。",
+    ],
+  },
+  {
     version: "2.15.0",
     date: "2026-12-11",
     highlights: [
@@ -2635,6 +2651,14 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.15.1",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code 與 OpenCode 現在會串流顯示回覆、續接已儲存的會話，並把輸入/輸出/快取用量寫入 transcript。",
+      "OpenCode 現在讀取真實的 part 文字與 step_finish token 欄位，不再丟棄。",
+    ],
+  },
   {
     version: "2.15.0",
     date: "2026-12-11",
