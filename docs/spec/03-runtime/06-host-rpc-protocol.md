@@ -372,9 +372,14 @@ to later refresh and inference; the vendor picker does not collect them.
   model-context checkpoint. It requires non-empty checkpoint/summary/boundary
   ids and non-negative `tokensBefore`; it does not insert a message/search row
   or change the visible transcript projection
+- `session.deleteMessage` — host-owned delete of one message, or one user turn
+  and its assistant/tool tail: `{ sessionId, messageId }`. It refuses while a
+  turn is running, rewrites the transcript inside host-core, and returns
+  `{ result: { ok, deletedCount } }`. The renderer no longer ships the remaining
+  transcript back through `session.replaceMessages` (the 64 MiB request-line
+  limit and a 130 s client deadline made delete fail on long sessions).
 - `session.replaceMessages` — atomic transcript rewrite (temp-file rename +
-  one index transaction, D119) used by message delete and unanswered
-  renderer smart-stop undo; it preserves the
+  one index transaction, D119) used by unanswered renderer smart-stop undo; it preserves the
   newest checkpoint only while both its boundary and optional first-kept id
   remain valid in the rewritten prefix, and it carries each surviving message's
   owning `turn_id` across the rewrite. It is only safe from a caller that owns

@@ -6,6 +6,9 @@ use uuid::Uuid;
 
 use crate::db::{ms_to_ts, now_ms, ts_to_ms, Database};
 use crate::notifications::{self, Notification};
+pub use crate::session_delete::{
+    delete_message, truncate_from, DeleteMessageResult, TruncateFromResult,
+};
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
@@ -2562,7 +2565,7 @@ pub fn replace_messages(db: &Database, session_id: &str, messages: &[UiMessage])
 ///
 /// `already_stored` names families the caller stored on its own way here, so
 /// [`archive_dropped_live_branches`] does not write them a second time.
-fn rewrite_transcript(
+pub(crate) fn rewrite_transcript(
     db: &Database,
     session_id: &str,
     messages: &[UiMessage],
@@ -2648,85 +2651,7 @@ pub struct TruncateRevisionMeta {
     pub active_revision: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct TruncateFromResult {
-    pub ok: bool,
-    pub kept_count: i64,
-    pub discarded_count: i64,
-    pub aborted_turn_id: Option<String>,
-    pub revision: Option<TruncateRevisionMeta>,
-}
-
-/// Cut the live transcript at a named message (or a count) under the RPC lock.
-///
-/// Regenerating from Electron used to ship the kept prefix back through
-/// `session.replaceMessages`. That JSON-RPC line is one NDJSON record, so an
-/// 80 MB transcript both exceeds the 64 MiB stdin cap and races the 130 s
-/// client deadline. This call reads, archives the discarded tail, and rewrites
-/// the prefix inside host-core. No transcript snapshot crosses the process
-/// boundary.
-pub fn truncate_from(
-    db: &Database,
-    session_id: &str,
-    from_message_id: Option<&str>,
-    truncate_before: Option<i64>,
-) -> Result<TruncateFromResult> {
-    let Some(detail) = get_session(db, session_id)? else {
-        return Err(anyhow!("NOT_FOUND: session not found"));
-    };
-    let messages = detail.messages;
-    let cut = match from_message_id.map(str::trim).filter(|id| !id.is_empty()) {
-        Some(message_id) => messages
-            .iter()
-            .position(|message| message.id == message_id)
-            .ok_or_else(|| anyhow!("NOT_FOUND: truncateFromMessageId is not in this session"))?,
-        None => match truncate_before {
-            Some(count) if count >= 0 => (count as usize).min(messages.len()),
-            Some(_) => {
-                return Err(anyhow!(
-                    "INVALID_PARAMS: truncateBefore must be non-negative"
-                ));
-            }
-            None => {
-                return Err(anyhow!(
-                    "INVALID_PARAMS: fromMessageId or truncateBefore required"
-                ));
-            }
-        },
-    };
-    let discarded = &messages[cut..];
-    if discarded
-        .first()
-        .is_some_and(|message| message.session_message.is_some())
-    {
-        return Err(anyhow!(
-            "PERMISSION_DENIED: session messages cannot be edited or regenerated"
-        ));
-    }
-    let kept = &messages[..cut];
-
-    let aborted_turn_id = abort_running_turn(db, session_id)?;
-    let revision = archive_discarded_regenerate_branch(db, session_id, discarded)?;
-    // The regenerate root's branch is already stored above; every OTHER family
-    // the cut takes away is not, and the guard in `rewrite_transcript` stores
-    // those. Skipping the one that is done keeps it from being written twice.
-    let already_stored: Vec<String> = revision
-        .iter()
-        .map(|meta| meta.root_user_id.clone())
-        .collect();
-    rewrite_transcript(db, session_id, kept, &already_stored)?;
-    let _ = transcripts::remove_inflight(db.data_dir(), session_id);
-    Ok(TruncateFromResult {
-        ok: true,
-        kept_count: kept.len() as i64,
-        discarded_count: discarded.len() as i64,
-        aborted_turn_id,
-        revision,
-    })
-}
-
-fn abort_running_turn(db: &Database, session_id: &str) -> Result<Option<String>> {
+pub(crate) fn abort_running_turn(db: &Database, session_id: &str) -> Result<Option<String>> {
     let turn_id: Option<String> = db
         .conn()
         .query_row(
@@ -2756,7 +2681,7 @@ fn abort_running_turn(db: &Database, session_id: &str) -> Result<Option<String>>
 /// The tail is about to be cut out of the transcript, so this always writes the
 /// payload in full: a live reference would stop resolving the moment
 /// `truncate_from` replaces the file.
-fn archive_discarded_regenerate_branch(
+pub(crate) fn archive_discarded_regenerate_branch(
     db: &Database,
     session_id: &str,
     discarded: &[UiMessage],
@@ -7370,6 +7295,41 @@ mod tests {
         assert_eq!(
             forward.iter().map(|m| m.id.as_str()).collect::<Vec<_>>(),
             vec!["u2", "a2"],
+        );
+    }
+
+    #[test]
+    fn delete_message_drops_a_user_turn_and_keeps_later_turns() {
+        let db = test_db();
+        let session = create_session(&db, None, None, None, None, None).unwrap();
+        let u1 = user_msg("u1", "one", "2025-05-01T00:00:00Z");
+        let mut a1 = user_msg("a1", "answer one", "2025-05-01T00:00:01Z");
+        a1.role = "assistant".into();
+        let u2 = user_msg("u2", "two", "2025-05-01T00:00:02Z");
+        let mut a2 = user_msg("a2", "answer two", "2025-05-01T00:00:03Z");
+        a2.role = "assistant".into();
+        replace_messages(&db, &session.id, &[u1, a1, u2, a2]).unwrap();
+
+        let result = delete_message(&db, &session.id, "u1").unwrap();
+        assert_eq!(result.deleted_count, 2);
+        let detail = get_session(&db, &session.id).unwrap().unwrap();
+        assert_eq!(
+            detail
+                .messages
+                .iter()
+                .map(|m| m.id.as_str())
+                .collect::<Vec<_>>(),
+            vec!["u2", "a2"]
+        );
+        delete_message(&db, &session.id, "a2").unwrap();
+        let detail = get_session(&db, &session.id).unwrap().unwrap();
+        assert_eq!(
+            detail
+                .messages
+                .iter()
+                .map(|m| m.id.as_str())
+                .collect::<Vec<_>>(),
+            vec!["u2"]
         );
     }
 
