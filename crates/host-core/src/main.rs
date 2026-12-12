@@ -55,6 +55,7 @@ mod scheduled;
 mod scratch;
 mod secrets;
 mod session_collaboration;
+mod session_delete;
 mod session_grants;
 mod session_search;
 mod session_summary;

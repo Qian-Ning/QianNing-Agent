@@ -474,7 +474,7 @@ export function createTranscriptSlice({
         errorCode: null,
       }));
       try {
-        await api.replaceSessionMessages(sessionId, next);
+        await api.deleteSessionMessage(sessionId, messageId);
       } catch (error) {
         runtime.cacheSessionTranscript(sessionId, previous, fullWindow);
         set((current) => ({

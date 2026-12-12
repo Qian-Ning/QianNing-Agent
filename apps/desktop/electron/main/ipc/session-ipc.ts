@@ -424,6 +424,27 @@ function registerWorktreeIpc(
   });
 }
 
+async function deleteTranscriptMessage(
+  input: { sessionId?: unknown; messageId?: unknown },
+  host: HostProcess | null,
+  sidecar: AgentSidecar | null,
+  outbox: PersistenceOutbox,
+) {
+  if (!host) throw new Error("host unavailable");
+  const sessionId = String(input?.sessionId || "");
+  const messageId = String(input?.messageId || "");
+  if (!sessionId) throw new Error("sessionId required");
+  if (!messageId) throw new Error("messageId required");
+  rejectNativeMutation(sessionId, "transcript deletion");
+  // A queued append that lands after the delete would put the row back.
+  await outbox.prepareSessionReplacement(sessionId, () => host);
+  if (sidecar) {
+    sidecar.clearVendorAuthBindings(sessionId);
+    await sidecar.call("agent.disposeSession", { sessionId }).catch(() => undefined);
+  }
+  return host.call("session.deleteMessage", { sessionId, messageId });
+}
+
 export function registerSessionIpc({
   registrar,
   getHost,
@@ -440,8 +461,7 @@ export function registerSessionIpc({
   stripWinLongPrefix,
   skillsRevision,
 }: SessionIpcDependencies): void {
-  let host: HostProcess | null = null;
-  let sidecar: AgentSidecar | null = null;
+  let host: HostProcess | null = null; let sidecar: AgentSidecar | null = null;
   const handle = (channel: string, fn: (...args: any[]) => Promise<any>) => {
     registrar.handle(channel, async (...args) => {
       host = getHost();
@@ -808,6 +828,7 @@ export function registerSessionIpc({
       }
     },
   );
+  handle(IPC.invoke.sessionDeleteMessage, (input: { sessionId?: unknown; messageId?: unknown } = {}) => deleteTranscriptMessage(input, host, sidecar, persistenceOutbox));
   handle(
     IPC.invoke.sessionReplaceMessages,
     async (input: { sessionId: string; messages: unknown[] }) => {

@@ -1337,6 +1337,11 @@ export const api = {
     ),
   replaceSessionMessages: (sessionId: string, messages: UiMessage[]) =>
     invoke(IPC.invoke.sessionReplaceMessages, { sessionId, messages }),
+  deleteSessionMessage: (sessionId: string, messageId: string) =>
+    invoke<{ result: { ok: boolean; deletedCount: number } }>(
+      IPC.invoke.sessionDeleteMessage,
+      { sessionId, messageId },
+    ),
   saveSessionRevision: (input: {
     sessionId: string;
     rootUserId: string;
