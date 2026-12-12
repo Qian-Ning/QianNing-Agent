@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.15.4",
+    date: "2026-12-13",
+    highlights: [
+      "Das Löschen einer Nachricht in einer langen Sitzung bleibt in host-core, statt den restlichen Verlauf gegen das 64-MiB-Limit der Host-Anfrage zu schicken.",
+      "Das Projektzeilen-Menü misst seine eigene Höhe vor der Positionierung, damit der letzte Eintrag im Fenster bleibt.",
+    ],
+  },
+  {
     version: "2.15.3",
     date: "2026-12-12",
     highlights: [

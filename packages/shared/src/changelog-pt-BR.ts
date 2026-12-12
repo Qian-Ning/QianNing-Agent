@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.15.4",
+    date: "2026-12-13",
+    highlights: [
+      "Excluir uma mensagem em uma sessão longa acontece dentro do host-core, sem enviar o restante da transcrição contra o limite de 64 MiB da requisição ao host.",
+      "O menu da linha do projeto mede a própria altura antes de se posicionar, mantendo o último item dentro da janela.",
+    ],
+  },
+  {
     version: "2.15.3",
     date: "2026-12-12",
     highlights: [

@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.15.4",
+    date: "2026-12-13",
+    highlights: [
+      "Supprimer un message dans une longue session reste dans host-core, sans renvoyer le reste de la transcription contre la limite de 64 Mio de la requête hôte.",
+      "Le menu de la ligne de projet mesure sa hauteur avant de se placer, pour que le dernier élément reste dans la fenêtre.",
+    ],
+  },
+  {
     version: "2.15.3",
     date: "2026-12-12",
     highlights: [

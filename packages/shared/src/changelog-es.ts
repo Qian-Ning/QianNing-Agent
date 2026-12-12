@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.15.4",
+    date: "2026-12-13",
+    highlights: [
+      "Borrar un mensaje en una sesión larga ocurre dentro de host-core, sin enviar el resto de la transcripción contra el límite de 64 MiB de la petición al host.",
+      "El menú de la fila de proyecto mide su altura antes de colocarse, así que el último elemento queda dentro de la ventana.",
+    ],
+  },
+  {
     version: "2.15.3",
     date: "2026-12-12",
     highlights: [

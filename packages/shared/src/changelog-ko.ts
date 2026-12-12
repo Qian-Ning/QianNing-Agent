@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.15.4",
+    date: "2026-12-13",
+    highlights: [
+      "긴 세션에서 메시지를 삭제할 때 남은 전체 대화를 64 MiB 호스트 요청 한도로 보내지 않고 host-core 안에서 처리합니다.",
+      "프로젝트 행 메뉴가 배치 전에 실제 높이를 재서 마지막 항목이 창 밖으로 잘리지 않습니다.",
+    ],
+  },
+  {
     version: "2.15.3",
     date: "2026-12-12",
     highlights: [

@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.15.4",
+    date: "2026-12-13",
+    highlights: [
+      "Uzun bir oturumda mesaj silme işlemi host-core içinde kalır; kalan transkript 64 MiB'lık ana makine istek sınırına takılmaz.",
+      "Proje satırı menüsü yerleşmeden önce kendi yüksekliğini ölçer; son öğe pencerenin içinde kalır.",
+    ],
+  },
+  {
     version: "2.15.3",
     date: "2026-12-12",
     highlights: [

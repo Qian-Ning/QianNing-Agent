@@ -30,6 +30,14 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.15.4",
+    date: "2026-12-13",
+    highlights: [
+      "Deleting a message in a long session stays inside host-core, so the remaining transcript no longer has to clear the 64 MiB host request limit.",
+      "The project row menu measures its own height before placing itself, keeping the last item inside the window.",
+    ],
+  },
+  {
     version: "2.15.3",
     date: "2026-12-12",
     highlights: [
@@ -1355,6 +1363,14 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.15.4",
+    date: "2026-12-13",
+    highlights: [
+      "长会话中删除消息改由 host-core 在本地完成，不再把剩余整段对话塞进 64 MiB 的主机请求上限。",
+      "项目「⋯」菜单先测量自身高度再定位，最后一项不会再被窗口裁掉。",
+    ],
+  },
+  {
     version: "2.15.3",
     date: "2026-12-12",
     highlights: [
@@ -2679,6 +2695,14 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.15.4",
+    date: "2026-12-13",
+    highlights: [
+      "長工作階段中刪除訊息改由 host-core 在本機完成，不再把剩餘整段對話塞進 64 MiB 的主機請求上限。",
+      "專案「⋯」選單先測量自身高度再定位，最後一項不會再被視窗裁掉。",
+    ],
+  },
   {
     version: "2.15.3",
     date: "2026-12-12",
