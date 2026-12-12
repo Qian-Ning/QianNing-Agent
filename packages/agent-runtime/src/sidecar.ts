@@ -422,15 +422,22 @@ async function runRuntimeAdapter(params: Record<string, any>): Promise<unknown> 
   if (params.adapter === "claude-code") {
     const cwd = typeof params.cwd === "string" ? params.cwd : "";
     const prompt = typeof params.prompt === "string" ? params.prompt : "";
+    const threadId = typeof params.threadId === "string" ? params.threadId : undefined;
     const runId = typeof params.runId === "string" ? params.runId : undefined;
-    return runClaudeReview(cwd, prompt, undefined, runId);
+    const assistantMessageId =
+      typeof params.assistantMessageId === "string" ? params.assistantMessageId : "";
+    const onText = codexTextStream(runId, assistantMessageId);
+    return runClaudeReview(cwd, prompt, onText, runId, threadId);
   }
   if (params.adapter === "opencode") {
     const cwd = typeof params.cwd === "string" ? params.cwd : "";
     const prompt = typeof params.prompt === "string" ? params.prompt : "";
     const threadId = typeof params.threadId === "string" ? params.threadId : undefined;
     const runId = typeof params.runId === "string" ? params.runId : undefined;
-    return runOpenCodeReview(cwd, prompt, threadId, undefined, runId);
+    const assistantMessageId =
+      typeof params.assistantMessageId === "string" ? params.assistantMessageId : "";
+    const onText = codexTextStream(runId, assistantMessageId);
+    return runOpenCodeReview(cwd, prompt, threadId, onText, runId);
   }
   if (params.adapter !== "codex") throw new Error("unsupported runtime adapter");
   const cwd = typeof params.cwd === "string" ? params.cwd : "";
@@ -464,6 +471,12 @@ function codexTextStream(runId?: string, assistantMessageId?: string) {
         event: { type: "message_start", message: message() },
       });
       started = true;
+    }
+    if (started && !text.startsWith(previous)) {
+      // The adapter replaced the streamed text with its final answer; the
+      // durable row replaces this projection as soon as the run settles.
+      previous = text;
+      return;
     }
     const delta = text.startsWith(previous) ? text.slice(previous.length) : text;
     previous = text;

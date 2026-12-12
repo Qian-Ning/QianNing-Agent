@@ -264,19 +264,26 @@ function codexCommand(
   return { file: executable, args: codexArgs(cwd, prompt, threadId) };
 }
 
-function claudeArgs(cwd: string, prompt: string): string[] {
-  return [
+function claudeArgs(prompt: string, threadId?: string): string[] {
+  const args = [
     "-p",
     prompt,
     "--output-format",
     "stream-json",
     "--verbose",
+    "--include-partial-messages",
     "--permission-mode",
     "plan",
   ];
+  if (threadId) args.push("--resume", threadId);
+  return args;
 }
 
-function claudeCommand(executable: string, cwd: string, prompt: string): { file: string; args: string[] } {
+function claudeCommand(
+  executable: string,
+  prompt: string,
+  threadId?: string,
+): { file: string; args: string[] } {
   if (process.platform === "win32" && /\.(cmd|bat)$/i.test(executable)) {
     return {
       file: process.env.ComSpec || "cmd.exe",
@@ -286,11 +293,11 @@ function claudeCommand(executable: string, cwd: string, prompt: string): { file:
         "/c",
         "call",
         quoteCmdArg(executable),
-        ...claudeArgs(cwd, prompt).map(quoteCmdArg),
+        ...claudeArgs(prompt, threadId).map(quoteCmdArg),
       ],
     };
   }
-  return { file: executable, args: claudeArgs(cwd, prompt) };
+  return { file: executable, args: claudeArgs(prompt, threadId) };
 }
 
 function claudeText(event: any): string | undefined {
@@ -301,20 +308,42 @@ function claudeText(event: any): string | undefined {
   return parts.length ? parts.join("") : undefined;
 }
 
+function claudeUsage(event: any): CodexUsage | undefined {
+  const usage = event?.usage;
+  if (!usage || typeof usage !== "object") return undefined;
+  const number = (value: unknown) => (typeof value === "number" && value > 0 ? value : 0);
+  const cacheRead = number(usage.cache_read_input_tokens);
+  const cacheWrite = number(usage.cache_creation_input_tokens);
+  const input = number(usage.input_tokens) + cacheRead + cacheWrite;
+  const output = number(usage.output_tokens);
+  const reasoning = number(usage.output_tokens_details?.reasoning_tokens);
+  return {
+    inputTokens: input,
+    outputTokens: output,
+    cacheReadTokens: cacheRead || undefined,
+    reasoningTokens: reasoning || undefined,
+    totalTokens: input + output,
+  };
+}
+
 /** Run one read-only Claude Code review in `cwd`; plan mode cannot write files. */
 export async function runClaudeReview(
   cwd: string,
   prompt: string,
   onText?: (text: string) => void,
   runId?: string,
+  threadId?: string,
 ): Promise<CodexReview> {
   const trimmed = prompt.trim();
   if (!trimmed) throw new Error("a Claude review prompt is required");
+  if (threadId && !/^[A-Za-z0-9_-]{1,128}$/.test(threadId)) {
+    throw new Error("invalid Claude session id");
+  }
   const executable = await findExecutable("claude");
   if (!executable) throw new Error("Claude Code is not installed or not on PATH");
   const directory = await stat(cwd).catch(() => undefined);
   if (!directory?.isDirectory()) throw new Error("Claude review directory is missing");
-  const { file, args } = claudeCommand(executable, cwd, trimmed);
+  const { file, args } = claudeCommand(executable, trimmed, threadId);
   return new Promise((resolve) => {
     const child = spawn(file, args, {
       cwd,
@@ -325,6 +354,9 @@ export async function runClaudeReview(
     if (runId) activeExternalRuns.set(runId, child);
     let pending = "";
     let output = "";
+    let streamed = "";
+    let sessionId: string | undefined = threadId;
+    let usage: CodexUsage | undefined;
     let settled = false;
     let timer: NodeJS.Timeout | undefined;
     const finish = (result: CodexReview) => {
@@ -342,9 +374,16 @@ export async function runClaudeReview(
       } catch {
         return;
       }
+      sessionId = event?.session_id ?? sessionId;
+      const delta = event?.type === "stream_event" ? event.event?.delta?.text : undefined;
+      if (typeof delta === "string" && delta) {
+        streamed = `${streamed}${delta}`.slice(0, CODEX_OUTPUT_LIMIT);
+        onText?.(streamed);
+      }
       if (event?.type === "result" && typeof event.result === "string") {
         output = event.result.trim();
         if (output.length > CODEX_OUTPUT_LIMIT) output = output.slice(0, CODEX_OUTPUT_LIMIT);
+        usage = claudeUsage(event);
         onText?.(output);
       } else {
         const text = claudeText(event);
@@ -355,7 +394,7 @@ export async function runClaudeReview(
         }
       }
       if (event?.type === "error" && typeof event.message === "string") {
-        finish({ ok: false, output, error: event.message });
+        finish({ ok: false, output: output || streamed, threadId: sessionId, error: event.message });
       }
     };
     const collect = (chunk: Buffer) => {
@@ -375,19 +414,25 @@ export async function runClaudeReview(
     child.on("close", (code) => {
       if (pending) consume(pending);
       if (code !== 0) {
-        finish({ ok: false, output, error: `Claude exited with code ${code ?? "unknown"}` });
+        finish({
+          ok: false,
+          output: output || streamed,
+          threadId: sessionId,
+          error: `Claude exited with code ${code ?? "unknown"}`,
+        });
         return;
       }
-      if (!output) {
-        finish({ ok: false, output, error: "Claude finished without an assistant message" });
+      const final = output || streamed.trim();
+      if (!final) {
+        finish({ ok: false, output: "", threadId: sessionId, error: "Claude finished without an assistant message" });
         return;
       }
-      finish({ ok: true, output });
+      finish({ ok: true, output: final, threadId: sessionId, usage });
     });
   });
 }
 
-function opencodeArgs(cwd: string, prompt: string, threadId?: string): string[] {
+function opencodeArgs(prompt: string, threadId?: string): string[] {
   const args = ["run", "--format", "json", "--agent", "plan"];
   if (threadId) args.push("--session", threadId);
   args.push(prompt);
@@ -409,11 +454,11 @@ function opencodeCommand(
         "/c",
         "call",
         quoteCmdArg(executable),
-        ...opencodeArgs(cwd, prompt, threadId).map(quoteCmdArg),
+        ...opencodeArgs(prompt, threadId).map(quoteCmdArg),
       ],
     };
   }
-  return { file: executable, args: opencodeArgs(cwd, prompt, threadId) };
+  return { file: executable, args: opencodeArgs(prompt, threadId) };
 }
 
 /** Run one plan-agent OpenCode turn in `cwd`; no stdin and no file edits. */
@@ -445,6 +490,12 @@ export async function runOpenCodeReview(
     let pending = "";
     let output = "";
     let sessionId: string | undefined = threadId;
+    let usage: CodexUsage | undefined;
+    let tokensInput = 0;
+    let tokensOutput = 0;
+    let tokensRead = 0;
+    let tokensWrite = 0;
+    let tokensReasoning = 0;
     let settled = false;
     let timer: NodeJS.Timeout | undefined;
     const finish = (result: CodexReview) => {
@@ -463,10 +514,25 @@ export async function runOpenCodeReview(
         return;
       }
       if (typeof event?.sessionID === "string") sessionId = event.sessionID;
-      if (event?.type === "text" && typeof event.text === "string") {
-        output += event.text;
-        if (output.length > CODEX_OUTPUT_LIMIT) output = output.slice(0, CODEX_OUTPUT_LIMIT);
+      const text = event?.part?.text ?? event?.text;
+      if (event?.type === "text" && typeof text === "string") {
+        output = (output ? `${output}\n\n${text}` : text).slice(0, CODEX_OUTPUT_LIMIT);
         onText?.(output);
+      }
+      if (event?.type === "step_finish" && typeof event.part?.tokens === "object") {
+        const tokens = event.part.tokens;
+        tokensInput += Number(tokens.input) || 0;
+        tokensOutput += Number(tokens.output) || 0;
+        tokensRead += Number(tokens.cache?.read) || 0;
+        tokensWrite += Number(tokens.cache?.write) || 0;
+        tokensReasoning += Number(tokens.reasoning) || 0;
+        usage = {
+          inputTokens: tokensInput + tokensRead + tokensWrite,
+          outputTokens: tokensOutput,
+          cacheReadTokens: tokensRead || undefined,
+          reasoningTokens: tokensReasoning || undefined,
+          totalTokens: tokensInput + tokensRead + tokensWrite + tokensOutput,
+        };
       }
       if (event?.type === "error") {
         const message =
@@ -475,7 +541,7 @@ export async function runOpenCodeReview(
             : typeof event.error?.message === "string"
               ? event.error.message
               : "OpenCode returned an error";
-        finish({ ok: false, output, threadId: sessionId, error: message });
+        finish({ ok: false, output, threadId: sessionId, usage, error: message });
       }
     };
     const collect = (chunk: Buffer) => {
@@ -487,22 +553,22 @@ export async function runOpenCodeReview(
     };
     timer = setTimeout(() => {
       child.kill();
-      finish({ ok: false, output, threadId: sessionId, error: "OpenCode review timed out" });
+      finish({ ok: false, output, threadId: sessionId, usage, error: "OpenCode review timed out" });
     }, CODEX_TIMEOUT_MS);
     child.stdout?.on("data", collect);
     child.stderr?.on("data", collect);
-    child.on("error", (error) => finish({ ok: false, output, threadId: sessionId, error: error.message }));
+    child.on("error", (error) => finish({ ok: false, output, threadId: sessionId, usage, error: error.message }));
     child.on("close", (code) => {
       if (pending) consume(pending);
       if (code !== 0) {
-        finish({ ok: false, output, threadId: sessionId, error: `OpenCode exited with code ${code ?? "unknown"}` });
+        finish({ ok: false, output, threadId: sessionId, usage, error: `OpenCode exited with code ${code ?? "unknown"}` });
         return;
       }
       if (!output.trim()) {
-        finish({ ok: false, output, threadId: sessionId, error: "OpenCode finished without text" });
+        finish({ ok: false, output, threadId: sessionId, usage, error: "OpenCode finished without text" });
         return;
       }
-      finish({ ok: true, output: output.trim(), threadId: sessionId });
+      finish({ ok: true, output: output.trim(), threadId: sessionId, usage });
     });
   });
 }

@@ -286,12 +286,9 @@ function registerWorktreeIpc(
       throw new Error("session is not an external runtime session");
     }
     const checkout = await worktreeCheckout(host, dataDir, { sessionId });
-    const thread =
-      source === "codex"
-        ? ((await host.call("session.codexThread", { sessionId })) as {
-            threadId?: string | null;
-          })
-        : {};
+    const thread = (await host.call("session.codexThread", { sessionId })) as {
+      threadId?: string | null;
+    };
     const result = (await sidecar.call("runtime.adapters.run", {
       adapter: source,
       cwd: checkout,
