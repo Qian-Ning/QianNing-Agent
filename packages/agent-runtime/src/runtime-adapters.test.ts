@@ -145,30 +145,45 @@ describe("codex review", () => {
 });
 
 describe("claude review", () => {
-  it("runs a plan-mode JSONL turn and returns the result", async () => {
+  it("runs a plan-mode JSONL turn, resumes its session and reports usage", async () => {
     const directory = await mkdtemp(join(tmpdir(), "qn-claude-"));
     const previous = process.env.PATH;
     const script = process.platform === "win32" ? "claude.cmd" : "claude";
     const file = join(directory, script);
+    const argsFile = join(directory, "args.txt");
     const jsonl = [
       '{"type":"system","subtype":"init","session_id":"claude-1"}',
+      '{"type":"stream_event","event":{"delta":{"text":"Claude "}}}',
+      '{"type":"stream_event","event":{"delta":{"text":"review"}}}',
       '{"type":"assistant","message":{"content":[{"type":"text","text":"Claude review"}]}}',
-      '{"type":"result","result":"Claude review done."}',
+      '{"type":"result","result":"Claude review done.","session_id":"claude-1","usage":{"input_tokens":10,"output_tokens":4,"cache_read_input_tokens":90,"cache_creation_input_tokens":5}}',
     ];
     const body =
       process.platform === "win32"
-        ? `@echo off\r\n${jsonl.map((line) => `echo ${line}`).join("\r\n")}\r\n`
-        : `#!/bin/sh\n${jsonl.map((line) => `echo '${line}'`).join("\n")}\n`;
+        ? `@echo off\r\necho %* > "${argsFile}"\r\n${jsonl.map((line) => `echo ${line}`).join("\r\n")}\r\n`
+        : `#!/bin/sh\nprintf '%s\\n' "$@" > "${argsFile}"\n${jsonl.map((line) => `echo '${line}'`).join("\n")}\n`;
     try {
       await writeFile(file, body);
       await chmod(file, 0o755);
       process.env.PATH = `${directory}${process.platform === "win32" ? ";" : ":"}${previous ?? ""}`;
       const streamed: string[] = [];
-      const result = await runClaudeReview(directory, "Review the diff", (text) =>
-        streamed.push(text),
+      const result = await runClaudeReview(
+        directory,
+        "Review the diff",
+        (text) => streamed.push(text),
+        "run-1",
+        "claude-1",
       );
-      expect(result).toMatchObject({ ok: true, output: "Claude review done." });
+      expect(result).toMatchObject({
+        ok: true,
+        output: "Claude review done.",
+        threadId: "claude-1",
+        usage: { inputTokens: 105, outputTokens: 4, cacheReadTokens: 90, totalTokens: 109 },
+      });
       expect(streamed).toContain("Claude review");
+      const args = await readFile(argsFile, "utf8");
+      expect(args).toContain("--resume");
+      expect(args).toContain("claude-1");
     } finally {
       process.env.PATH = previous;
       await rm(directory, { recursive: true, force: true });
@@ -184,9 +199,9 @@ describe("opencode review", () => {
     const file = join(directory, script);
     const jsonl = [
       '{"type":"step_start","sessionID":"oc-1"}',
-      '{"type":"text","text":"Open"}',
-      '{"type":"text","text":"Code review."}',
-      '{"type":"step_finish","sessionID":"oc-1"}',
+      '{"type":"text","part":{"text":"Open"}}',
+      '{"type":"text","part":{"text":"Code review."}}',
+      '{"type":"step_finish","sessionID":"oc-1","part":{"tokens":{"input":20,"output":5,"reasoning":2,"cache":{"read":30,"write":1}}}}',
     ];
     const body =
       process.platform === "win32"
@@ -199,8 +214,9 @@ describe("opencode review", () => {
       const result = await runOpenCodeReview(directory, "Review the diff");
       expect(result).toMatchObject({
         ok: true,
-        output: "OpenCode review.",
+        output: "Open\n\nCode review.",
         threadId: "oc-1",
+        usage: { inputTokens: 51, outputTokens: 5, cacheReadTokens: 30, reasoningTokens: 2, totalTokens: 56 },
       });
     } finally {
       process.env.PATH = previous;
