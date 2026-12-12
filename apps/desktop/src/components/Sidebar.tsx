@@ -2,6 +2,7 @@ import { IconClock, IconImage } from "./icons";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -118,6 +119,8 @@ type ProjectEntry = {
 };
 
 const VIEWPORT_PADDING = 8;
+
+type SidebarMenuPosition = { top: number; left: number };
 /** Width the row menus request; used to keep them inside the window. */
 const ROW_MENU_WIDTH = 184;
 
@@ -129,6 +132,29 @@ const ROW_MENU_WIDTH = 184;
 function clampMenuLeft(preferred: number): number {
   const maxLeft = window.innerWidth - ROW_MENU_WIDTH - VIEWPORT_PADDING;
   return Math.max(VIEWPORT_PADDING, Math.min(preferred, maxLeft));
+}
+
+/**
+ * A portaled row menu is taller than the old 220px reservation once a project
+ * offers worktree, Codex, Claude Code and OpenCode entries. Measure it after
+ * layout and lift it so its last item stays inside the window.
+ */
+function useClampMenuToViewport(
+  position: SidebarMenuPosition | null,
+  setPosition: (position: SidebarMenuPosition | null) => void,
+  open: boolean,
+) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    if (!open || !position || !ref.current) return;
+    const height = ref.current.getBoundingClientRect().height;
+    const top = Math.max(
+      VIEWPORT_PADDING,
+      Math.min(position.top, window.innerHeight - height - VIEWPORT_PADDING),
+    );
+    if (Math.abs(top - position.top) > 1) setPosition({ ...position, top });
+  }, [open, position, setPosition]);
+  return ref;
 }
 
 /** Private MIME so a sidebar session drag is never mistaken for an OS file drop. */
@@ -442,10 +468,8 @@ export function Sidebar({
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const lastClickedIdRef = useRef<string | null>(null);
   const [sectionMenu, setSectionMenu] = useState<"sessions" | "projects" | null>(null);
-  const [menuPosition, setMenuPosition] = useState<{
-    top: number;
-    left: number;
-  } | null>(null);
+  const [menuPosition, setMenuPosition] = useState<SidebarMenuPosition | null>(null);
+  const menuRef = useClampMenuToViewport(menuPosition, setMenuPosition, Boolean(sortOpen || sessionMenu || projectMenu || sectionMenu));
   const {
     card: sessionHoverCard,
     show: revealSessionHoverCard,
@@ -2188,6 +2212,7 @@ export function Sidebar({
     if (!session && !entry) return null;
     return portalToBody(
       <div
+        ref={menuRef}
         className="sidebar-row-menu sidebar-floating-menu"
         role="menu"
         onKeyDown={onMenuKeyDown}
