@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.15.2",
+    date: "2026-12-12",
+    highlights: [
+      "Eklenti host süreçleri artık Node izin modelinde çalışır: doğrudan dosya yazma, alt süreçler, worker'lar ve yerel eklentiler reddedilir; yetenekler host broker üzerinden gelir.",
+    ],
+  },
+  {
     version: "2.15.1",
     date: "2026-12-11",
     highlights: [

@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.15.2",
+    date: "2026-12-12",
+    highlights: [
+      "Os processos host de plugins agora rodam sob o modelo de permissões do Node: escritas diretas, processos filhos, workers e addons nativos são negados; as capacidades continuam pelo broker do host.",
+    ],
+  },
+  {
     version: "2.15.1",
     date: "2026-12-11",
     highlights: [

@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.15.2",
+    date: "2026-12-12",
+    highlights: [
+      "Plugin-Host-Prozesse laufen jetzt unter dem Node-Berechtigungsmodell: direkte Dateischreibzugriffe, Kindprozesse, Worker und native Addons werden abgelehnt; Fähigkeiten laufen weiter über den Host-Broker.",
+    ],
+  },
+  {
     version: "2.15.1",
     date: "2026-12-11",
     highlights: [

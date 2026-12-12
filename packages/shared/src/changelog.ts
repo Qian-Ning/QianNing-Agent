@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.15.2",
+    date: "2026-12-12",
+    highlights: [
+      "Plugin host processes now run under Node's permission model: raw filesystem writes, child processes, workers and native addons are denied, while capabilities continue through the host broker.",
+    ],
+  },
+  {
     version: "2.15.1",
     date: "2026-12-11",
     highlights: [
@@ -1341,6 +1348,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.15.2",
+    date: "2026-12-12",
+    highlights: [
+      "插件宿主进程现在运行在 Node 权限模型下：直接写文件、子进程、worker 与原生扩展都会被拒绝，能力仍通过宿主 broker 提供。",
+    ],
+  },
+  {
     version: "2.15.1",
     date: "2026-12-11",
     highlights: [
@@ -2651,6 +2665,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.15.2",
+    date: "2026-12-12",
+    highlights: [
+      "外掛宿主程序現在執行於 Node 權限模型下：直接寫入檔案、子程序、worker 與原生擴充都會被拒絕，能力仍透過宿主 broker 提供。",
+    ],
+  },
   {
     version: "2.15.1",
     date: "2026-12-11",
