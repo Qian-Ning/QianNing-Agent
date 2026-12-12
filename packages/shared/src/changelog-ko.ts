@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.15.2",
+    date: "2026-12-12",
+    highlights: [
+      "플러그인 호스트 프로세스가 이제 Node 권한 모델에서 실행됩니다. 직접 파일 쓰기, 자식 프로세스, worker, 네이티브 애드온은 거부되고 기능은 호스트 broker를 통해 제공됩니다.",
+    ],
+  },
+  {
     version: "2.15.1",
     date: "2026-12-11",
     highlights: [
