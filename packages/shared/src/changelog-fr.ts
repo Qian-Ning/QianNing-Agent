@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.15.3",
+    date: "2026-12-12",
+    highlights: [
+      "Les builds APK essaient d’abord des miroirs Maven Central pour qu’un runner CI partagé ne perde pas l’APK sur un HTTP 429.",
+    ],
+  },
+  {
     version: "2.15.2",
     date: "2026-12-12",
     highlights: [

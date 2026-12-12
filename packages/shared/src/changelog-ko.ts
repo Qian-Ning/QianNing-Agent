@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.15.3",
+    date: "2026-12-12",
+    highlights: [
+      "Android APK 빌드는 Maven Central 미러를 먼저 시도해 공유 CI 러너가 HTTP 429로 APK를 잃지 않게 합니다.",
+    ],
+  },
+  {
     version: "2.15.2",
     date: "2026-12-12",
     highlights: [
