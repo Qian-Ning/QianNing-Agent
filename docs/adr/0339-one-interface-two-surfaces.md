@@ -1,6 +1,6 @@
 # ADR 0339: One interface, two surfaces
 
-- Status: Proposed
+- Status: Accepted for implementation (shared surface is the default; `?legacy` retires screen by screen)
 - Date: 2026-10-28
 - Related: [The phone runs the agent itself](0335-mobile-agent-host.md);
   [The agent runs outside the WebView](0338-headless-agent-runtime.md)
