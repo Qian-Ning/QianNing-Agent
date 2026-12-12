@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.15.1",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code ve OpenCode artık yanıtlarını akıtıyor, kayıtlı oturumu sürdürüyor ve giriş/çıkış/önbellek kullanımını transcript'e yazıyor.",
+      "OpenCode artık gerçek part metnini ve step_finish token alanlarını okuyor.",
+    ],
+  },
+  {
     version: "2.15.0",
     date: "2026-12-11",
     highlights: [

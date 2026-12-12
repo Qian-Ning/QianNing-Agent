@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.15.1",
+    date: "2026-12-11",
+    highlights: [
+      "Claude Code und OpenCode streamen ihre Antworten, setzen ihre gespeicherte Sitzung fort und schreiben Input-/Output-/Cache-Verbrauch ins Transcript.",
+      "OpenCode liest jetzt den echten Part-Text und die step_finish-Tokenfelder, statt sie zu verwerfen.",
+    ],
+  },
+  {
     version: "2.15.0",
     date: "2026-12-11",
     highlights: [
