@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.15.3",
+    date: "2026-12-12",
+    highlights: [
+      "Android APK builds try Maven Central mirrors before the rate-limited canonical host, so a shared CI runner cannot lose the APK to HTTP 429.",
+    ],
+  },
+  {
     version: "2.15.2",
     date: "2026-12-12",
     highlights: [
@@ -1348,6 +1355,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.15.3",
+    date: "2026-12-12",
+    highlights: [
+      "Android APK 构建会先尝试 Maven Central 镜像，避免共享 CI runner 因 HTTP 429 丢掉 APK。",
+    ],
+  },
+  {
     version: "2.15.2",
     date: "2026-12-12",
     highlights: [
@@ -2665,6 +2679,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.15.3",
+    date: "2026-12-12",
+    highlights: [
+      "Android APK 建置會先嘗試 Maven Central 鏡像，避免共用 CI runner 因 HTTP 429 遺失 APK。",
+    ],
+  },
   {
     version: "2.15.2",
     date: "2026-12-12",

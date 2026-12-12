@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.15.3",
+    date: "2026-12-12",
+    highlights: [
+      "Android APK derlemeleri önce Maven Central aynalarını dener; paylaşılan CI runner HTTP 429 yüzünden APK'yı kaybetmez.",
+    ],
+  },
+  {
     version: "2.15.2",
     date: "2026-12-12",
     highlights: [

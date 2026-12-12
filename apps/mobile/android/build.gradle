@@ -4,6 +4,10 @@ buildscript {
     
     repositories {
         google()
+        // Maven Central rate-limits shared CI runners (HTTP 429); try the
+        // mirrors before the canonical host so an APK build is not lost to it.
+        maven { url 'https://maven.aliyun.com/repository/central' }
+        maven { url 'https://repo.huaweicloud.com/repository/maven/' }
         mavenCentral()
     }
     dependencies {
@@ -20,6 +24,8 @@ apply from: "variables.gradle"
 allprojects {
     repositories {
         google()
+        maven { url 'https://maven.aliyun.com/repository/central' }
+        maven { url 'https://repo.huaweicloud.com/repository/maven/' }
         mavenCentral()
     }
 }
