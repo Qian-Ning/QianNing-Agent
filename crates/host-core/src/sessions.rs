@@ -9,6 +9,7 @@ use crate::notifications::{self, Notification};
 pub use crate::session_delete::{
     delete_message, truncate_from, DeleteMessageResult, TruncateFromResult,
 };
+pub use crate::session_turn_permission::{begin_turn_with_permission, turn_permission_mode};
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 
@@ -76,7 +77,7 @@ pub(crate) fn default_permission_mode() -> String {
     "inherit".to_string()
 }
 
-fn validate_permission_mode(mode: &str) -> Result<()> {
+pub(crate) fn validate_permission_mode(mode: &str) -> Result<()> {
     if is_valid_permission_mode(mode) {
         Ok(())
     } else {
@@ -3461,40 +3462,7 @@ pub fn begin_turn(
     provider_id: Option<&str>,
     model_id: Option<&str>,
 ) -> Result<String> {
-    let id = Uuid::new_v4().to_string();
-    let inserted = db
-        .conn()
-        .prepare_cached(
-            "INSERT INTO turns (id, session_id, provider_id, model_id, started_at)
-             SELECT ?1, ?2, ?3, ?4, ?5
-             WHERE EXISTS (SELECT 1 FROM sessions WHERE id = ?2)
-               AND NOT EXISTS (
-                 SELECT 1 FROM turns WHERE session_id = ?2 AND status = 'running'
-               )",
-        )?
-        .execute(params![id, session_id, provider_id, model_id, now_ms()])
-        .map_err(|error| {
-            let message = error.to_string();
-            if message.contains("turns.session_id")
-                || message.contains("idx_turns_one_running_session")
-            {
-                anyhow!("AGENT_BUSY")
-            } else {
-                error.into()
-            }
-        })?;
-    if inserted == 0 {
-        let session_exists: bool = db.conn().query_row(
-            "SELECT EXISTS(SELECT 1 FROM sessions WHERE id = ?1)",
-            params![session_id],
-            |row| row.get(0),
-        )?;
-        if !session_exists {
-            return Err(anyhow!("session not found: {session_id}"));
-        }
-        return Err(anyhow!("AGENT_BUSY"));
-    }
-    Ok(id)
+    begin_turn_with_permission(db, session_id, provider_id, model_id, None)
 }
 
 pub struct EndTurnResult {
@@ -6522,6 +6490,23 @@ mod tests {
             .unwrap();
         assert_eq!(status, "completed");
         assert_eq!((input, output), (10, 20));
+    }
+
+    #[test]
+    fn begin_turn_freezes_a_narrower_permission_ceiling() {
+        let db = test_db();
+        let session = create_session(&db, None, None, None, None, None).unwrap();
+        let turn = begin_turn_with_permission(&db, &session.id, None, None, Some("ask")).unwrap();
+        assert_eq!(
+            turn_permission_mode(&db, &turn).unwrap().as_deref(),
+            Some("ask")
+        );
+        end_turn(&db, &turn, "completed", None, None, false).unwrap();
+
+        // `inherit` stores no override, so the session mode keeps applying.
+        let inherited =
+            begin_turn_with_permission(&db, &session.id, None, None, Some("inherit")).unwrap();
+        assert_eq!(turn_permission_mode(&db, &inherited).unwrap(), None);
     }
 
     #[test]

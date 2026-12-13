@@ -607,6 +607,8 @@ CREATE TABLE turns (
   status        TEXT NOT NULL DEFAULT 'running', -- running | completed | aborted | error
   provider_id   TEXT,                            -- snapshot at run time, no FK
   model_id      TEXT,                            -- snapshot at run time
+  permission_mode TEXT CHECK (permission_mode IS NULL OR permission_mode IN ('ask', 'accept-edits', 'auto')),
+                                                  -- schema v30: frozen per-turn ceiling
   error_code    TEXT,
   input_tokens  INTEGER NOT NULL DEFAULT 0,
   output_tokens INTEGER NOT NULL DEFAULT 0,

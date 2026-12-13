@@ -207,6 +207,21 @@ async function settle(): Promise<void> {
 }
 
 describe("RuntimeService prompt lifecycle", () => {
+  it("freezes a narrower turn ceiling onto the durable turn and the runtime prompt", async () => {
+    const { host, sidecar, service } = build();
+    host.session = { ...host.session, permissionMode: "auto" };
+    await service.prompt({
+      sessionId: "s1",
+      content: "hello",
+      effectivePermissionMode: "ask",
+      principal: owner,
+    });
+    const begin = host.calls.find((call) => call.method === "session.beginTurn");
+    expect(begin?.params.permissionMode).toBe("ask");
+    const prompt = sidecar.calls.find((call) => call.method === "agent.prompt");
+    expect(prompt?.params.permissionMode).toBe("ask");
+  });
+
   it("opens a durable turn, persists the user row, then starts the runtime under that turn id", async () => {
     const { host, sidecar, service, events } = build();
     const { turnId } = await service.prompt({ sessionId: "s1", content: "hello", effectivePermissionMode: "ask", principal: owner });

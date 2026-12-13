@@ -739,11 +739,18 @@ pub(super) async fn handle(
             let st = state.lock().await;
             let provider = params.get("providerId").and_then(Value::as_str);
             let model = params.get("modelId").and_then(Value::as_str);
+            let permission_mode = params.get("permissionMode").and_then(Value::as_str);
             let turn_id = match params.get("sessionMessageId").and_then(Value::as_str) {
                 Some(message_id) => crate::session_collaboration::begin_turn(
                     &st.db, session_id, message_id, provider, model,
                 ),
-                None => sessions::begin_turn(&st.db, session_id, provider, model),
+                None => sessions::begin_turn_with_permission(
+                    &st.db,
+                    session_id,
+                    provider,
+                    model,
+                    permission_mode,
+                ),
             }
             .map_err(session_collaboration_rpc_err)?;
             Ok(json!({ "turnId": turn_id }))

@@ -1190,3 +1190,7 @@ mod session_worktree_schema;
 pub(crate) use session_worktree_schema::{
     migrate_v27_to_v28, migrate_v27_to_v28_tx, migrate_v28_to_v29, migrate_v28_to_v29_tx,
 };
+
+#[path = "session_permission_schema.rs"]
+mod session_permission_schema;
+pub(crate) use session_permission_schema::{migrate_v29_to_v30, migrate_v29_to_v30_tx};

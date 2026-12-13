@@ -58,6 +58,20 @@ function rejectNativeAgentOperation(sessionId: string): void {
 }
 
 /** Register prompt, agent lifecycle, queue, approval and plan channels. */
+function beginTurnParams(
+  req: AgentPromptRequest,
+  launch: { providerId: string; modelId: string },
+  sessionMessage: { origin: { messageId: string } } | undefined,
+) {
+  return {
+    sessionId: req.sessionId,
+    providerId: launch.providerId,
+    modelId: launch.modelId,
+    ...(sessionMessage ? { sessionMessageId: sessionMessage.origin.messageId } : {}),
+    ...(req.permissionMode ? { permissionMode: req.permissionMode } : {}),
+  };
+}
+
 export function registerAgentIpc({
   registrar,
   getHost,
@@ -366,12 +380,10 @@ export function registerAgentIpc({
     );
 
     // Open a durable turn row, then persist the user message under it.
-    const turn = await host.call<{ turnId?: string }>("session.beginTurn", {
-      sessionId: req.sessionId,
-      providerId: launch.providerId,
-      modelId: launch.modelId,
-      ...(sessionMessage ? { sessionMessageId: sessionMessage.origin.messageId } : {}),
-    });
+    const turn = await host.call<{ turnId?: string }>(
+      "session.beginTurn",
+      beginTurnParams(req, launch, sessionMessage),
+    );
     const durableTurnId = String(turn?.turnId ?? "").trim();
     if (!durableTurnId) {
       throw new Error("session.beginTurn returned no turn");

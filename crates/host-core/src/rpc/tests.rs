@@ -2,10 +2,8 @@ use std::fs;
 use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-
 use serde_json::{json, Value};
 use tokio::sync::{mpsc, Mutex};
-
 use super::{
     capability_err, handle_request, parse_capability_query, parse_capability_target,
     peek_jsonrpc_id, provider_rpc_err, resolve_plan_workspace, resolve_tool_workspace,
@@ -4325,3 +4323,5 @@ async fn reading_the_app_database_is_denied_even_in_auto() {
         assert_eq!(result["denied"], true, "refused, not aborted");
     }
 }
+#[path = "permission_ceiling_tests.rs"]
+mod permission_ceiling_tests;

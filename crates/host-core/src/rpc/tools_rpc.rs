@@ -20,6 +20,16 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use tokio::sync::{mpsc, Mutex};
 
+/// Order permission modes by permissiveness so a turn ceiling can only narrow.
+fn permission_rank(mode: &str) -> u8 {
+    match mode {
+        "ask" => 0,
+        "accept-edits" => 1,
+        "auto" => 2,
+        _ => u8::MAX,
+    }
+}
+
 /// Handles the `tools*` family.
 pub(super) async fn handle(
     state: &Arc<Mutex<AppState>>,
@@ -182,6 +192,21 @@ pub(super) async fn handle(
                             })
                             .filter(|m| sessions::is_valid_permission_mode(m) && m != "inherit")
                             .unwrap_or_else(|| "ask".to_string()),
+                    };
+                    // A turn may freeze a narrower ceiling than the session's
+                    // stored mode (remote `remoteMaxPermissionMode`, spec §7.3).
+                    // Use it only when it narrows; an unknown or broader value
+                    // falls back to the session mode, never widens the turn.
+                    let turn_pm = p.turn_id.as_deref().and_then(|turn_id| {
+                        sessions::turn_permission_mode(&st.db, turn_id)
+                            .ok()
+                            .flatten()
+                    });
+                    let effective_pm = match turn_pm {
+                        Some(mode) if permission_rank(&mode) <= permission_rank(&effective_pm) => {
+                            mode
+                        }
+                        _ => effective_pm,
                     };
                     let effective_pm = match p.permission_scope.as_deref() {
                         Some(scope)

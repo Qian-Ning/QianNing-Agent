@@ -96,9 +96,10 @@ fn a_new_database_carries_the_owner_column_at_the_current_schema_version() {
     // table, v22 the connection profiles table, v23 the outbound-delivery ledger,
     // v24 the session owner column, v25 the delivery ledger's operation and
     // remote id, v26 the session skills revision, v27 the session grants table,
-    // v28 the per-conversation worktree table, v29 the Codex thread table; a
-    // fresh database is stamped with the newest, so the column set is current.
-    assert_eq!(SCHEMA_VERSION, 29);
+    // v28 the per-conversation worktree table, v29 the Codex thread table,
+    // v30 the per-turn permission ceiling; a fresh database is stamped with the
+    // newest, so the column set is current.
+    assert_eq!(SCHEMA_VERSION, 30);
     let version: i64 = db
         .conn()
         .query_row("PRAGMA user_version", [], |row| row.get(0))

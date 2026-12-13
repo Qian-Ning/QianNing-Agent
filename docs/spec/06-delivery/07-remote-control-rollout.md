@@ -473,15 +473,13 @@ Recorded on the `feat/remote-agent-host` branch, 2026-09-10:
   composer pushes through `agent/queue/push`, mirrors
   `agent/event/queueChanged`, and "send now" is `turn/prioritize` plus a
   graceful stop.
-- R1 partial (2026-09-18): the runtime-level per-turn permission ceiling is
-  plumbed end-to-end (`AgentPromptRequest.permissionMode` → agent-ipc →
-  `RuntimeService.startTurn` → sidecar `agent.prompt`), and the bridge no
-  longer fails closed on every session/effective-mode mismatch. A widening
-  request (effective more permissive than session) is still refused as
-  defence-in-depth; a narrower ceiling is forwarded and recorded by the
-  sidecar as a documented stub. Turn-scoped enforcement in host-core
-  (`session.beginTurn` accepting an override) is the remaining piece, so a
-  narrower ceiling on a local turn does not yet clamp tool decisions.
+- R1 shipped (2026-12-13): the per-turn permission ceiling is enforced at the
+  tool gate. `AgentPromptRequest.permissionMode` reaches `session.beginTurn`,
+  which freezes it on the `turns` row (schema v30); `tools.execute` resolves a
+  call under that value only when it is narrower than or equal to the session's
+  stored mode, so a remote `ask` ceiling clamps an `auto` session and a broader
+  value can never widen execution. A widening request is still refused at the
+  bridge as defence-in-depth. The sidecar no longer treats the field as a stub.
 - R2 started (2026-09-18, D447 / ADR 0284): `packages/host-runtime` holds the
   Electron-independent runtime layer — the host-core and sidecar stdio
   transports, the restart supervisor, `RuntimeService` (the module's
