@@ -204,6 +204,14 @@ pub struct PluginMarketplaceMeta {
     /// Source pin of the installed version (catalog v2).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub provenance: Option<MarketProvenance>,
+    /// Base64 Ed25519 key pinned on the first signed install. A later version
+    /// signed by a different key is refused rather than silently trusted.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub publisher_key: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub signature_alg: Option<String>,
 }
 
 /// Distribution-side withdrawal of the exact version a user has installed.
@@ -354,6 +362,10 @@ pub struct MarketVersion {
     pub signature_alg: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub key_id: Option<String>,
+    /// Catalog v2: base64 Ed25519 public key for this version's publisher.
+    /// First signed install pins it; later versions must keep the same key.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub publisher_public_key: Option<String>,
 }
 
 /// Source pin recorded by the plugin center for a published version.
@@ -399,6 +411,10 @@ pub struct MarketDownloadInfo {
     pub signature: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub signature_alg: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub key_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub publisher_public_key: Option<String>,
     pub published_at: String,
     pub permissions: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

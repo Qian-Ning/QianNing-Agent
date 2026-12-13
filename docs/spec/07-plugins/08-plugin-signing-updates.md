@@ -37,14 +37,14 @@ On failure:
 - Show "Integrity check failed"
 - Record an audit entry
 
-## 4. Signature scheme (implementation details to be frozen later)
+## 4. Signature scheme
 
-Recommended:
+Frozen by [ADR 0355](../../adr/0355-plugin-publisher-signatures.md):
 
-- Algorithm: `Ed25519`
+- Algorithm: `Ed25519` (standard base64, 64-byte signature, 32-byte key)
 - Publisher key pair
-- Public key distributed by the marketplace or the publisher
-- Signed object: `pluginId + version + shasum`
+- Public key carried per catalog version as `publisherPublicKey`
+- Signed object: `pluginId + "\n" + version + "\n" + lowercase(shasum)`
 
 Example:
 
@@ -196,8 +196,14 @@ Shipped now:
 - auto-update opt-in per plugin + `market.applyUpdates`
 - permission-diff review before upgrades that add capabilities
 
+Shipped now (ADR 0355):
+
+- Ed25519 verification when a catalog version carries a signature
+- trust-on-first-use key pinning in the installed plugin record
+- key substitution and signature removal on update are refused
+
 Still planned:
 
-- mandatory ed25519 signatures
-- publisher key management UI
+- mandatory signatures for the official channel (the catalog does not sign yet)
+- publisher key directory, rotation, and revocation UI
 - yank/incident response automation
