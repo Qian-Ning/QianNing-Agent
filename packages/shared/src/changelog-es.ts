@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.15.5",
+    date: "2026-12-13",
+    highlights: [
+      "Los límites de permisos remotos ahora se aplican en la puerta de herramientas: el turno duradero congela su modo efectivo y un valor más amplio nunca puede ampliar la ejecución. Schema v30.",
+    ],
+  },
+  {
     version: "2.15.4",
     date: "2026-12-13",
     highlights: [

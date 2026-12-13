@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.15.5",
+    date: "2026-12-13",
+    highlights: [
+      "Les plafonds de permissions distants sont désormais appliqués à la porte des outils : le tour durable fige son mode effectif et une valeur plus large ne peut jamais élargir l’exécution. Schéma v30.",
+    ],
+  },
+  {
     version: "2.15.4",
     date: "2026-12-13",
     highlights: [

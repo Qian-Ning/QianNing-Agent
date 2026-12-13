@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.15.5",
+    date: "2026-12-13",
+    highlights: [
+      "Remote-Berechtigungsobergrenzen greifen jetzt an der Werkzeugsperre: Der dauerhafte Zug friert den effektiven Modus ein, ein weiterer Wert kann die Ausführung nie erweitern. Schema v30.",
+    ],
+  },
+  {
     version: "2.15.4",
     date: "2026-12-13",
     highlights: [
