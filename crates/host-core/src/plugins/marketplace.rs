@@ -522,6 +522,8 @@ impl PluginManager {
             shasum: selected.shasum,
             signature: selected.signature,
             signature_alg: selected.signature_alg,
+            key_id: selected.key_id,
+            publisher_public_key: selected.publisher_public_key,
             published_at: selected.published_at,
             permissions: selected.permissions,
             changelog: selected.changelog,

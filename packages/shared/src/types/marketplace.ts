@@ -49,6 +49,8 @@ export type MarketPluginDetail = MarketPluginSummary & {
     signature?: string;
     signatureAlg?: string;
     keyId?: string;
+    /** Catalog v2 base64 Ed25519 public key for the publisher. */
+    publisherPublicKey?: string;
   }>;
   screenshots?: string[];
   homepage?: string;

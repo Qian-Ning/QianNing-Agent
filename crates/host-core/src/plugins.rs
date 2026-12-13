@@ -1,5 +1,5 @@
 #![allow(unused_imports)]
-
+pub(crate) use crate::activation::ActivationScope;
 pub(crate) use anyhow::{anyhow, bail, Context, Result};
 pub(crate) use chrono::Utc;
 pub(crate) use serde::{Deserialize, Serialize};
@@ -11,8 +11,6 @@ pub(crate) use std::io::{Read, Write};
 pub(crate) use std::path::{Component, Path, PathBuf};
 pub(crate) use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 pub(crate) use std::time::{Duration, SystemTime, UNIX_EPOCH};
-
-pub(crate) use crate::activation::ActivationScope;
 
 pub(crate) const MAX_PACKAGE_BYTES: u64 = 50 * 1024 * 1024;
 pub(crate) const MAX_PACKAGE_FILES: usize = 2000;
@@ -27,6 +25,7 @@ pub(crate) mod progress;
 mod providers;
 mod registry;
 mod resolve;
+pub(crate) mod signature;
 mod validation;
 
 pub use manifest::PluginManifest;

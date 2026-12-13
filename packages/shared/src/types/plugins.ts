@@ -71,6 +71,10 @@ export type PluginMarketplaceMeta = {
   trust?: MarketTrust;
   /** Source pin of the installed version, when the catalog carried one. */
   provenance?: MarketProvenance;
+  /** Base64 Ed25519 key pinned on the first signed install. */
+  publisherKey?: string;
+  keyId?: string;
+  signatureAlg?: string;
 };
 
 export type PluginUiMeta = {

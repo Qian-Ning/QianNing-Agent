@@ -287,7 +287,8 @@ if it receives a map there.
           },
           "signature": "<base64>",
           "signatureAlg": "ed25519",
-          "keyId": "pi-center-2026"
+          "keyId": "pi-center-2026",
+          "publisherPublicKey": "<base64 32-byte Ed25519 key>"
         }
       ]
     }
@@ -310,10 +311,13 @@ Client rules for v2:
 - `provenance` is stored with the installed plugin and shown in the detail sheet,
   so an installed marketplace plugin can be traced back to a repository and
   commit.
-- `signature` verification is specified in
-  [08-plugin-signing-updates.md](08-plugin-signing-updates.md) and remains
-  optional until the center's signing phase lands. An unverifiable signature is
-  never treated as a valid one.
+- `signature` is verified when present, over
+  `pluginId + "\n" + version + "\n" + lowercase(shasum)`, as specified in
+  [08-plugin-signing-updates.md](08-plugin-signing-updates.md) and
+  [ADR 0355](../../adr/0355-plugin-publisher-signatures.md). The first signed
+  install pins `publisherPublicKey`; later versions must keep that key and stay
+  signed. Unsigned entries are still allowed until a key is pinned. An
+  unverifiable signature is never treated as a valid one.
 
 ### MarketPluginSummary
 ```ts
@@ -354,6 +358,10 @@ type MarketPluginDetail = MarketPluginSummary & {
  shasum?: string
  url?: string
  sizeBytes?: number
+ signature?: string
+ signatureAlg?: "ed25519"
+ keyId?: string
+ publisherPublicKey?: string
  }>
  screenshots?: string[]
  homepage?: string
@@ -400,8 +408,10 @@ type MarketDownloadInfo = {
  url: string
  sizeBytes: number
  shasum: string // sha256
- signature?: string // mandatory later
+ signature?: string // base64 Ed25519 over pluginId\nversion\nshasum
  signatureAlg?: "ed25519"
+ keyId?: string
+ publisherPublicKey?: string // base64 32-byte Ed25519 key
  publishedAt: string
 }
 ```

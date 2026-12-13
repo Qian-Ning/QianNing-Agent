@@ -191,8 +191,19 @@ impl PluginManager {
         observer: &mut dyn InstallObserver,
     ) -> Result<InstallResult> {
         let info = self.market_download_info(plugin_id, version)?;
+        let existing = self.get(plugin_id);
+        super::signature::verify_market_signature(
+            &info,
+            existing
+                .as_ref()
+                .and_then(|plugin| plugin.marketplace.as_ref()),
+        )?;
         let mut report = DownloadReport::new(observer, &info.plugin_id, &info.version);
         let (package_path, shasum) = self.fetch_market_package(&info, &mut report)?;
+        let signed = info
+            .signature
+            .as_deref()
+            .is_some_and(|value| !value.trim().is_empty());
         let marketplace = PluginMarketplaceMeta {
             // The channel the bytes actually came from, so an installed row can
             // be told apart from one installed through another source.
@@ -208,6 +219,9 @@ impl PluginManager {
             ),
             trust: info.trust.clone(),
             provenance: info.provenance.clone(),
+            publisher_key: signed.then(|| info.publisher_public_key.clone()).flatten(),
+            key_id: signed.then(|| info.key_id.clone()).flatten(),
+            signature_alg: signed.then(|| info.signature_alg.clone()).flatten(),
         };
         // The last safe point: after this the package is being written into the
         // plugin directory, and stopping half way is worse than finishing.
