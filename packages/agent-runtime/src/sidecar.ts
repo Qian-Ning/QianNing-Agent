@@ -560,14 +560,10 @@ async function handle(method: string, params: any): Promise<unknown> {
           ? params.userMessageId
           : undefined;
       // A `permissionMode` override on `agent.prompt` is the per-turn ceiling
-      // from spec §7.3 (R1 leftover). The sidecar accepts it so callers do not
-      // have to guard the field, but tool-approval enforcement still consults
-      // the session's stored mode inside host-core. Once host-core
-      // `session.beginTurn` accepts a per-turn override, this record will drive
-      // the enforcement gate; until then it stays a documented stub.
+      // from spec §7.3. The authoritative value is frozen onto the durable
+      // turn by `session.beginTurn`; the sidecar only accepts the field so
+      // callers do not have to guard it, and execution reads it from host-core.
       if (typeof params.permissionMode === "string" && params.permissionMode) {
-        // Log-only stub: observable in the sidecar log without affecting
-        // execution. Deliberately omitted from user-visible events.
         void params.permissionMode;
       }
       const prompt: RuntimePrompt = {

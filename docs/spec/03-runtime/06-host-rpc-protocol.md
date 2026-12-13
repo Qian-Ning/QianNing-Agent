@@ -420,11 +420,15 @@ to later refresh and inference; the vendor picker does not collect them.
   last archive is lost. When the family is present in the durable transcript,
   the prefix in front of the restored branch is taken from there rather than
   from the caller. Surviving messages keep their owning `turn_id`
-- `session.beginTurn({ sessionId, providerId?, modelId?, sessionMessageId? })` —
-  starts one durable turn. When `sessionMessageId` is present, host-core
-  atomically verifies that the queued collaboration delivery targets this
-  session, rechecks its permission ceiling, claims the delivery, and binds the
-  new turn to its message id. A collaboration turn cannot be started from
+- `session.beginTurn({ sessionId, providerId?, modelId?, sessionMessageId?, permissionMode? })` —
+  starts one durable turn and freezes `permissionMode` (`ask` /
+  `accept-edits` / `auto`) onto it. Tool decisions use the frozen value only
+  when it is narrower than or equal to the session's stored mode; a broader
+  or unknown value falls back to the session mode, so a turn ceiling can never
+  widen execution. When `sessionMessageId` is present, host-core atomically
+  verifies that the queued collaboration delivery targets this session,
+  rechecks its permission ceiling, claims the delivery, and binds the new turn
+  to its message id. A collaboration turn cannot be started from
   caller-supplied replacement text.
 - `session.queuePush` / `session.queueList` / `session.queueRemove` /
   `session.queuePrioritize` / `session.queueReorder` — the Host-owned turn queue

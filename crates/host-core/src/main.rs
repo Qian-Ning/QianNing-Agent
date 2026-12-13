@@ -59,6 +59,7 @@ mod session_delete;
 mod session_grants;
 mod session_search;
 mod session_summary;
+mod session_turn_permission;
 mod sessions;
 mod skill_secrets;
 mod state;
