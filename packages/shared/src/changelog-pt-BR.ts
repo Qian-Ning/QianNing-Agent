@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.16.0",
+    date: "2026-12-13",
+    highlights: [
+      "Pacotes do marketplace podem carregar uma assinatura Ed25519 do publicador. O host a verifica antes do download e fixa a chave do publicador na primeira instalação assinada; uma troca posterior de chave ou atualização sem assinatura é recusada. Schema inalterado.",
+    ],
+  },
+  {
     version: "2.15.5",
     date: "2026-12-13",
     highlights: [

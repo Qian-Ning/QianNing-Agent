@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.16.0",
+    date: "2026-12-13",
+    highlights: [
+      "Market paketleri Ed25519 yayıncı imzası taşıyabilir. Ana makine indirmeden önce doğrular ve ilk imzalı kurulumda yayıncı anahtarını sabitler; sonraki anahtar değişimi veya imzasız güncelleme reddedilir. Schema değişmedi.",
+    ],
+  },
+  {
     version: "2.15.5",
     date: "2026-12-13",
     highlights: [

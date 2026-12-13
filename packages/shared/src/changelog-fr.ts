@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.16.0",
+    date: "2026-12-13",
+    highlights: [
+      "Les paquets du marché peuvent porter une signature Ed25519 de l’éditeur. L’hôte la vérifie avant le téléchargement et épingle la clé de l’éditeur à la première installation signée ; un changement de clé ultérieur ou une mise à jour non signée est refusé. Schéma inchangé.",
+    ],
+  },
+  {
     version: "2.15.5",
     date: "2026-12-13",
     highlights: [
