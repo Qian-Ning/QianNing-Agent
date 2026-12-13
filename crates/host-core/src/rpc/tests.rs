@@ -1,9 +1,3 @@
-use std::fs;
-use std::io::{self, Write};
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
-use serde_json::{json, Value};
-use tokio::sync::{mpsc, Mutex};
 use super::{
     capability_err, handle_request, parse_capability_query, parse_capability_target,
     peek_jsonrpc_id, provider_rpc_err, resolve_plan_workspace, resolve_tool_workspace,
@@ -14,6 +8,12 @@ use crate::plans::{PlanResolveParams, PlanSubmitParams};
 use crate::scheduled;
 use crate::sessions;
 use crate::state::AppState;
+use serde_json::{json, Value};
+use std::fs;
+use std::io::{self, Write};
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use tokio::sync::{mpsc, Mutex};
 
 #[test]
 fn capability_errors_keep_their_protocol_code() {
