@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.15.5",
+    date: "2026-12-13",
+    highlights: [
+      "원격 권한 상한이 이제 도구 게이트에서 적용됩니다. 지속 턴이 effective 모드를 고정하며, 더 넓은 값은 실행 권한을 넓힐 수 없습니다. Schema v30.",
+    ],
+  },
+  {
     version: "2.15.4",
     date: "2026-12-13",
     highlights: [

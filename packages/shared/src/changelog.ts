@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.15.5",
+    date: "2026-12-13",
+    highlights: [
+      "Remote permission ceilings are now enforced at the tool gate: the durable turn freezes its effective mode, and a broader value can never widen execution. Schema v30.",
+    ],
+  },
+  {
     version: "2.15.4",
     date: "2026-12-13",
     highlights: [
@@ -1363,6 +1370,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.15.5",
+    date: "2026-12-13",
+    highlights: [
+      "远程权限上限现在真正落到工具门禁：回合会冻结 effective 模式，更宽的值不能放大执行权限。Schema v30。",
+    ],
+  },
+  {
     version: "2.15.4",
     date: "2026-12-13",
     highlights: [
@@ -2695,6 +2709,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.15.5",
+    date: "2026-12-13",
+    highlights: [
+      "遠端權限上限現在真正落到工具閘門：回合會凍結 effective 模式，更寬的值不能放大執行權限。Schema v30。",
+    ],
+  },
   {
     version: "2.15.4",
     date: "2026-12-13",

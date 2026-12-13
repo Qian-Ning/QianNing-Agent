@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.15.5",
+    date: "2026-12-13",
+    highlights: [
+      "Os limites de permissão remotos agora são aplicados na porta de ferramentas: o turno durável congela o modo efetivo e um valor mais amplo nunca pode ampliar a execução. Schema v30.",
+    ],
+  },
+  {
     version: "2.15.4",
     date: "2026-12-13",
     highlights: [

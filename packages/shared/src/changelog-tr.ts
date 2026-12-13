@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.15.5",
+    date: "2026-12-13",
+    highlights: [
+      "Uzak izin üst sınırları artık araç kapısında uygulanıyor: kalıcı tur etkin modu dondurur ve daha geniş bir değer yürütmeyi asla genişletemez. Schema v30.",
+    ],
+  },
+  {
     version: "2.15.4",
     date: "2026-12-13",
     highlights: [
