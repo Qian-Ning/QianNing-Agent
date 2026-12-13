@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.16.0",
+    date: "2026-12-13",
+    highlights: [
+      "마켓플레이스 패키지가 Ed25519 게시자 서명을 포함할 수 있습니다. 호스트는 다운로드 전에 검증하고 첫 서명 설치 시 게시자 키를 고정합니다. 이후 키 교체나 서명 없는 업데이트는 거부됩니다. Schema 변경 없음.",
+    ],
+  },
+  {
     version: "2.15.5",
     date: "2026-12-13",
     highlights: [

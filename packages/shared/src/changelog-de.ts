@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.16.0",
+    date: "2026-12-13",
+    highlights: [
+      "Marktplatz-Pakete können eine Ed25519-Herausgebersignatur tragen. Der Host prüft sie vor dem Download und pinnt den Herausgeberschlüssel bei der ersten signierten Installation; ein späterer Schlüsselwechsel oder ein unsigniertes Update wird abgelehnt. Schema unverändert.",
+    ],
+  },
+  {
     version: "2.15.5",
     date: "2026-12-13",
     highlights: [

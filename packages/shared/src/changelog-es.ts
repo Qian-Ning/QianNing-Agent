@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.16.0",
+    date: "2026-12-13",
+    highlights: [
+      "Los paquetes del mercado pueden llevar una firma Ed25519 del publicador. El host la verifica antes de descargar y fija la clave del publicador en la primera instalación firmada; un cambio posterior de clave o una actualización sin firma se rechazan. Schema sin cambios.",
+    ],
+  },
+  {
     version: "2.15.5",
     date: "2026-12-13",
     highlights: [

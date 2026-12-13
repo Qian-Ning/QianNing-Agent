@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.16.0",
+    date: "2026-12-13",
+    highlights: [
+      "Marketplace packages can carry an Ed25519 publisher signature. The host verifies it before download and pins the publisher key on the first signed install, so a later key swap or an unsigned update is refused. Schema unchanged.",
+    ],
+  },
+  {
     version: "2.15.5",
     date: "2026-12-13",
     highlights: [
@@ -1370,6 +1377,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.16.0",
+    date: "2026-12-13",
+    highlights: [
+      "插件市场包可以携带 Ed25519 发布者签名。宿主在下载前校验，并在首次签名安装时固定发布者公钥；后续换 key 或去掉签名的更新都会被拒绝。Schema 不变。",
+    ],
+  },
+  {
     version: "2.15.5",
     date: "2026-12-13",
     highlights: [
@@ -2709,6 +2723,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.16.0",
+    date: "2026-12-13",
+    highlights: [
+      "外掛市場套件可以攜帶 Ed25519 發佈者簽章。主機在下載前校驗，並在首次簽章安裝時固定發佈者公鑰；後續換 key 或去掉簽章的更新都會被拒絕。Schema 不變。",
+    ],
+  },
   {
     version: "2.15.5",
     date: "2026-12-13",
