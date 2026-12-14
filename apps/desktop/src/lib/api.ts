@@ -152,6 +152,7 @@ import type {
   RemoteHostRemoveRequest,
   RemoteHostStateEvent,
   RemoteHostSummary,
+  RacpHostMetrics,
   RemoteAccessStatus,
   RemoteIssuedDevice,
 } from "@pi-desktop/shared";
@@ -2197,6 +2198,9 @@ export const api = {
   /** Forget one host registration. The target profile is untouched. */
   removeRemoteHost: (request: RemoteHostRemoveRequest) =>
     invoke<{ ok: true }>(IPC.invoke.remoteHostRemove, request),
+  /** Owner-only counters from one connected host. */
+  metricsRemoteHost: (hostKey: string) =>
+    invoke<RacpHostMetrics>(IPC.invoke.remoteHostMetrics, { hostKey }),
   /**
    * Live link changes for one host, pushed from main. The list snapshot is not
    * enough: a host reconnects on its own, and the card has to follow.

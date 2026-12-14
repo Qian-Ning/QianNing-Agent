@@ -526,9 +526,9 @@ Recorded on the `feat/remote-agent-host` branch, 2026-09-10:
   above, which had assumed a desktop terminal surface, is corrected here.
 - R2 metrics (2026-12-14): `host/metrics` serves the Host's operational
   snapshot — uptime, connected clients, subscriptions, terminals, sessions,
-  running/queued turns, pending approvals, and RSS. It is owner-only; the
-  desktop agent-host bridge is the next consumer, so the counters are available
-  to the remote lane without a second protocol.
+  running/queued turns, pending approvals, and RSS. It is owner-only, and the
+  Connections card fetches it for each connected host, so the counters are
+  visible on the surface that owns the link.
 - R2b reconnect and resync (2026-10-17): a dropped remote host link now comes
   back instead of leaving a dead pane. The transport reconnects with bounded
   exponential backoff (500 ms doubling, capped at 15 s, eight attempts) via

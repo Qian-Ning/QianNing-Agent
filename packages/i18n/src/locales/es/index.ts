@@ -3837,6 +3837,7 @@ sklm: {
     "hostVersion": "v{{version}}",
     "hostAddress": "{{url}} · {{key}}",
     "hostAddressLabel": "Dirección",
+    "hostMetrics": "{{clients}} clientes · {{sessions}} sesiones · {{queued}} en cola · {{pending}} pendientes · {{rss}} MB",
     "hostKeyLabel": "Clave del host",
     "pairedHost": "Host emparejado",
     "hostOnlyHint": "Esta máquina no tiene destino, así que el agente no puede marcarla. Emparejar un host basta para ejecutar sesiones; añade un destino para que el agente trabaje en ella.",

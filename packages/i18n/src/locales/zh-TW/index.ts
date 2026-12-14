@@ -3830,6 +3830,7 @@ sklm: {
     hostVersion: "v{{version}}",
     hostAddress: "{{url}} · {{key}}",
     hostAddressLabel: "位址",
+    hostMetrics: "{{clients}} 個用戶端 · {{sessions}} 個工作階段 · {{queued}} 個排隊 · {{pending}} 個待審批 · {{rss}} MB",
     hostKeyLabel: "Host 金鑰",
     pairedHost: "已配對 Host",
     hostOnlyHint: "這台機器沒有目標，代理無法撥號存取。僅配對 Host 就能在這裡執行工作階段；新增目標後代理才能在其上工作。",

@@ -24,6 +24,7 @@ import {
   type RemoteHostPairResult,
   type RemoteHostRemoveRequest,
   type RemoteHostSummary,
+  type RacpHostMetrics,
 } from "@pi-desktop/shared";
 import { app } from "electron";
 import {
@@ -99,6 +100,16 @@ export function registerRemoteHostIpc(options: RegisterRemoteHostIpcOptions): vo
     async (): Promise<{ hosts: RemoteHostSummary[] }> => {
       const boot = requireBoot(getRemoteHostsBoot());
       return { hosts: await boot.list() };
+    },
+  );
+
+  registrar.handle(
+    IPC.invoke.remoteHostMetrics,
+    async (request: { hostKey?: unknown }): Promise<RacpHostMetrics> => {
+      const boot = requireBoot(getRemoteHostsBoot());
+      const hostKey = trim(request?.hostKey);
+      if (!hostKey) throw invalid("hostKey is required", "hostKey");
+      return boot.metrics(hostKey);
     },
   );
 

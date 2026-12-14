@@ -17,6 +17,7 @@ import type {
   ConnectionProfileView,
   RemoteHostLinkState,
   RemoteHostSummary,
+  RacpHostMetrics,
 } from "@pi-desktop/shared";
 import { useTranslation } from "react-i18next";
 import { api } from "../../lib/api";
@@ -161,6 +162,44 @@ function InstallDialog({
   );
 }
 
+/** Owner-only counters, fetched only while the link is connected. */
+function HostMetricsLine({ hostKey, connected }: { hostKey: string; connected: boolean }) {
+  const { t } = useTranslation();
+  const [metrics, setMetrics] = useState<RacpHostMetrics | null>(null);
+
+  useEffect(() => {
+    if (!connected) {
+      setMetrics(null);
+      return;
+    }
+    let cancelled = false;
+    api
+      .metricsRemoteHost(hostKey)
+      .then((next) => {
+        if (!cancelled) setMetrics(next);
+      })
+      .catch(() => {
+        if (!cancelled) setMetrics(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [hostKey, connected]);
+
+  if (!metrics) return null;
+  return (
+    <p className="text-xs text-text-secondary">
+      {t("connections.hostMetrics", {
+        clients: metrics.connectedClients,
+        sessions: metrics.sessions,
+        queued: metrics.queuedTurns,
+        pending: metrics.pendingApprovals,
+        rss: Math.round(metrics.memoryRssBytes / (1024 * 1024)),
+      })}
+    </p>
+  );
+}
+
 /**
  * The runtime block for one target. Renders the state badge, the live URL when
  * installed, and exactly one primary action: install, or remove.
@@ -213,12 +252,15 @@ export function MachineHostSection({
         ) : null}
       </div>
       {host ? (
-        <p className="break-all text-xs text-text-secondary">
-          {t("connections.hostAddress", {
-            url: host.url,
-            key: host.hostKey,
-          })}
-        </p>
+        <>
+          <p className="break-all text-xs text-text-secondary">
+            {t("connections.hostAddress", {
+              url: host.url,
+              key: host.hostKey,
+            })}
+          </p>
+          <HostMetricsLine hostKey={host.hostKey} connected={link === "connected"} />
+        </>
       ) : (
         <p className="text-xs text-text-secondary">{t("connections.hostNotInstalledHint")}</p>
       )}

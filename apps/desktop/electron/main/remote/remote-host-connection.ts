@@ -47,6 +47,7 @@ import {
   isDurableEventKind,
   type RacpCursor,
   type RacpEventEnvelope,
+  type RacpHostMetrics,
   type RacpSession,
   type RemoteHostLinkState,
 } from "@pi-desktop/shared";
@@ -122,6 +123,8 @@ export interface RemoteHostConnection {
    * reconnect seam; exposed for tests and for a manual refresh.
    */
   resync(): Promise<void>;
+  /** Owner-only operational counters from the Host; throws while disconnected. */
+  metrics(): Promise<RacpHostMetrics>;
 }
 
 type SessionListResponse = { sessions: RacpSession[] };
@@ -476,7 +479,6 @@ export function createRemoteHostConnection(
     resyncInFlight = wrapped;
     return wrapped;
   };
-
   return {
     hostKey,
     async open() {
@@ -539,5 +541,6 @@ export function createRemoteHostConnection(
       lastLinkState = null;
     },
     resync,
+    async metrics() { if (!opened) throw new Error("remote host is not connected"); return client.request<RacpHostMetrics>("host/metrics"); },
   };
 }

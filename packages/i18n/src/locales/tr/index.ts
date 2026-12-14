@@ -3867,6 +3867,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     hostVersion: "v{{version}}",
     hostAddress: "{{url}} · {{key}}",
     hostAddressLabel: "Adres",
+    hostMetrics: "{{clients}} istemci · {{sessions}} oturum · {{queued}} sırada · {{pending}} bekleyen · {{rss}} MB",
     hostKeyLabel: "Host anahtarı",
     pairedHost: "Eşleştirilmiş host",
     hostOnlyHint: "Bu makinede hedef yok, ajan ona bağlanamaz. Host eşleştirmek oturum çalıştırmaya yeter; ajanın üzerinde çalışması için hedef ekleyin.",

@@ -345,6 +345,8 @@ export const IPC = {
     remoteHostPair: "pi-desktop/remoteHost/pair",
     /** Close the live connection for `hostKey` and drop its persisted record. */
     remoteHostRemove: "pi-desktop/remoteHost/remove",
+    /** Owner-only operational counters from a connected remote `pi-host`. */
+    remoteHostMetrics: "pi-desktop/remoteHost/metrics",
     /**
      * Install and pair a `pi-host` on a machine the user reaches over SSH:
      * upload the bootstrap script, download and verify the published bundle
