@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.16.2",
+    date: "2026-12-14",
+    highlights: [
+      "Connections kartı eşleştirilmiş Host'un operasyon anlık görüntüsünü (istemciler, oturumlar, sıradaki turlar, bekleyen onaylar, RSS) gösterir ve bağlantı düşünce temizler.",
+    ],
+  },
+  {
     version: "2.16.1",
     date: "2026-12-13",
     highlights: [

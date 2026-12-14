@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.16.2",
+    date: "2026-12-14",
+    highlights: [
+      "La tarjeta Connections muestra la instantánea operativa del Host emparejado —clientes, sesiones, turnos en cola, aprobaciones pendientes y RSS— y la borra al caer el enlace.",
+    ],
+  },
+  {
     version: "2.16.1",
     date: "2026-12-13",
     highlights: [

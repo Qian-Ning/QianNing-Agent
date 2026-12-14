@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.16.2",
+    date: "2026-12-14",
+    highlights: [
+      "Die Connections-Karte zeigt den Betriebs-Snapshot des gepaarten Hosts — Clients, Sitzungen, wartende Züge, offene Genehmigungen und RSS — und leert ihn beim Verbindungsabbruch.",
+    ],
+  },
+  {
     version: "2.16.1",
     date: "2026-12-13",
     highlights: [

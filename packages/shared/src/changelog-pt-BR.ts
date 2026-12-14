@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.16.2",
+    date: "2026-12-14",
+    highlights: [
+      "O cartão Connections mostra o instantâneo operacional do Host pareado — clientes, sessões, turnos na fila, aprovações pendentes e RSS — e o limpa quando o link cai.",
+    ],
+  },
+  {
     version: "2.16.1",
     date: "2026-12-13",
     highlights: [

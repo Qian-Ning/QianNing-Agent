@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.16.2",
+    date: "2026-12-14",
+    highlights: [
+      "The Connections card shows the paired Host's operational snapshot — connected clients, sessions, queued turns, pending approvals, and RSS — and clears it when the link drops.",
+    ],
+  },
+  {
     version: "2.16.1",
     date: "2026-12-13",
     highlights: [
@@ -1384,6 +1391,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.16.2",
+    date: "2026-12-14",
+    highlights: [
+      "Connections 卡片会显示配对 Host 的运行快照：在线客户端、会话、排队回合、待审批和 RSS；连接断开时清空。",
+    ],
+  },
+  {
     version: "2.16.1",
     date: "2026-12-13",
     highlights: [
@@ -2737,6 +2751,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.16.2",
+    date: "2026-12-14",
+    highlights: [
+      "Connections 卡片會顯示配對 Host 的執行快照：線上用戶端、工作階段、排隊回合、待審批和 RSS；連線中斷時清空。",
+    ],
+  },
   {
     version: "2.16.1",
     date: "2026-12-13",
