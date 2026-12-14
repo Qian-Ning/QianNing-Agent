@@ -3837,6 +3837,7 @@ sklm: {
     "hostVersion": "v{{version}}",
     "hostAddress": "{{url}} · {{key}}",
     "hostAddressLabel": "Adresse",
+    "hostMetrics": "{{clients}} clients · {{sessions}} sessions · {{queued}} en file · {{pending}} en attente · {{rss}} Mo",
     "hostKeyLabel": "Clé d'hôte",
     "pairedHost": "Hôte appairé",
     "hostOnlyHint": "Cette machine n'a pas de cible : l'agent ne peut pas la joindre. Un hôte appairé suffit pour les sessions ; ajoutez une cible pour que l'agent y travaille.",

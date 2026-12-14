@@ -3800,6 +3800,7 @@ export const ptBR = {
     hostVersion: "v{{version}}",
     hostAddress: "{{url}} · {{key}}",
     hostAddressLabel: "Endereço",
+    hostMetrics: "{{clients}} clientes · {{sessions}} sessões · {{queued}} na fila · {{pending}} pendentes · {{rss}} MB",
     hostKeyLabel: "Chave do host",
     pairedHost: "Host emparelhado",
     hostOnlyHint: "Esta máquina não tem destino, então o agente não pode discá-la. Emparelhar um host basta para executar sessões; adicione um destino para o agente trabalhar nela.",

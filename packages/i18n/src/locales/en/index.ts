@@ -3883,6 +3883,7 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     hostVersion: "v{{version}}",
     hostAddress: "{{url}} · {{key}}",
     hostAddressLabel: "Address",
+    hostMetrics: "{{clients}} clients · {{sessions}} sessions · {{queued}} queued · {{pending}} pending · {{rss}} MB",
     hostKeyLabel: "Host key",
     pairedHost: "Paired host",
     hostOnlyHint: "This machine has no target, so the agent cannot dial it. Pairing a runtime is enough to run sessions here; add a target to let the agent work on it.",

@@ -3832,6 +3832,7 @@ sklm: {
     hostVersion: "v{{version}}",
     hostAddress: "{{url}} · {{key}}",
     hostAddressLabel: "地址",
+    hostMetrics: "{{clients}} 个客户端 · {{sessions}} 个会话 · {{queued}} 个排队 · {{pending}} 个待审批 · {{rss}} MB",
     hostKeyLabel: "Host 键",
     pairedHost: "已配对 Host",
     hostOnlyHint: "这台机器没有目标，智能体无法拨号访问。仅配对 Host 就可以在这里运行会话；添加目标后智能体才能在其上工作。",

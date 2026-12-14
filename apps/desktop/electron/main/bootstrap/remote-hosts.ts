@@ -24,6 +24,7 @@ import type {
   RemoteHostSshMetadata,
   RemoteHostSummary,
   RemoteHostTransport,
+  RacpHostMetrics,
 } from "@pi-desktop/shared";
 import { assertSshArgument } from "../remote/ssh-transport.js";
 import { wsClientTransport } from "@pi-desktop/racp";
@@ -83,6 +84,8 @@ export interface RemoteHostsBoot {
   bootstrapHost(request: RemoteHostBootstrapRequest): Promise<RemoteHostBootstrapResult>;
   /** Close and unregister the host, then remove it from the registry. */
   removeHost(hostKey: string): Promise<void>;
+  /** Owner-only operational counters from one connected host. */
+  metrics(hostKey: string): Promise<RacpHostMetrics>;
   /** The underlying registry, exposed for pairing flows that write directly. */
   readonly registry: RemoteHostRegistry;
 }
@@ -435,6 +438,11 @@ export function createRemoteHostsBoot(
       // A paired host that never came online still owns a tunnel slot.
       await tunnels.close(hostKey);
       await registry.remove(hostKey);
+    },
+    async metrics(hostKey) {
+      const host = opened.find((candidate) => candidate.hostKey === hostKey);
+      if (!host) throw new Error("remote host is not connected");
+      return host.connection.metrics();
     },
   };
 }

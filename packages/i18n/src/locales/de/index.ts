@@ -3837,6 +3837,7 @@ sklm: {
     "hostVersion": "v{{version}}",
     "hostAddress": "{{url}} · {{key}}",
     "hostAddressLabel": "Adresse",
+    "hostMetrics": "{{clients}} Clients · {{sessions}} Sitzungen · {{queued}} wartend · {{pending}} offen · {{rss}} MB",
     "hostKeyLabel": "Host-Schlüssel",
     "pairedHost": "Gekoppelter Host",
     "hostOnlyHint": "Diese Maschine hat kein Ziel, der Agent kann sie nicht anwählen. Ein gekoppelter Host genügt für Sitzungen; füge ein Ziel hinzu, damit der Agent darauf arbeitet.",

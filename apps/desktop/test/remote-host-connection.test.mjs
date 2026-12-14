@@ -99,6 +99,17 @@ function setup({ sessions = [], requestFailures = {} } = {}) {
   return { conn, router, client, events };
 }
 
+test("metrics refuses a closed link and forwards host/metrics when open", async () => {
+  const { conn, client } = setup({ sessions: [makeSession("s1")] });
+  await assert.rejects(conn.metrics(), /not connected/);
+  await conn.open();
+  const metrics = await conn.metrics();
+  assert.deepEqual(metrics, { ok: true });
+  assert.equal(client.calls.at(-1).method, "host/metrics");
+  await conn.close();
+  await assert.rejects(conn.metrics(), /not connected/);
+});
+
 test("open subscribes host scope, lists sessions, and registers a backend per session", async () => {
   const { conn, router, client } = setup({ sessions: [makeSession("s1"), makeSession("s2")] });
   await conn.open();

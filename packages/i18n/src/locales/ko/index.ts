@@ -3877,6 +3877,7 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     hostVersion: "v{{version}}",
     hostAddress: "{{url}} · {{key}}",
     hostAddressLabel: "주소",
+    hostMetrics: "클라이언트 {{clients}} · 세션 {{sessions}} · 대기 {{queued}} · 승인 대기 {{pending}} · {{rss}} MB",
     hostKeyLabel: "호스트 키",
     pairedHost: "페어링된 호스트",
     hostOnlyHint: "이 컴퓨터에는 대상이 없어 에이전트가 접속할 수 없습니다. 호스트를 페어링하면 세션은 실행할 수 있고, 에이전트가 작업하려면 대상을 추가하세요.",
