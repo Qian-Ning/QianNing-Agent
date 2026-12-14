@@ -1,8 +1,7 @@
 # ADR: Remote header variables accept the registry's `{name}` spelling
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-09-20
-- Deciders: Pending maintainer review
 - Related: ADR 0245, E2E-MCP-MARKET-SEMANTICS
 
 ## Context

@@ -345,7 +345,7 @@ Each ADR includes:
 | 0321 | [The media library remembers what didn't render, and removal is recoverable](0321-media-library-failures-and-recoverable-removal.md) | Accepted |
 | turn-process-and-thinking-display | [Turn process and thinking presentation](turn-process-and-thinking-display.md) | Accepted |
 | provider-display-order | [Provider display order](provider-display-order.md) | Accepted |
-| registry-header-variable-spelling | [Remote header variables accept the registry's `{name}` spelling](registry-header-variable-spelling.md) | Proposed |
+| registry-header-variable-spelling | [Remote header variables accept the registry's `{name}` spelling](registry-header-variable-spelling.md) | Accepted |
 | provider-system-certificates | [Desktop sidecar uses OS-trusted certificates](provider-system-certificates.md) | Accepted |
 | image-generation-capability | [Image generation as a configured Agent capability](image-generation-capability.md) | Accepted |
 | retained-browser-pages-per-tab | [Retain a host-owned browser page per resource tab](retained-browser-pages-per-tab.md) | Accepted |
@@ -369,7 +369,7 @@ Each ADR includes:
 | 0335 | [The phone runs the agent itself](0335-mobile-agent-host.md) | Accepted |
 | 0336 | [A foreground service keeps a running turn alive](0336-mobile-foreground-service.md) | Accepted for implementation |
 | 0337 | [Scheduled tasks ring, the app runs them](0337-mobile-scheduled-alarms.md) | Accepted for implementation |
-| 0338 | [The agent runs outside the WebView](0338-headless-agent-runtime.md) | Proposed |
+| 0338 | [The agent runs outside the WebView](0338-headless-agent-runtime.md) | Partially implemented |
 | 0339 | [One interface, two surfaces](0339-one-interface-two-surfaces.md) | Accepted for implementation (shared surface is the default) |
 | 0340 | [A messaging turn shows its progress as one editable card](0340-messaging-process-card.md) | Proposed |
 | 0341 | [More than one bot per messaging channel](0341-messaging-multiple-bots.md) | Proposed |

@@ -1,6 +1,6 @@
 # ADR 0338: The agent runs outside the WebView
 
-- Status: Proposed
+- Status: Partially implemented
 - Date: 2026-10-28
 - Related: [The phone runs the agent itself](0335-mobile-agent-host.md);
   [A foreground service keeps a running turn alive](0336-mobile-foreground-service.md);
@@ -51,7 +51,7 @@ Rules the implementation must keep:
 - Scheduled tasks actually execute with the app closed, once the phone is
   unlocked at least once after boot (Keystore requirement).
 - **The APK grows by roughly 20–30 MB** for a single ABI. This is the price of a
-  real runtime and the reason this ADR is Proposed rather than Accepted.
+  real runtime and the reason this ADR stayed Proposed until the headless entry point shipped.
 - Two builds of the same source must stay in step; CI has to build both or the
   headless bundle silently rots.
 - The WebView remains the interactive host. It does not become a wrapper around
@@ -78,3 +78,10 @@ Rules the implementation must keep:
 - Is a ~25 MB APK increase acceptable? If not, QuickJS becomes the candidate and
   the estimate above changes from "megabytes" to "weeks of bridge work".
 - Ship `arm64-v8a` only, or all ABIs? Universal would triple the growth.
+
+## Implementation status
+
+The headless entry point and its Node build shipped in `apps/mobile/src/agent/host.ts`
+and `feat(mobile): a headless entry point for the agent core`. The foreground
+Service, Keystore-backed key read, and notification execution are still open; the
+APK-size question above has not been answered.
