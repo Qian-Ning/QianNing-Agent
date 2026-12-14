@@ -513,6 +513,25 @@ export function protocolVersionsCompatible(server: string, client: string): bool
 // Operation catalog (spec §6)
 // ---------------------------------------------------------------------------
 
+/**
+ * Operational counters for a paired Host, returned by `host/metrics`.
+ *
+ * Counts cover the Host process, not one connection: a desktop that opens
+ * several subscriptions still sees the whole picture. Values are snapshots,
+ * not a time series; the caller polls when it wants a trend.
+ */
+export type RacpHostMetrics = {
+  uptimeSeconds: number;
+  connectedClients: number;
+  subscriptions: number;
+  terminals: number;
+  sessions: number;
+  runningTurns: number;
+  queuedTurns: number;
+  pendingApprovals: number;
+  memoryRssBytes: number;
+};
+
 export type RacpOperationRole = RacpRole | "authenticated";
 
 export type RacpOperationSpec = {
@@ -547,6 +566,8 @@ export const RACP_OPERATIONS = {
   "attachment/complete": { role: "controller", profile: "v1", mutation: true },
   "tools/advertise": { role: "owner", profile: "v1", mutation: true },
   "session/revoke": { role: "owner", profile: "v1", mutation: true },
+  /** Operational counters for this Host process; owner-only. */
+  "host/metrics": { role: "owner", profile: "remote-host", mutation: false },
   "session/archive": { role: "owner", profile: "v1", mutation: true },
   "session/configure": { role: "controller", profile: "remote-host", mutation: true },
   "session/fork": { role: "controller", profile: "remote-host", mutation: true },

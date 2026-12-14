@@ -56,6 +56,32 @@ describe("RACP-WS handshake and authentication", () => {
     await expect(h.connect(OWNER_TOKEN)).rejects.toMatchObject({ code: "REMOTE_CONNECTION_FAILED" });
   });
 
+  it("serves host metrics to an owner and refuses a viewer", async () => {
+    const h = await harness({ limits: { maxConnectedClients: 2 } });
+    const owner = await h.connect(OWNER_TOKEN);
+    const metrics = await owner.client.request<{
+      connectedClients: number;
+      subscriptions: number;
+      sessions: number;
+      runningTurns: number;
+      queuedTurns: number;
+      pendingApprovals: number;
+      memoryRssBytes: number;
+    }>("host/metrics");
+    expect(metrics.connectedClients).toBe(1);
+    expect(metrics.subscriptions).toBe(0);
+    expect(metrics.sessions).toBeGreaterThanOrEqual(1);
+    expect(metrics.runningTurns).toBe(0);
+    expect(metrics.queuedTurns).toBe(0);
+    expect(metrics.pendingApprovals).toBe(0);
+    expect(metrics.memoryRssBytes).toBeGreaterThan(0);
+
+    const viewer = await h.connect(VIEWER_TOKEN);
+    await expect(viewer.client.request("host/metrics")).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await owner.client.close();
+    await viewer.client.close();
+  });
+
   it("exchanges a single-use pairing token for an owner device credential", async () => {
     const h = await harness();
     const issued = await h.authenticator.issuePairingToken(60_000);

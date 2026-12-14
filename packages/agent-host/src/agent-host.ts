@@ -13,6 +13,7 @@ import type {
   RacpInputResponse,
   RacpItemSummary,
   RacpItemType,
+  RacpHostMetrics,
   RacpLimits,
   RacpOperation,
   RacpPermissionMode,
@@ -200,6 +201,21 @@ export class AgentHost {
   /** Restore persisted queue records; every restored session starts held. */
   async start(): Promise<void> {
     await this.queue.restore();
+  }
+
+  /** Host-wide counters for `host/metrics`; a snapshot, never a trend. */
+  metrics(): Omit<RacpHostMetrics, "uptimeSeconds" | "connectedClients" | "subscriptions" | "terminals" | "sessions" | "memoryRssBytes"> {
+    let runningTurns = 0;
+    let queuedTurns = 0;
+    let pendingApprovals = 0;
+    for (const state of this.states.values()) {
+      if (state.activeTurnId) runningTurns += 1;
+      for (const turn of state.turns.values()) {
+        if (turn.status === "queued") queuedTurns += 1;
+      }
+      pendingApprovals += this.approvals.list(state.id).length;
+    }
+    return { runningTurns, queuedTurns, pendingApprovals };
   }
 
   // -------------------------------------------------------------------------

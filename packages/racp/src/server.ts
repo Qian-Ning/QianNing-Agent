@@ -14,6 +14,7 @@ import {
   rolesAllowOperation,
   type RacpBinding,
   type RacpEventEnvelope,
+  type RacpHostMetrics,
   type RacpInitializeResult,
   type RacpLimits,
   type RacpOperation,
@@ -213,12 +214,14 @@ export class RacpServer {
   /** The reverse tool relay's server half (spec §9.4). */
   private readonly toolRelay: ToolRelayRegistry;
   private readonly now: () => number;
+  private readonly startedAt: number;
   private closed = false;
 
   constructor(private readonly options: RacpServerOptions) {
     this.limits = { ...RACP_DEFAULT_LIMITS, ...options.limits };
     this.policy = { ...RACP_DEFAULT_POLICY, ...options.policy };
     this.now = options.now ?? (() => Date.now());
+    this.startedAt = this.now();
     this.toolRelay = new ToolRelayRegistry(options.onRelayedToolsChanged);
     this.capabilities = {
       eventReplay: true,
@@ -245,6 +248,26 @@ export class RacpServer {
 
   connectionCount(): number {
     return this.connections.size;
+  }
+
+  /** Host-wide operational counters served by `host/metrics` (owner-only). */
+  async metrics(): Promise<RacpHostMetrics> {
+    let subscriptions = 0;
+    let terminals = 0;
+    for (const connection of this.connections.values()) {
+      subscriptions += connection.subscriptions.size;
+      terminals += connection.terminals.size;
+    }
+    const sessions = await this.options.operations.sessions.list();
+    return {
+      uptimeSeconds: Math.max(0, Math.floor((this.now() - this.startedAt) / 1000)),
+      connectedClients: this.connections.size,
+      subscriptions,
+      terminals,
+      sessions: sessions.length,
+      ...this.options.agentHost.metrics(),
+      memoryRssBytes: process.memoryUsage().rss,
+    };
   }
 
   /**
@@ -408,6 +431,7 @@ export class RacpServer {
       toolRelay: this.toolRelay,
       authenticator: this.options.authenticator,
       limits: this.limits,
+      metrics: () => this.metrics(),
       capabilities: this.capabilities,
       traceId,
       now: this.now,
