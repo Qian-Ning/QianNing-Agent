@@ -163,6 +163,44 @@ mod tests {
     }
 
     #[test]
+    fn the_catalog_parses_publisher_public_key() {
+        let version: MarketVersion = serde_json::from_value(serde_json::json!({
+            "version": "1.2.3",
+            "publishedAt": "2026-01-01T00:00:00Z",
+            "permissions": [],
+            "signature": "c2ln",
+            "signatureAlg": "ed25519",
+            "keyId": "publisher-key-1",
+            "publisherPublicKey": "a2V5"
+        }))
+        .unwrap();
+        assert_eq!(version.signature.as_deref(), Some("c2ln"));
+        assert_eq!(version.signature_alg.as_deref(), Some("ed25519"));
+        assert_eq!(version.key_id.as_deref(), Some("publisher-key-1"));
+        assert_eq!(version.publisher_public_key.as_deref(), Some("a2V5"));
+    }
+
+    #[test]
+    fn the_pinned_key_survives_registry_serialization() {
+        let (_, key) = signed_info();
+        let meta = PluginMarketplaceMeta {
+            provider_id: "official".into(),
+            shasum: Some("aabbcc".into()),
+            publisher_id: Some("publisher.example".into()),
+            trust: Some("verified".into()),
+            provenance: None,
+            publisher_key: Some(key.clone()),
+            key_id: Some("publisher-key-1".into()),
+            signature_alg: Some("ed25519".into()),
+        };
+        let json = serde_json::to_string(&meta).unwrap();
+        let restored: PluginMarketplaceMeta = serde_json::from_str(&json).unwrap();
+        assert_eq!(restored.publisher_key.as_deref(), Some(key.as_str()));
+        assert_eq!(restored.key_id.as_deref(), Some("publisher-key-1"));
+        assert_eq!(restored.signature_alg.as_deref(), Some("ed25519"));
+    }
+
+    #[test]
     fn a_pinned_publisher_cannot_drop_the_signature() {
         let (mut info, key) = signed_info();
         info.signature = None;
