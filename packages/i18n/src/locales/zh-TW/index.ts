@@ -3191,6 +3191,8 @@ sklm: {
     updatedOn: "更新於 {{date}}",
     packagePending: "尚未釋出安裝包",
     packagePendingHint: "釋出者登記了 v{{version}}，但還沒有上傳安裝包，暫時無法安裝。",
+    signed: "已簽章",
+    signedHint: "套件帶有發佈者簽章，主機殼會在安裝前校驗。",
     withdrawn: "已撤回",
     withdrawnHint: "v{{version}} 已被撤回，無法繼續安裝。",
     withdrawnReason: "原因：{{reason}}",

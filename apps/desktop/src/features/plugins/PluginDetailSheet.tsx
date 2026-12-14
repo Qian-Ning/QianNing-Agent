@@ -1,4 +1,4 @@
-import { Button, TooltipButton, cx, portalOverlay } from "../../components/ui";
+import { Badge, Button, TooltipButton, cx, portalOverlay } from "../../components/ui";
 import {
   IconCheck,
   IconLink,
@@ -6,6 +6,7 @@ import {
   IconTriangleAlert,
   IconX,
 } from "../../components/icons";
+import { useTranslation } from "react-i18next";
 import { Markdown } from "../../components/Markdown";
 import { openHttpUrl } from "../../lib/open-http-url";
 import {
@@ -21,6 +22,18 @@ import {
   versionWithdrawn,
 } from "./model";
 import type { PluginsPageModel } from "./usePluginsPage";
+
+function SignatureBadge({ signature }: { signature?: string }) {
+  const { t } = useTranslation();
+  if (!signature) return null;
+  return (
+    <span title={t("plugins.signedHint")}>
+      <Badge tone="success" className="plugins-version-signed">
+        {t("plugins.signed")}
+      </Badge>
+    </span>
+  );
+}
 
 export function PluginDetailSheet({
   t,
@@ -318,6 +331,7 @@ export function PluginDetailSheet({
                                     <code title={version.shasum}>
                                       {shortSha(version.shasum)}
                                     </code>
+                                    <SignatureBadge signature={version.signature} />
                                   </>
                                 )}
                               </span>
@@ -338,7 +352,6 @@ export function PluginDetailSheet({
                       })}
                     </div>
                   </section>
-
                   <section className="plugins-sheet-section">
                     <h3 className="plugins-sheet-section-title">{t("plugins.readme")}</h3>
                     {detail.readmeMarkdown ? (

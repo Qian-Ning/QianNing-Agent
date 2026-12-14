@@ -3218,6 +3218,8 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     packagePending: "아직 게시되지 않음",
     packagePendingHint:
       "게시자가 v{{version}}을(를) 등록했지만 패키지를 업로드하지 않아 아직 설치할 수 없습니다.",
+    signed: "서명됨",
+    signedHint: "패키지에 게시자 서명이 있으며 호스트가 설치 전에 검증합니다.",
     withdrawn: "철회됨",
     withdrawnHint: "v{{version}}은(는) 철회되어 더 이상 설치할 수 없습니다.",
     withdrawnReason: "이유: {{reason}}",

@@ -3201,6 +3201,8 @@ sklm: {
     "updatedOn": "Mis à jour {{date}}",
     "packagePending": "Pas encore publié",
     "packagePendingHint": "L'éditeur a répertorié v{{version}} mais n'a pas téléchargé son package, il ne peut donc pas encore être installé.",
+    "signed": "Signé",
+    "signedHint": "Le paquet porte une signature de l’éditeur ; l’hôte la vérifie avant l’installation.",
     "withdrawn": "Retiré",
     "withdrawnHint": "v{{version}} a été retiré et ne peut plus être installé.",
     "withdrawnReason": "Raison : {{reason}}",

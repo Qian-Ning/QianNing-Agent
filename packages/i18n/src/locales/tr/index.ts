@@ -3208,6 +3208,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     packagePending: "Henüz yayınlanmadı",
     packagePendingHint:
       "Yayıncı v{{version}} listelendi ama paketini yüklemedi, bu yüzden henüz kurulamaz.",
+    signed: "İmzalı",
+    signedHint: "Paket bir yayıncı imzası taşır; ana makine kurulumdan önce doğrular.",
     withdrawn: "Geri çekildi",
     withdrawnHint: "v{{version}} geri çekildi ve artık kurulamaz.",
     withdrawnReason: "Neden: {{reason}}",

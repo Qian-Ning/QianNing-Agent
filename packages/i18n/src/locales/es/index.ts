@@ -3201,6 +3201,8 @@ sklm: {
     "updatedOn": "Actualizado {{date}}",
     "packagePending": "Aún no publicado",
     "packagePendingHint": "El editor incluyó v{{version}} pero no ha subido su paquete, por lo que aún no se puede instalar.",
+    "signed": "Firmado",
+    "signedHint": "El paquete lleva una firma del publicador; el host la verifica antes de instalar.",
     "withdrawn": "Retirado",
     "withdrawnHint": "v{{version}} se retiró y ya no se puede instalar.",
     "withdrawnReason": "Motivo: {{reason}}",
