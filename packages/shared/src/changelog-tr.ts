@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.16.1",
+    date: "2026-12-13",
+    highlights: [
+      "Eklenti ayrıntıları imzalı bir katalog sürümünü Signed rozetiyle işaretler ve ana makinenin imzayı kurulumdan önce doğruladığını açıklar.",
+    ],
+  },
+  {
     version: "2.16.0",
     date: "2026-12-13",
     highlights: [
