@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.16.2",
+    date: "2026-12-14",
+    highlights: [
+      "Connections 카드가 페어링된 Host의 운영 스냅샷(클라이언트, 세션, 대기 턴, 승인 대기, RSS)을 표시하고 연결이 끊기면 지웁니다.",
+    ],
+  },
+  {
     version: "2.16.1",
     date: "2026-12-13",
     highlights: [

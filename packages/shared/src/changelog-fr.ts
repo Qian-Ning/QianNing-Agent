@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.16.2",
+    date: "2026-12-14",
+    highlights: [
+      "La carte Connections affiche l’instantané d’exploitation de l’hôte appairé — clients, sessions, tours en file, approbations en attente et RSS — et l’efface à la déconnexion.",
+    ],
+  },
+  {
     version: "2.16.1",
     date: "2026-12-13",
     highlights: [
