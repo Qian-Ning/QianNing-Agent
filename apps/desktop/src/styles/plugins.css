@@ -1690,6 +1690,10 @@
   font-family: var(--font-mono);
 }
 
+.plugins-version-signed {
+  margin-left: 6px;
+}
+
 /* A version the publisher announced without uploading its package: kept
    visible for discovery, marked so the missing download reads as a state
    rather than an empty size and checksum. */

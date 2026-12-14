@@ -3160,6 +3160,8 @@ export const ptBR = {
     updatedOn: "Atualizado {{date}}",
     packagePending: "Ainda não publicado",
     packagePendingHint: "O autor listou a v{{version}}, mas ainda não enviou o pacote; portanto, ele não pode ser instalado ainda.",
+    signed: "Assinado",
+    signedHint: "O pacote tem uma assinatura do publicador; o host a verifica antes de instalar.",
     withdrawn: "Retirado",
     withdrawnHint: "A v{{version}} foi retirada e não pode mais ser instalada.",
     withdrawnReason: "Motivo: {{reason}}",

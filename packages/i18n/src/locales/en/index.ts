@@ -3222,6 +3222,8 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     packagePending: "Not published yet",
     packagePendingHint:
       "The publisher listed v{{version}} but has not uploaded its package, so it cannot be installed yet.",
+    signed: "Signed",
+    signedHint: "Publisher signature present; the host verifies it before installation.",
     withdrawn: "Withdrawn",
     withdrawnHint: "v{{version}} was withdrawn and can no longer be installed.",
     withdrawnReason: "Reason: {{reason}}",
