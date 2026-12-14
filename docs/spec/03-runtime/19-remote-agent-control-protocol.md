@@ -543,6 +543,7 @@ to this same catalog.
 | `connection/initialize` | authenticated | Negotiate protocol, capabilities, limits, and policy |
 | `connection/ping` | authenticated | Return connection health and server time |
 | `host/list` | authenticated | List Hosts visible to the principal; Gateway deployments only |
+| `host/metrics` | owner | Operational counters for this Host process |
 | `project/list` | viewer | List projects the principal may create sessions under |
 | `session/list` | viewer | List sessions visible to the principal |
 | `session/get` | viewer | Return metadata and current state |
@@ -830,10 +831,14 @@ ordered oldest to newest. `limit` is capped at 200. Omitting `beforeItemId`
 returns the page that precedes the snapshot's `items`. The same operation
 returns a single complete item when a truncated event points at it.
 
-### 7.7 `host/list` and `project/list`
+### 7.7 `host/list`, `host/metrics`, and `project/list`
 
 `host/list` returns `HostSummary[]` and exists only behind a Gateway; a direct
-Host connection returns `METHOD_NOT_FOUND`. `project/list` returns
+Host connection returns `METHOD_NOT_FOUND`. `host/metrics` is the direct-Host
+counter snapshot: `uptimeSeconds`, `connectedClients`, `subscriptions`,
+`terminals`, `sessions`, `runningTurns`, `queuedTurns`, `pendingApprovals`,
+and `memoryRssBytes`. It is owner-only because the counts describe every
+session the Host serves, not only the caller's. `project/list` returns
 `ProjectSummary[]` for the projects the principal may create sessions under,
 so `session/create` never needs a path.
 

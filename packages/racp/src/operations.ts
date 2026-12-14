@@ -29,6 +29,8 @@ export type OperationContext = {
   toolRelay: ToolRelayRegistry;
   authenticator: DeviceTokenAuthenticator;
   limits: RacpLimits;
+  /** Snapshot of Host-wide counters; the server owns the connection counts. */
+  metrics: () => Promise<import("@pi-desktop/shared").RacpHostMetrics>;
   capabilities: RacpServerCapabilities;
   traceId: string;
   now: () => number;
@@ -157,6 +159,7 @@ export function createOperations(): Map<RacpOperation, OperationHandler> {
   handlers.set("host/list", async () => {
     throw new RacpError("METHOD_NOT_FOUND", "host/list exists only behind a Gateway");
   });
+  handlers.set("host/metrics", async (context) => await context.metrics());
 
   handlers.set("project/list", async (context) => ({ projects: await context.operations.projects.list() }));
   handlers.set("project/register", async (context, params) => {

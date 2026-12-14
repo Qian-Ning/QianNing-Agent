@@ -171,6 +171,7 @@ Host 队列；持久事件使用每 epoch 递增且不复用的 `sequence`；附
 | `connection/initialize` | authenticated | 协商协议、能力、限制和策略 |
 | `connection/ping` | authenticated | 返回连接健康和服务器时间 |
 | `host/list` | authenticated | 列出主体可见的 Host，仅 Gateway 部署 |
+| `host/metrics` | owner | 当前 Host 进程的运行计数快照 |
 | `project/list` | viewer | 列出主体可在其下创建会话的项目 |
 | `session/list` | viewer | 列出主体可见会话 |
 | `session/get` | viewer | 返回会话元数据和状态 |
