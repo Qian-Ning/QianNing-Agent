@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.16.1",
+    date: "2026-12-13",
+    highlights: [
+      "Plugin-Details markieren eine signierte Katalogversion mit einem Signed-Abzeichen und erklären, dass der Host die Signatur vor der Installation prüft.",
+    ],
+  },
+  {
     version: "2.16.0",
     date: "2026-12-13",
     highlights: [

@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.16.1",
+    date: "2026-12-13",
+    highlights: [
+      "Les détails du plugin marquent une version signée du catalogue avec un badge Signed et expliquent que l’hôte vérifie la signature avant l’installation.",
+    ],
+  },
+  {
     version: "2.16.0",
     date: "2026-12-13",
     highlights: [

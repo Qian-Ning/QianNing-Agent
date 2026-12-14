@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.16.1",
+    date: "2026-12-13",
+    highlights: [
+      "플러그인 상세 화면이 서명된 카탈로그 버전에 Signed 배지를 표시하고, 호스트가 설치 전에 서명을 검증한다고 설명합니다.",
+    ],
+  },
+  {
     version: "2.16.0",
     date: "2026-12-13",
     highlights: [

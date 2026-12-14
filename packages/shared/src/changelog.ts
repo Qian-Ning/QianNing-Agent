@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.16.1",
+    date: "2026-12-13",
+    highlights: [
+      "Plugin details mark a signed catalog version with a Signed badge and explain that the host verifies the signature before install.",
+    ],
+  },
+  {
     version: "2.16.0",
     date: "2026-12-13",
     highlights: [
@@ -1377,6 +1384,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.16.1",
+    date: "2026-12-13",
+    highlights: [
+      "插件详情会给带签名的 catalog 版本显示 Signed 标记，并说明宿主会在安装前校验签名。",
+    ],
+  },
+  {
     version: "2.16.0",
     date: "2026-12-13",
     highlights: [
@@ -2723,6 +2737,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.16.1",
+    date: "2026-12-13",
+    highlights: [
+      "外掛詳情會給帶簽章的 catalog 版本顯示 Signed 標記，並說明主機殼會在安裝前校驗簽章。",
+    ],
+  },
   {
     version: "2.16.0",
     date: "2026-12-13",
