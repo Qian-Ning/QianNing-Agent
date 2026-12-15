@@ -121,6 +121,13 @@ try {
     secondPair = errorCodeOf(error);
   }
   record("pairing-token-is-single-use", secondPair === "PAIRING_FAILED", String(secondPair));
+  let unprivilegedMetrics = null;
+  try {
+    await pairing.client.request("host/metrics");
+  } catch (error) {
+    unprivilegedMetrics = errorCodeOf(error);
+  }
+  record("host-metrics-refuses-an-unprivileged-connection", unprivilegedMetrics === "FORBIDDEN", String(unprivilegedMetrics));
   await pairing.client.close();
 
   const owner = client(url, paired.deviceToken, { reconnect: { enabled: true, baseDelayMs: 50, maxAttempts: 10 } });
@@ -144,6 +151,8 @@ try {
   record("session-creates-under-project", created.session.projectId === registered.project.id && created.session.status === "idle", shortJson(created.session));
   const listed = await owner.client.request("session/list");
   record("session-list-includes-created", listed.sessions.some((session) => session.id === created.session.id));
+  const metrics = await owner.client.request("host/metrics");
+  record("host-metrics-reports-live-counters", metrics.connectedClients === 1 && metrics.sessions === 1 && metrics.subscriptions >= 1 && metrics.runningTurns === 0 && metrics.pendingApprovals === 0 && metrics.memoryRssBytes > 0, shortJson(metrics));
   const attach = await owner.client.request("session/attach", { sessionId: created.session.id });
   record("attach-returns-snapshot", attach.replayComplete === true && Array.isArray(attach.snapshot.items) && attach.snapshot.queuedTurns.length === 0);
   await owner.client.request("events/subscribe", { scope: "session", sessionId: created.session.id });
