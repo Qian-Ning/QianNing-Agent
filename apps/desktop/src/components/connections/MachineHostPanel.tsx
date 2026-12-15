@@ -163,7 +163,7 @@ function InstallDialog({
 }
 
 /** Owner-only counters, fetched only while the link is connected. */
-function HostMetricsLine({ hostKey, connected }: { hostKey: string; connected: boolean }) {
+export function HostMetricsLine({ hostKey, connected }: { hostKey: string; connected: boolean }) {
   const { t } = useTranslation();
   const [metrics, setMetrics] = useState<RacpHostMetrics | null>(null);
 
@@ -192,7 +192,7 @@ function HostMetricsLine({ hostKey, connected }: { hostKey: string; connected: b
 
   if (!metrics) return null;
   return (
-    <p className="text-xs text-text-secondary">
+    <p className="text-xs text-text-secondary" data-testid="host-metrics">
       {t("connections.hostMetrics", {
         clients: metrics.connectedClients,
         sessions: metrics.sessions,
