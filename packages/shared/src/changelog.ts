@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.17.1",
+    date: "2026-12-15",
+    highlights: [
+      "The Connections host metrics line now refreshes every ten seconds while the link is open, so queue depth, pending approvals, and RSS stay current instead of freezing at connect time.",
+    ],
+  },
+  {
     version: "2.17.0",
     date: "2026-12-15",
     highlights: [
@@ -1398,6 +1405,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.17.1",
+    date: "2026-12-15",
+    highlights: [
+      "Connections 的 Host 指标行现在会在连接打开期间每 10 秒刷新一次，排队数、待审批和 RSS 保持最新，不再停在连接建立时。",
+    ],
+  },
+  {
     version: "2.17.0",
     date: "2026-12-15",
     highlights: [
@@ -2765,6 +2779,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.17.1",
+    date: "2026-12-15",
+    highlights: [
+      "Connections 的 Host 指標列現在會在連線開啟期間每 10 秒重新整理一次，排隊數、待審批和 RSS 保持最新，不再停在連線建立時。",
+    ],
+  },
   {
     version: "2.17.0",
     date: "2026-12-15",
