@@ -31,6 +31,7 @@ import {
   type MessagingOutboundRelay,
 } from "@pi-desktop/host-runtime";
 import { DeviceTokenAuthenticator, RacpServer, bindRacpWebSocket, type RacpHostOperations, type WsBinding } from "@pi-desktop/racp";
+import { createRemoteKillSwitch, type RemoteKillSwitch } from "./remote-kill-switch.js";
 import { APP_VERSION, type AgentEventEnvelope } from "@pi-desktop/shared";
 
 import type { PiHostConfig } from "./config.js";
@@ -482,18 +483,17 @@ export async function startPiHost(config: PiHostConfig, options: { log?: HostLog
     ...(terminal ? { terminal } : {}),
   };
   const server = new RacpServer({
-    agentHost,
+    agentHost, isAcceptingConnections: () => !(killSwitch?.disabled() ?? false),
     operations,
     authenticator,
     hostId,
     serverVersion: APP_VERSION,
     log,
-    // The relay's catalog changes feed the runtime's tool list (spec §9.4). The
-    // callback reads the bridge through a closure because the server is built
-    // first and the bridge needs the server; the server only calls it once a
-    // desktop advertises or disconnects, long after both exist.
+    // The relay's catalog changes feed the runtime's tool list (spec §9.4); the
+    // closure is called only after a desktop advertises or disconnects.
     onRelayedToolsChanged: (sessionId) => relayedTools?.onCatalogChanged(sessionId),
   });
+  const killSwitch: RemoteKillSwitch = createRemoteKillSwitch({ dataDir: config.dataDir, agentHost, server, log });
   relayedTools = new RelayedToolBridge({ server, getSidecar, log });
   let binding: WsBinding;
   try {
@@ -568,7 +568,7 @@ export async function startPiHost(config: PiHostConfig, options: { log?: HostLog
       // not stall a stop.
       messagingOutbound.stop();
       await settleWithinBudget(messagingOutbound.done, MESSAGING_INBOUND_STOP_BUDGET_MS);
-      server.close();
+      killSwitch.stop(); server.close();
       await binding.close();
       await terminal?.closeAll();
       // Withdraw the relayed-tool registrations while the sidecar is still

@@ -83,6 +83,11 @@ export class TurnQueue {
     this.held.delete(sessionId);
   }
 
+  /** Session ids that currently have queued entries. */
+  sessionIds(): string[] {
+    return [...this.bySession.keys()];
+  }
+
   list(sessionId: string): QueuedTurnRecord[] {
     return [...(this.bySession.get(sessionId) ?? [])];
   }

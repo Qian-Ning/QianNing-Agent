@@ -588,6 +588,32 @@ export class AgentHost {
     });
   }
 
+  /**
+   * Cancel every queued turn on every session. Used by the Host kill switch:
+   * running turns keep running, and no remote work is started by the queue.
+   */
+  async cancelQueuedTurns(principal: Principal): Promise<number> {
+    this.requireRole(principal, "turn/cancel");
+    let canceled = 0;
+    for (const sessionId of this.queue.sessionIds()) {
+      const summary = await this.sessions.get(sessionId);
+      if (!summary) continue;
+      canceled += await this.withAdmission(summary.id, async () => {
+        const state = this.state(summary.id);
+        state.permissionMode = summary.permissionMode;
+        let count = 0;
+        for (const record of this.queue.list(summary.id)) {
+          const turn = state.turns.get(record.id) ?? this.ensureTurn(state, record.id);
+          if (turn.deliveryPending || turn.deliveredIntoTurnId || turn.status !== "queued") continue;
+          await this.cancelQueued(state, turn);
+          count += 1;
+        }
+        return count;
+      });
+    }
+    return canceled;
+  }
+
   /** Remove a collaboration delivery from both the live and durable queue. */
   async cancelSessionMessage(principal: Principal, sessionId: string, messageId: string): Promise<boolean> {
     this.requireRole(principal, "turn/cancel");
