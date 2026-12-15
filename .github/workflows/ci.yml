@@ -82,6 +82,13 @@ jobs:
           ELECTRON_DISABLE_SANDBOX: "1"
         run: xvfb-run --auto-servernum pnpm -r --if-present test
 
+      - name: Host metrics window E2E
+        # Playwright drives the real Electron window; xvfb and the sandbox
+        # switch match the other window-level lanes.
+        env:
+          ELECTRON_DISABLE_SANDBOX: "1"
+        run: xvfb-run --auto-servernum pnpm test:e2e:host-metrics
+
       - name: Upstream sync audit
         run: node --test scripts/upstream-sync-audit.test.mjs
 
