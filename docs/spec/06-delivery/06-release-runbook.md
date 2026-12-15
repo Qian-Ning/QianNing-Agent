@@ -839,6 +839,47 @@ Shell smoke on each native runner:
   or newer (Ubuntu 22.04, Debian 12, Fedora 36+). The tag job runs
   `scripts/check-linux-host-glibc.mjs` and refuses a binary that needs a
   newer glibc.
-- Rollback, staged rollout, and prerelease channel policy remain open release
-  work. Existing unsigned macOS installs may need one manual signed DMG before
-  in-app updates succeed.
+- Staged rollout and prerelease channel policy remain open release work; the
+  remote-control rollback procedure lives in §8. Existing unsigned macOS
+  installs may need one manual signed DMG before in-app updates succeed.
+
+## 8. Remote control rollback
+
+The remote `pi-host` lane has no global feature-flag switch in the desktop
+settings today. The exposure gate is per-host: a `pi-host` accepts connections
+only after the pairing exchange, and each device credential is independently
+revocable. Rollback therefore works on one host at a time, without touching
+local sessions or the desktop's own data directory.
+
+1. **Stop accepting remote work.** Remove the host in Connections, or run
+   `pi-host --pair` on the remote machine no longer and stop the process. The
+   desktop's `remoteHost/remove` IPC closes the live connection, closes its SSH
+   tunnel, and deletes the host record. New connections are refused when the
+   process is stopped; a token alone cannot revive a stopped listener.
+2. **Revoke a leaked or retired device.** From an owner connection:
+   `session/revoke` with `{ deviceId }` (owner-only). The Host marks the device
+   revoked and the next handshake fails with `REMOTE_AUTH_FAILED`. Revocation
+   is stored in the Host credential file under its data directory, so it
+   survives restart.
+3. **Do not replay work.** Rollback never deletes or rewrites a transcript and
+   never re-runs a turn. A remote session that was mid-turn is left as the
+   Host recorded it; the desktop can still open it after a later re-pair.
+4. **Remote data retention.** The Host owns its data directory, default
+   `~/.pi-desktop` on the remote machine (override with `--data-dir` or
+   `PI_DESKTOP_DATA_DIR`). Stopping or removing the host does not delete it.
+   Transcripts, the session catalog, and the device credential remain there
+   for reconciliation or a deliberate, backed-up removal. The desktop's local
+   data directory is a separate store and must not be removed as part of a
+   remote rollback.
+5. **Incident owner.** The repository security maintainer on duty owns a
+   remote-control incident: containment first (steps 1–2), then a timeline and
+   credential rotation. Report privately through the repository's security
+   advisory channel rather than a public issue.
+6. **Feature flag boundary.** Any future global remote flag must preserve the
+   §5 rules: reject new remote connections and cancel queued remote turns while
+   keeping already-running local desktop sessions and completed transcripts
+   intact. A flag change alone must never replay a turn.
+
+Rollback is complete when the affected Host refuses new connections, every
+device that should lose access fails handshake with `REMOTE_AUTH_FAILED`, and
+local desktop sessions still open and run.
