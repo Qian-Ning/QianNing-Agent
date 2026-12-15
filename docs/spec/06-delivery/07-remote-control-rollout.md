@@ -531,6 +531,11 @@ Recorded on the `feat/remote-agent-host` branch, 2026-09-10:
   visible on the surface that owns the link. The headless `pi-host` E2E
   (`pnpm test:e2e:remote-host`) asserts the owner snapshot and the
   unprivileged refusal against a live Host process.
+- Ops runbook (2026-12-15): the release runbook now carries the remote-control
+  rollback procedure: per-host removal, `session/revoke` for a device, no
+  transcript replay, the Host data directory retention rule, the incident
+  owner, and the boundary a future global flag must respect. There is still no
+  global remote settings flag; exposure remains per-host pairing.
 - R2b reconnect and resync (2026-10-17): a dropped remote host link now comes
   back instead of leaving a dead pane. The transport reconnects with bounded
   exponential backoff (500 ms doubling, capped at 15 s, eight attempts) via
