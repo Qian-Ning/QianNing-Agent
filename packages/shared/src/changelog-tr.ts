@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.17.1",
+    date: "2026-12-15",
+    highlights: [
+      "Connections içindeki Host metrik satırı bağlantı açıkken artık her on saniyede bir yenilenir; sıra, bekleyen onaylar ve RSS bağlantı anında donmaz.",
+    ],
+  },
+  {
     version: "2.17.0",
     date: "2026-12-15",
     highlights: [

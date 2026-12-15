@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.17.1",
+    date: "2026-12-15",
+    highlights: [
+      "La ligne de métriques de l’hôte dans Connections se rafraîchit désormais toutes les dix secondes tant que le lien est ouvert ; la file, les approbations en attente et le RSS restent à jour.",
+    ],
+  },
+  {
     version: "2.17.0",
     date: "2026-12-15",
     highlights: [

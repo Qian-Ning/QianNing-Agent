@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.17.1",
+    date: "2026-12-15",
+    highlights: [
+      "A linha de métricas do Host em Connections agora atualiza a cada dez segundos enquanto o link está aberto, mantendo fila, aprovações pendentes e RSS atuais.",
+    ],
+  },
+  {
     version: "2.17.0",
     date: "2026-12-15",
     highlights: [

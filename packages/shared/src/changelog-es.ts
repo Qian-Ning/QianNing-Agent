@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.17.1",
+    date: "2026-12-15",
+    highlights: [
+      "La línea de métricas del Host en Connections ahora se actualiza cada diez segundos mientras el enlace está abierto, para que la cola, las aprobaciones pendientes y el RSS no queden congelados.",
+    ],
+  },
+  {
     version: "2.17.0",
     date: "2026-12-15",
     highlights: [

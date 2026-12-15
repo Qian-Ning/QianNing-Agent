@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.17.1",
+    date: "2026-12-15",
+    highlights: [
+      "Die Host-Metrikzeile in Connections aktualisiert sich nun alle zehn Sekunden, solange die Verbindung offen ist, sodass Warteschlange, offene Genehmigungen und RSS aktuell bleiben.",
+    ],
+  },
+  {
     version: "2.17.0",
     date: "2026-12-15",
     highlights: [

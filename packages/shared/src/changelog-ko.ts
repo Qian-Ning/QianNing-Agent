@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.17.1",
+    date: "2026-12-15",
+    highlights: [
+      "Connections의 Host 지표 줄이 연결이 열려 있는 동안 10초마다 갱신되어 대기열, 승인 대기, RSS가 연결 시점에 멈추지 않습니다.",
+    ],
+  },
+  {
     version: "2.17.0",
     date: "2026-12-15",
     highlights: [
