@@ -298,6 +298,23 @@ describe("AgentHost turns", () => {
     await vi.waitFor(() => expect(runtime.prompts.at(-1)?.sessionMessageId).toBe("m2"));
   });
 
+  it("the kill switch cancels queued turns without stopping the running one", async () => {
+    const { host, runtime, received } = await build();
+    const first = await host.startTurn(owner, { sessionId: "s1", input: { text: "running" }, context: { requestId: "k1" } });
+    host.ingest(envelope("s1", first.turn.id, { type: "agent_start" }));
+    await host.startTurn(owner, { sessionId: "s1", admission: "queue", input: { text: "later" }, context: { requestId: "k2" } });
+
+    const canceled = await host.cancelQueuedTurns({ subject: "host-operator", roles: ["owner"] });
+
+    expect(canceled).toBe(1);
+    expect(host.queueEntries("s1")).toHaveLength(0);
+    expect(runtime.aborts).toHaveLength(0);
+    expect(received.filter((event) => event.kind === "turn.canceled")).toHaveLength(1);
+    const snapshot = await host.snapshot(owner, "s1");
+    expect(snapshot.activeTurn?.id).toBe(first.turn.id);
+    expect(snapshot.activeTurn?.status).toBe("running");
+  });
+
   it("includes collaboration identity in idempotency checks", async () => {
     const { host, runtime } = await build();
     const request = {

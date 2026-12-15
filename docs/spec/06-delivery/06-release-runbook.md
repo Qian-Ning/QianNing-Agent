@@ -845,11 +845,13 @@ Shell smoke on each native runner:
 
 ## 8. Remote control rollback
 
-The remote `pi-host` lane has no global feature-flag switch in the desktop
-settings today. The exposure gate is per-host: a `pi-host` accepts connections
+The remote `pi-host` lane has a Host-wide kill switch, plus per-device
+revocation. There is no desktop-settings master switch: the kill switch is a
+sentinel file on the Host, so it stays available even when the desktop is
+unreachable. The exposure gate is per-host: a `pi-host` accepts connections
 only after the pairing exchange, and each device credential is independently
-revocable. Rollback therefore works on one host at a time, without touching
-local sessions or the desktop's own data directory.
+revocable. Rollback does not touch local sessions or the desktop's own data
+directory.
 
 1. **Stop accepting remote work.** Remove the host in Connections, or run
    `pi-host --pair` on the remote machine no longer and stop the process. The
@@ -875,10 +877,17 @@ local sessions or the desktop's own data directory.
    remote-control incident: containment first (steps 1–2), then a timeline and
    credential rotation. Report privately through the repository's security
    advisory channel rather than a public issue.
-6. **Feature flag boundary.** Any future global remote flag must preserve the
-   §5 rules: reject new remote connections and cancel queued remote turns while
-   keeping already-running local desktop sessions and completed transcripts
-   intact. A flag change alone must never replay a turn.
+6. **Host-wide kill switch.** On the remote machine, create
+   `<data-dir>/remote-control.disabled` (default `~/.pi-desktop/remote-control.disabled`).
+   Within one second the Host cancels every queued turn, drops all live remote
+   connections, and refuses new upgrades with HTTP 503 while already-running
+   turns continue. Remove the file to admit connections again; canceled queue
+   entries are not replayed. Local desktop sessions and transcripts are never
+   touched.
+7. **Feature flag boundary.** A future desktop-level flag must preserve the
+   same rules: reject new remote connections and cancel queued remote turns
+   while keeping already-running local desktop sessions and completed
+   transcripts intact. A flag change alone must never replay a turn.
 
 Rollback is complete when the affected Host refuses new connections, every
 device that should lose access fails handshake with `REMOTE_AUTH_FAILED`, and

@@ -80,6 +80,11 @@ export type RacpServerOptions = {
    * itself never reaches into a runtime.
    */
   onRelayedToolsChanged?: (sessionId: string) => void;
+  /**
+   * Global remote-control kill switch. When it returns false, new transports
+   * are refused with `REMOTE_DISABLED` while local desktop sessions stay up.
+   */
+  isAcceptingConnections?: () => boolean;
 };
 
 type Subscription = { id: string; sessionId?: string };
@@ -250,6 +255,17 @@ export class RacpServer {
     return this.connections.size;
   }
 
+  /** Whether the Host currently admits remote transports. */
+  isAcceptingConnections(): boolean {
+    if (this.closed) return false;
+    return this.options.isAcceptingConnections?.() ?? true;
+  }
+
+  /** Drop every live remote connection without touching local state. */
+  closeAllConnections(code = 1013, reason = "REMOTE_DISABLED"): void {
+    for (const connection of [...this.connections.values()]) connection.close(code, reason);
+  }
+
   /** Host-wide operational counters served by `host/metrics` (owner-only). */
   async metrics(): Promise<RacpHostMetrics> {
     let subscriptions = 0;
@@ -304,6 +320,11 @@ export class RacpServer {
   accept(auth: ConnectionAuth, transport: ServerConnectionTransport): RacpConnection | null {
     if (this.closed) {
       transport.close(1001, "server closing");
+      return null;
+    }
+    if (!this.isAcceptingConnections()) {
+      this.options.log("warn", "racp connection refused: remote control disabled");
+      transport.close(1013, "REMOTE_DISABLED");
       return null;
     }
     if (this.connections.size >= this.limits.maxConnectedClients) {

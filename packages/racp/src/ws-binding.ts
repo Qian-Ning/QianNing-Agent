@@ -77,6 +77,7 @@ export async function bindRacpWebSocket(options: WsBindingOptions): Promise<WsBi
       };
       if (url.pathname !== RACP_WS_PATH) return reject(404, "Not Found");
       if (!isLoopbackAddress(request.socket.remoteAddress)) return reject(403, "Forbidden");
+      if (!options.server.isAcceptingConnections()) return reject(503, "Service Unavailable");
       const urlHasToken = [...url.searchParams.keys()].some((key) => /token|auth/i.test(key));
       const auth = await options.authenticator.authenticate({
         authorization: request.headers.authorization,

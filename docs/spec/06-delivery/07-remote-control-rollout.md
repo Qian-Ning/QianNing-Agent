@@ -532,10 +532,16 @@ Recorded on the `feat/remote-agent-host` branch, 2026-09-10:
   (`pnpm test:e2e:remote-host`) asserts the owner snapshot and the
   unprivileged refusal against a live Host process.
 - Ops runbook (2026-12-15): the release runbook now carries the remote-control
-  rollback procedure: per-host removal, `session/revoke` for a device, no
-  transcript replay, the Host data directory retention rule, the incident
-  owner, and the boundary a future global flag must respect. There is still no
-  global remote settings flag; exposure remains per-host pairing.
+  rollback procedure: per-host removal, `session/revoke` for a device, the
+  Host-wide `remote-control.disabled` sentinel, no transcript replay, the Host
+  data directory retention rule, the incident owner, and the boundary a future
+  desktop-level flag must respect.
+- Remote kill switch (2026-12-15): `pi-host` watches
+  `<data-dir>/remote-control.disabled` every second. Its presence cancels every
+  queued turn through `AgentHost.cancelQueuedTurns`, closes live connections
+  with `REMOTE_DISABLED`, and makes the RACP listener refuse new upgrades with
+  HTTP 503; running turns and local desktop sessions continue. Removing the
+  file re-admits connections without replaying canceled work.
 - R2b reconnect and resync (2026-10-17): a dropped remote host link now comes
   back instead of leaving a dead pane. The transport reconnects with bounded
   exponential backoff (500 ms doubling, capped at 15 s, eight attempts) via

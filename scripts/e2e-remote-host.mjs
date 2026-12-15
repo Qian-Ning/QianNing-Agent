@@ -11,7 +11,7 @@
  * host-core binary (target/debug or PI_DESKTOP_HOST_BIN).
  */
 import { spawn } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, existsSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -215,6 +215,35 @@ try {
   const gone = await owner.client.request("session/list");
   record("session-delete-removes-on-host", !gone.sessions.some((session) => session.id === created.session.id));
   await owner.client.close();
+
+  // Kill switch: the sentinel cancels queued work, drops live links, and refuses new upgrades.
+  const killOwner = client(url, paired.deviceToken);
+  await killOwner.client.connect();
+  const sentinel = join(dataDir, "remote-control.disabled");
+  writeFileSync(sentinel, "disabled\n");
+  await sleep(1_600);
+  let killSwitchClosed = null;
+  try {
+    await killOwner.client.request("session/list");
+  } catch (error) {
+    killSwitchClosed = errorCodeOf(error);
+  }
+  record("kill-switch-drops-live-connection", killSwitchClosed === "HOST_DISCONNECTED", String(killSwitchClosed));
+  let killSwitchRefused = null;
+  const blocked = client(url, paired.deviceToken);
+  try {
+    await blocked.client.connect();
+  } catch (error) {
+    killSwitchRefused = errorCodeOf(error);
+  }
+  record("kill-switch-refuses-new-connection", killSwitchRefused === "REMOTE_CONNECTION_FAILED", String(killSwitchRefused));
+  unlinkSync(sentinel);
+  await sleep(1_600);
+  const reopened = client(url, paired.deviceToken);
+  await reopened.client.connect();
+  record("kill-switch-releases-after-removal", (await reopened.client.request("session/list")).sessions.length === 0);
+  await reopened.client.close();
+  await killOwner.client.close();
 
   // Restart: identity and the paired device survive; a fresh epoch resyncs.
   await stopHost();

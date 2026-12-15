@@ -82,6 +82,26 @@ describe("RACP-WS handshake and authentication", () => {
     await viewer.client.close();
   });
 
+  it("a kill switch refuses new connections and drops live ones", async () => {
+    let accepting = true;
+    const h = await harness({ isAcceptingConnections: () => accepting });
+    const owner = await h.connect(OWNER_TOKEN);
+    expect(h.server.connectionCount()).toBe(1);
+
+    accepting = false;
+    await expect(h.connect(OWNER_TOKEN)).rejects.toMatchObject({ code: "REMOTE_CONNECTION_FAILED" });
+    h.server.closeAllConnections();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(h.server.connectionCount()).toBe(0);
+    await expect(owner.client.request("session/list")).rejects.toMatchObject({ code: "HOST_DISCONNECTED" });
+
+    accepting = true;
+    const again = await h.connect(OWNER_TOKEN);
+    expect(h.server.connectionCount()).toBe(1);
+    await again.client.close();
+    await owner.client.close();
+  });
+
   it("exchanges a single-use pairing token for an owner device credential", async () => {
     const h = await harness();
     const issued = await h.authenticator.issuePairingToken(60_000);
