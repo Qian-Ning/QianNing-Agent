@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "2.17.0",
+    date: "2026-12-15",
+    highlights: [
+      "Ein Host-weiter Remote-Kill-Switch: `remote-control.disabled` im Datenverzeichnis des Hosts bricht wartende Züge ab, trennt aktive Verbindungen und lehnt neue ab; laufende Züge und lokale Sitzungen laufen weiter. Zum Reaktivieren die Datei löschen.",
+    ],
+  },
+  {
     version: "2.16.2",
     date: "2026-12-14",
     highlights: [

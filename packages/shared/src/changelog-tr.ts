@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "2.17.0",
+    date: "2026-12-15",
+    highlights: [
+      "Host genelinde uzaktan acil durdurma: uzak veri dizininde `remote-control.disabled` oluşturmak sıradaki turları iptal eder, etkin bağlantıları keser ve yeni bağlantıları reddeder; çalışan turlar ve yerel oturumlar devam eder. Yeniden açmak için dosyayı silin.",
+    ],
+  },
+  {
     version: "2.16.2",
     date: "2026-12-14",
     highlights: [

@@ -1,4 +1,4 @@
-import { existsSync, unwatchFile, watchFile } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 
 import type { AgentHost } from "@pi-desktop/agent-host";
@@ -55,11 +55,12 @@ export function createRemoteKillSwitch(options: RemoteKillSwitchOptions): Remote
   };
 
   if (disabled) void apply(true);
-  watchFile(path, { interval: options.pollMs ?? 1_000 }, () => {
+  const timer = setInterval(() => {
     void apply();
-  });
+  }, options.pollMs ?? 1_000);
+  timer.unref?.();
   return {
     disabled: () => disabled,
-    stop: () => unwatchFile(path),
+    stop: () => clearInterval(timer),
   };
 }

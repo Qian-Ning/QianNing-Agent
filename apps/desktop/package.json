@@ -1,6 +1,6 @@
 {
   "name": "@pi-desktop/desktop",
-  "version": "2.16.2",
+  "version": "2.17.0",
   "desktopName": "qianning-agent.desktop",
   "private": true,
   "description": "QianNing Agent — personal AI coding agent desktop app",

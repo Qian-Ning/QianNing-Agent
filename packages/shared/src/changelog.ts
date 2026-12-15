@@ -30,6 +30,13 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "2.17.0",
+    date: "2026-12-15",
+    highlights: [
+      "A Host-wide remote kill switch: creating `remote-control.disabled` in the remote data directory cancels queued turns, drops live remote connections, and refuses new ones; running turns and local sessions keep going. Remove the file to re-enable.",
+    ],
+  },
+  {
     version: "2.16.2",
     date: "2026-12-14",
     highlights: [
@@ -1391,6 +1398,13 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "2.17.0",
+    date: "2026-12-15",
+    highlights: [
+      "Host 级远程 kill switch：在远端数据目录创建 `remote-control.disabled` 会取消排队回合、断开在线远程连接并拒绝新连接；正在运行的回合和本地会话不受影响。删除该文件后恢复。",
+    ],
+  },
+  {
     version: "2.16.2",
     date: "2026-12-14",
     highlights: [
@@ -2751,6 +2765,13 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "2.17.0",
+    date: "2026-12-15",
+    highlights: [
+      "Host 級遠端 kill switch：在遠端資料目錄建立 `remote-control.disabled` 會取消排隊回合、中斷線上遠端連線並拒絕新連線；正在執行的回合和本機會話不受影響。刪除該檔案後恢復。",
+    ],
+  },
   {
     version: "2.16.2",
     date: "2026-12-14",
