@@ -527,8 +527,9 @@ Recorded on the `feat/remote-agent-host` branch, 2026-09-10:
 - R2 metrics (2026-12-14): `host/metrics` serves the Host's operational
   snapshot — uptime, connected clients, subscriptions, terminals, sessions,
   running/queued turns, pending approvals, and RSS. It is owner-only, and the
-  Connections card fetches it for each connected host, so the counters are
-  visible on the surface that owns the link. The headless `pi-host` E2E
+  Connections card fetches it for each connected host every ten seconds while
+  the link is open, so queue depth and pending approvals stay current instead
+  of freezing at connect time. The headless `pi-host` E2E
   (`pnpm test:e2e:remote-host`) asserts the owner snapshot and the
   unprivileged refusal against a live Host process.
 - Ops runbook (2026-12-15): the release runbook now carries the remote-control

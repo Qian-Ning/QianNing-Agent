@@ -173,16 +173,20 @@ function HostMetricsLine({ hostKey, connected }: { hostKey: string; connected: b
       return;
     }
     let cancelled = false;
-    api
-      .metricsRemoteHost(hostKey)
-      .then((next) => {
-        if (!cancelled) setMetrics(next);
-      })
-      .catch(() => {
-        if (!cancelled) setMetrics(null);
-      });
+    const load = () =>
+      api
+        .metricsRemoteHost(hostKey)
+        .then((next) => {
+          if (!cancelled) setMetrics(next);
+        })
+        .catch(() => {
+          if (!cancelled) setMetrics(null);
+        });
+    void load();
+    const timer = setInterval(() => void load(), 10_000);
     return () => {
       cancelled = true;
+      clearInterval(timer);
     };
   }, [hostKey, connected]);
 
