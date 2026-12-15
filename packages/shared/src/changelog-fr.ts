@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "2.17.0",
+    date: "2026-12-15",
+    highlights: [
+      "Un interrupteur d’urgence distant au niveau de l’hôte : créer `remote-control.disabled` dans le répertoire de données distant annule les tours en file, coupe les connexions actives et refuse les nouvelles ; les tours en cours et les sessions locales continuent. Supprimez le fichier pour réactiver.",
+    ],
+  },
+  {
     version: "2.16.2",
     date: "2026-12-14",
     highlights: [

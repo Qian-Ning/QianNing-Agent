@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "2.17.0",
+    date: "2026-12-15",
+    highlights: [
+      "Un interruptor de emergencia remoto a nivel de Host: crear `remote-control.disabled` en el directorio de datos remoto cancela turnos en cola, corta las conexiones activas y rechaza las nuevas; los turnos en curso y las sesiones locales siguen. Borra el archivo para reactivar.",
+    ],
+  },
+  {
     version: "2.16.2",
     date: "2026-12-14",
     highlights: [

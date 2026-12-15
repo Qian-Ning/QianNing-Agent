@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "2.17.0",
+    date: "2026-12-15",
+    highlights: [
+      "Host 전체 원격 킬 스위치: 원격 data 디렉터리에 `remote-control.disabled`를 만들면 대기 중인 턴이 취소되고, 활성 원격 연결이 끊기며, 새 연결이 거부됩니다. 실행 중인 턴과 로컬 세션은 계속됩니다. 파일을 지우면 다시 허용됩니다.",
+    ],
+  },
+  {
     version: "2.16.2",
     date: "2026-12-14",
     highlights: [

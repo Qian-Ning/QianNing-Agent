@@ -2,6 +2,13 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "2.17.0",
+    date: "2026-12-15",
+    highlights: [
+      "Um interruptor de emergência remoto no nível do Host: criar `remote-control.disabled` no diretório de dados remoto cancela turnos na fila, derruba conexões ativas e recusa novas; turnos em execução e sessões locais continuam. Remova o arquivo para reativar.",
+    ],
+  },
+  {
     version: "2.16.2",
     date: "2026-12-14",
     highlights: [
