@@ -185,6 +185,7 @@ export type AppState = {
     | "skins"
     | "connections"
     | "workbench"
+    | "canvas"
     | "settings";
   /** Tab ids come from the shared settings index. */
   settingsTab: SettingsTabId;

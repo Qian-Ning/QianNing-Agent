@@ -1,0 +1,133 @@
+/**
+ * Pure geometry and document helpers for the media canvas.
+ *
+ * The page keeps persistence and pointer state in React; everything here is a
+ * plain function so the coordinate math and the library-to-node conversion can
+ * be tested without a DOM.
+ */
+import {
+  MEDIA_CANVAS_MAX_ZOOM,
+  MEDIA_CANVAS_MIN_ZOOM,
+  type MediaCanvasDocument,
+  type MediaCanvasEdgeRole,
+  type MediaCanvasNode,
+  type MediaCanvasOutput,
+  type MediaCanvasViewport,
+} from "@pi-desktop/shared";
+import type { MediaLibraryEntry } from "@pi-desktop/shared";
+
+export type CanvasPoint = { x: number; y: number };
+
+const IMAGE_WIDTH = 320;
+const VIDEO_WIDTH = 360;
+
+export function nodeSizeFor(entry: MediaLibraryEntry): { width: number; height: number } {
+  return entry.capability === "video"
+    ? { width: VIDEO_WIDTH, height: Math.round(VIDEO_WIDTH * 0.5625) + 56 }
+    : { width: IMAGE_WIDTH, height: IMAGE_WIDTH + 56 };
+}
+
+export function outputFromLibrary(entry: MediaLibraryEntry): MediaCanvasOutput {
+  return {
+    id: `out-${entry.id}`,
+    libraryId: entry.id,
+    status: entry.status,
+    ...(entry.path ? { path: entry.path } : {}),
+    ...(entry.url ? { url: entry.url } : {}),
+    ...(entry.thumbUrl ? { thumbUrl: entry.thumbUrl } : {}),
+    ...(entry.errorCode ? { errorCode: entry.errorCode } : {}),
+  };
+}
+
+export function nodeFromLibrary(
+  entry: MediaLibraryEntry,
+  position: CanvasPoint,
+  now: string,
+): MediaCanvasNode {
+  const size = nodeSizeFor(entry);
+  const output = outputFromLibrary(entry);
+  const model =
+    entry.providerId && entry.modelId
+      ? { providerId: entry.providerId, modelId: entry.modelId }
+      : null;
+  return {
+    id: crypto.randomUUID(),
+    type: entry.capability,
+    x: Math.round(position.x),
+    y: Math.round(position.y),
+    width: size.width,
+    height: size.height,
+    prompt: entry.prompt ?? "",
+    model,
+    params: entry.size ? { size: entry.size } : {},
+    outputs: [output],
+    primaryOutputId: output.id,
+    status: entry.status,
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+/** Choose the edge role the gesture most likely means, or null when invalid. */
+export function edgeRoleFor(
+  document: MediaCanvasDocument,
+  fromId: string,
+  toId: string,
+): MediaCanvasEdgeRole | null {
+  if (fromId === toId) return null;
+  const from = document.nodes.find((node) => node.id === fromId);
+  const to = document.nodes.find((node) => node.id === toId);
+  if (!from || !to) return null;
+  if (from.type === "image" && to.type === "image") return "reference";
+  if (from.type !== "image" || to.type !== "video") return null;
+  const hasFirst = document.edges.some((edge) => edge.to === toId && edge.role === "first-frame");
+  return hasFirst ? "last-frame" : "first-frame";
+}
+
+export function screenToWorld(point: CanvasPoint, viewport: MediaCanvasViewport): CanvasPoint {
+  return { x: (point.x - viewport.x) / viewport.k, y: (point.y - viewport.y) / viewport.k };
+}
+
+export function fitViewport(
+  nodes: readonly MediaCanvasNode[],
+  width: number,
+  height: number,
+  padding = 96,
+): MediaCanvasViewport {
+  if (!nodes.length || width <= 0 || height <= 0) return { x: 0, y: 0, k: 1 };
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const node of nodes) {
+    minX = Math.min(minX, node.x);
+    minY = Math.min(minY, node.y);
+    maxX = Math.max(maxX, node.x + node.width);
+    maxY = Math.max(maxY, node.y + node.height);
+  }
+  const contentWidth = Math.max(1, maxX - minX);
+  const contentHeight = Math.max(1, maxY - minY);
+  const usableWidth = Math.max(80, width - padding * 2);
+  const usableHeight = Math.max(80, height - padding * 2);
+  const k = Math.min(1.2, usableWidth / contentWidth, usableHeight / contentHeight);
+  const zoom = Math.max(MEDIA_CANVAS_MIN_ZOOM, Math.min(MEDIA_CANVAS_MAX_ZOOM, k));
+  const centerX = (minX + maxX) / 2;
+  const centerY = (minY + maxY) / 2;
+  return { x: Math.round(width / 2 - centerX * zoom), y: Math.round(height / 2 - centerY * zoom), k: zoom };
+}
+
+/** Place a new node near the viewport centre without stacking exactly on top. */
+export function placementPoint(
+  nodes: readonly MediaCanvasNode[],
+  center: CanvasPoint,
+  width: number,
+  height: number,
+): CanvasPoint {
+  const index = nodes.length % 8;
+  const column = index % 3;
+  const row = Math.floor(index / 3);
+  return {
+    x: center.x - width / 2 + column * 34,
+    y: center.y - height / 2 + row * 34,
+  };
+}

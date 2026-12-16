@@ -7,6 +7,10 @@ const sidebarSource = await readFile(
   new URL("../src/components/Sidebar.tsx", import.meta.url),
   "utf8",
 );
+const canvasNavSource = await readFile(
+  new URL("../src/features/canvas/CanvasNavButton.tsx", import.meta.url),
+  "utf8",
+);
 const globalStyles = await loadStyles();
 const zhLocale = await readFile(
   new URL("../../../packages/i18n/src/locales/zh-CN/index.ts", import.meta.url),
@@ -31,7 +35,7 @@ test("the sidebar footer is an action bar, not a fabricated identity", () => {
   }
 });
 
-test("footer exposes settings, plugins, scheduled tasks, connections, usage stats, notifications and the workbench in one row", () => {
+test("footer exposes settings, plugins, scheduled tasks, connections, usage stats, notifications and the media pages in one row", () => {
   assert.match(sidebarSource, /className="footer-actions"/);
   assert.match(sidebarSource, /data-nav="settings"/);
   assert.match(sidebarSource, /data-nav="plugins"/);
@@ -39,9 +43,11 @@ test("footer exposes settings, plugins, scheduled tasks, connections, usage stat
   // The Connections destination (D661) gets its own footer action so a target
   // profile is not only reachable from Settings and global search.
   assert.match(sidebarSource, /data-nav="connections"/);
-  // The workbench (D676) is its own destination and lives in this row too, so a
-  // user with a conversation open reaches it without leaving what they were doing.
-  assert.match(sidebarSource, /data-nav="workbench"/);
+  // The workbench (D676) and canvas are their own destinations and live in this
+  // row too, so a user with a conversation open reaches them without leaving it.
+  assert.match(sidebarSource, /<CanvasNavButton kind="workbench" \/>/);
+  assert.match(sidebarSource, /<CanvasNavButton kind="canvas" \/>/);
+  assert.match(canvasNavSource, /data-nav=\{kind\}/);
   const connectionsAction = sidebarSource.match(
     /<TooltipButton[\s\S]*?data-nav="connections"[\s\S]*?<\/TooltipButton>/,
   )?.[0] ?? "";
@@ -74,7 +80,10 @@ test("footer exposes settings, plugins, scheduled tasks, connections, usage stat
   const actions = sidebarSource
     .split("<TooltipButton")
     .filter((chunk) => /className=(?:"footer-action"|\{`footer-action )/.test(chunk));
-  assert.equal(actions.length, 7);
+  assert.equal(actions.length, 6);
+  assert.match(canvasNavSource, /tooltip=\{title\}/);
+  assert.match(canvasNavSource, /ariaLabel=\{title\}/);
+  assert.match(canvasNavSource, /aria-pressed=\{active\}/);
   for (const action of actions) {
     const attrs = action.slice(0, action.indexOf(">"));
     assert.match(attrs, /tooltip=/);

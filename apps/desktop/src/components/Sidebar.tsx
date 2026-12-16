@@ -1,4 +1,4 @@
-import { IconClock, IconImage } from "./icons";
+import { IconClock } from "./icons";
 import {
   useCallback,
   useEffect,
@@ -13,6 +13,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { TooltipButton, cx } from "./ui";
+import { CanvasNavButton } from "../features/canvas/CanvasNavButton";
 
 import { portalToBody } from "../lib/portal-visibility";
 import { useTranslation } from "react-i18next";
@@ -2653,19 +2654,8 @@ export function Sidebar({
               >
                 <IconPalette size={14} aria-hidden />
             </TooltipButton>
-            <TooltipButton
-              type="button"
-              className={`footer-action ${page === "workbench" ? "active" : ""}`}
-              data-nav="workbench"
-              tooltip={t("workbench.title")}
-              ariaLabel={t("workbench.title")}
-              onClick={() => page === "workbench"
-                ? (canNavBack() ? navBack() : setPage("chat"))
-                : setPage("workbench")}
-              aria-pressed={page === "workbench"}
-            >
-              <IconImage size={14} aria-hidden />
-            </TooltipButton>
+            <CanvasNavButton kind="canvas" />
+            <CanvasNavButton kind="workbench" />
             <TooltipButton
                 type="button"
                 className={`footer-action ${page === "connections" ? "active" : ""}`}
