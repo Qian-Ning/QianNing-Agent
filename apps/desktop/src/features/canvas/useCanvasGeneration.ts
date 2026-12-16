@@ -58,7 +58,7 @@ export function useCanvasGeneration({
   applyOps,
   refreshLibrary,
 }: {
-  applyOps: (ops: readonly MediaCanvasOp[]) => MediaCanvasDocument | null;
+  applyOps: (ops: readonly MediaCanvasOp[], record?: boolean) => MediaCanvasDocument | null;
   refreshLibrary: () => Promise<MediaLibraryEntry[]>;
 }) {
   const sessionId = useAppStore((state) => state.activeSessionId) ?? "";
@@ -75,9 +75,10 @@ export function useCanvasGeneration({
           current.generationId = event.generationId;
           activeRef.current = { ...current };
           setActive({ ...current });
-          applyOps([
-            { type: "update_node", id: current.nodeId, patch: { generationId: event.generationId } },
-          ]);
+          applyOps(
+            [{ type: "update_node", id: current.nodeId, patch: { generationId: event.generationId } }],
+            false,
+          );
         }
       }),
     [applyOps, sessionId],
@@ -89,14 +90,10 @@ export function useCanvasGeneration({
       const token: ActiveGeneration = { nodeId, generationId: "", sessionId: request.sessionId };
       activeRef.current = token;
       setActive(token);
-      applyOps([
-        {
-          type: "set_outputs",
-          id: nodeId,
-          outputs: [],
-          status: "running",
-        },
-      ]);
+      applyOps(
+        [{ type: "set_outputs", id: nodeId, outputs: [], status: "running" }],
+        false,
+      );
       try {
         const result = await api.workbenchGenerate(request);
         if (activeRef.current?.nodeId !== nodeId) return false;
@@ -110,32 +107,38 @@ export function useCanvasGeneration({
               ...(result.message ? { message: result.message } : {}),
             }
           : undefined;
-        applyOps([
-          {
-            type: "set_outputs",
-            id: nodeId,
-            outputs,
-            status,
-            ...(primary ? { primaryOutputId: primary } : {}),
-            generationId: result.generationId,
-            ...(error ? { error } : {}),
-          },
-        ]);
-        return status === "succeeded" || status === "partial";
-      } catch (error) {
-        if (activeRef.current?.nodeId === nodeId) {
-          applyOps([
+        applyOps(
+          [
             {
               type: "set_outputs",
               id: nodeId,
-              outputs: [],
-              status: "failed",
-              error: {
-                code: "MEDIA_FAILED",
-                message: error instanceof Error ? error.message : String(error),
-              },
+              outputs,
+              status,
+              ...(primary ? { primaryOutputId: primary } : {}),
+              generationId: result.generationId,
+              ...(error ? { error } : {}),
             },
-          ]);
+          ],
+          false,
+        );
+        return status === "succeeded" || status === "partial";
+      } catch (error) {
+        if (activeRef.current?.nodeId === nodeId) {
+          applyOps(
+            [
+              {
+                type: "set_outputs",
+                id: nodeId,
+                outputs: [],
+                status: "failed",
+                error: {
+                  code: "MEDIA_FAILED",
+                  message: error instanceof Error ? error.message : String(error),
+                },
+              },
+            ],
+            false,
+          );
         }
         return false;
       } finally {

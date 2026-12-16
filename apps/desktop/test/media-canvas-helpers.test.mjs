@@ -202,3 +202,42 @@ test("canvas nodes become the same workbench request as the generation page", as
     await server.close();
   }
 });
+
+test("canvas history moves snapshots backward and forward and clears redo on a new edit", async () => {
+  const server = await createServer({
+    root: fileURLToPath(new URL("..", import.meta.url)),
+    configFile: false,
+    server: { middlewareMode: true, hmr: false, ws: false },
+    esbuild: { jsx: "automatic" },
+    appType: "custom",
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { CanvasHistory } = await server.ssrLoadModule("/src/features/canvas/canvas-history.ts");
+    const base = createMediaCanvasDocument({
+      id: "history",
+      title: "Board",
+      now: "2026-12-15T00:00:00.000Z",
+    });
+    const first = { ...base, revision: 0, title: "First" };
+    const second = { ...base, revision: 1, title: "Second" };
+    const third = { ...base, revision: 2, title: "Third" };
+    const history = new CanvasHistory();
+    history.record(first);
+    assert.equal(history.canUndo, true);
+    assert.equal(history.undo(second).title, "First");
+    assert.equal(history.canRedo, true);
+    assert.equal(history.redo(first).title, "Second");
+    history.record(second);
+    assert.equal(history.canRedo, false);
+    const undone = history.undo(third);
+    assert.equal(undone.title, "Second");
+    assert.equal(history.undo(undone).title, "First");
+    assert.equal(history.canUndo, false);
+    history.clear();
+    assert.equal(history.canUndo, false);
+    assert.equal(history.canRedo, false);
+  } finally {
+    await server.close();
+  }
+});

@@ -3963,6 +3963,8 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "undo": "復原",
+    "redo": "重做",
     "newImageNode": "新增圖片",
     "newVideoNode": "新增影片",
     "generate": "生成",

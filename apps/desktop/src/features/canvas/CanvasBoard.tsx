@@ -224,6 +224,7 @@ export function CanvasBoard({
               <div className="canvas-node-head">
                 <span className="canvas-node-kind">
                   {t(node.type === "image" ? "canvas.kindImage" : "canvas.kindVideo")}
+                  {node.outputs.length > 1 ? ` · ${node.outputs.length}` : ""}
                 </span>
                 <span className={`canvas-node-status canvas-node-status-${node.status}`}>
                   {node.status}

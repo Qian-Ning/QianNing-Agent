@@ -9,6 +9,7 @@ import {
 } from "@pi-desktop/shared";
 import { DEFAULT_VIDEO_DURATION } from "../workbench/presets";
 import { WorkbenchModelPicker, type WorkbenchModelOption } from "../workbench/WorkbenchModelPicker";
+import { CanvasOutputStrip } from "./CanvasOutputStrip";
 
 type Props = {
   node: MediaCanvasNode;
@@ -20,6 +21,7 @@ type Props = {
   onPatch: (patch: MediaCanvasNodePatch) => void;
   onGenerate: () => void;
   onCancel: () => void;
+  onSelectPrimary: (outputId: string) => void;
   onDelete: () => void;
   onClose: () => void;
 };
@@ -40,6 +42,7 @@ export function CanvasInspector({
   onPatch,
   onGenerate,
   onCancel,
+  onSelectPrimary,
   onDelete,
   onClose,
 }: Props) {
@@ -72,6 +75,8 @@ export function CanvasInspector({
           )}
         </div>
       ) : null}
+
+      <CanvasOutputStrip node={node} onSelectPrimary={onSelectPrimary} />
 
       <div className="canvas-field">
         <span>{t("canvas.model")}</span>

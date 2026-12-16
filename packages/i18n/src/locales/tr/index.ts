@@ -4000,6 +4000,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "undo": "Geri al",
+    "redo": "Yinele",
     "newImageNode": "Yeni görsel",
     "newVideoNode": "Yeni video",
     "generate": "Üret",
