@@ -1811,3 +1811,25 @@ Hourly rows retain their fields but require explicit calendar confirmation
 when converted. Known intent survives cadence changes and database reopen.
 This additive JSON key needs no table or schema-version migration. Older
 versions ignore the key and cannot enforce the new conversion guard.
+### 4.17 media_canvases — media canvas documents (schema v31)
+
+Host-core owns the canvas row, title, optimistic revision, and timestamps; the
+shared `media-canvas` model owns node/edge semantics. The document is a single
+JSON value and never stores image or video bytes — nodes reference media-library
+entries by `libraryId`, path, and URL. Deleting a canvas deletes only its row;
+library files stay untouched.
+
+```sql
+CREATE TABLE media_canvases (
+  id            TEXT PRIMARY KEY,
+  title         TEXT NOT NULL,
+  document_json TEXT NOT NULL,
+  revision      INTEGER NOT NULL DEFAULT 0 CHECK (revision >= 0),
+  created_at    INTEGER NOT NULL,
+  updated_at    INTEGER NOT NULL
+);
+```
+
+`mediaCanvas.save` compares `baseRevision` with the stored revision and returns
+the latest document with `conflict: true` instead of overwriting a newer save.
+The v30→v31 migration is idempotent (`CREATE TABLE IF NOT EXISTS`).

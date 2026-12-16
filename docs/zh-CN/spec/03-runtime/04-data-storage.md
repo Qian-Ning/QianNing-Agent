@@ -1470,4 +1470,23 @@ preference does not rewrite provider configuration or require a schema migration
 schedule 就推断为日历配置；旧版 Hourly 行保留字段，但转换时需要明确确认日历时间。
 已知意图在周期切换和数据库重开后仍然保留。该新增 JSON 字段不需要表或 schema
 版本迁移；旧版本会忽略它，也无法执行新的转换保护。
+### 4.17 media_canvases — 媒体画布文档（schema v31）
 
+host-core 只负责画布行、标题、乐观 revision 与时间戳；节点/边语义由 shared
+`media-canvas` 模型负责。整个文档是一个 JSON 值，不保存图片或视频二进制——节点通过
+`libraryId`、路径和 URL 引用媒体库条目。删除画布只删除该行，素材库文件保持不变。
+
+```sql
+CREATE TABLE media_canvases (
+  id            TEXT PRIMARY KEY,
+  title         TEXT NOT NULL,
+  document_json TEXT NOT NULL,
+  revision      INTEGER NOT NULL DEFAULT 0 CHECK (revision >= 0),
+  created_at    INTEGER NOT NULL,
+  updated_at    INTEGER NOT NULL
+);
+```
+
+`mediaCanvas.save` 会将 `baseRevision` 与已存 revision 比较；过期保存不会覆盖较新的
+保存，而是返回最新文档与 `conflict: true`。v30→v31 迁移是幂等的
+（`CREATE TABLE IF NOT EXISTS`）。

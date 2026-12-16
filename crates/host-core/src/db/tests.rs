@@ -4,6 +4,9 @@ use super::*;
 mod session_codex_tests;
 #[path = "session_permission_tests.rs"]
 mod session_permission_tests;
+
+#[path = "media_canvas_tests.rs"]
+mod media_canvas_tests;
 #[path = "session_worktree_tests.rs"]
 mod session_worktree_tests;
 

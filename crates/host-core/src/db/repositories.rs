@@ -140,6 +140,7 @@ impl Database {
                 tx.execute_batch(PLAN_APPROVALS_SCHEMA)?;
                 tx.execute_batch(super::schema::CONNECTIONS_SCHEMA)?;
                 tx.execute_batch(super::schema::DELIVERY_LEDGER_SCHEMA)?;
+                tx.execute_batch(super::MEDIA_CANVAS_SCHEMA)?;
                 tx.execute_batch(crate::session_collaboration::SCHEMA)?;
                 crate::pricing::ensure_seeded(&tx)?;
                 tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
@@ -227,6 +228,7 @@ impl Database {
                 migrate_v28_to_v29(&conn, path)?;
             }
             29 => {}
+            30 => {}
             legacy @ 1..=6 => {
                 let _ = conn.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);");
                 drop(conn);
@@ -301,6 +303,10 @@ impl Database {
         }
         if migrated_version == 29 {
             migrate_v29_to_v30(&conn, path)?;
+            migrated_version = conn.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+        }
+        if migrated_version == 30 {
+            migrate_v30_to_v31(&conn, path)?;
         }
         let db = Self { conn, data_dir };
         db.boot_maintenance()?;
