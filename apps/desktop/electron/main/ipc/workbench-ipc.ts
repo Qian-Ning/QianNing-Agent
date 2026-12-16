@@ -26,6 +26,7 @@ import {
   type MediaLibraryEntry,
 } from "../services/media-library";
 import type { IpcRegistrar } from "./types";
+import { registerMediaCanvasIpc } from "./media-canvas-ipc";
 
 function recordOf(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -98,6 +99,7 @@ export function registerWorkbenchIpc({
     emit: (event) => getMainWindow()?.webContents.send(IPC.event.workbenchProgress, event),
   });
   const { handle } = registrar;
+  registerMediaCanvasIpc({ registrar, getHost });
 
   // Attach the renderer-facing URL to every payload that names a library file,
   // plus the URL of the derived small copy a history row leads with when one lies

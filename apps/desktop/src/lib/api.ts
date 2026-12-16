@@ -23,6 +23,13 @@ import type {
   MediaWorkbenchResult,
   MediaWorkbenchProgressEvent,
   MediaWorkbenchRequest,
+  MediaCanvasListResult,
+  MediaCanvasGetResult,
+  MediaCanvasCreateResult,
+  MediaCanvasSaveInput,
+  MediaCanvasSaveResult,
+  MediaCanvasRenameInput,
+  MediaCanvasDeleteResult,
   SpeechStatus,
   SpeechSynthesizeRequest,
   SpeechSynthesizeResult,
@@ -1396,6 +1403,17 @@ export const api = {
   /** Open the library directory itself in the OS file browser. */
   workbenchLibraryReveal: () =>
     invoke<MediaWorkbenchFileResult>(IPC.invoke.workbenchLibraryReveal, {}),
+  listMediaCanvases: () => invoke<MediaCanvasListResult>(IPC.invoke.mediaCanvasList, {}),
+  getMediaCanvas: (id: string) =>
+    invoke<MediaCanvasGetResult>(IPC.invoke.mediaCanvasGet, { id }),
+  createMediaCanvas: (title: string) =>
+    invoke<MediaCanvasCreateResult>(IPC.invoke.mediaCanvasCreate, { title }),
+  saveMediaCanvas: (req: MediaCanvasSaveInput) =>
+    invoke<MediaCanvasSaveResult>(IPC.invoke.mediaCanvasSave, req),
+  renameMediaCanvas: (req: MediaCanvasRenameInput) =>
+    invoke<MediaCanvasCreateResult>(IPC.invoke.mediaCanvasRename, req),
+  deleteMediaCanvas: (id: string) =>
+    invoke<MediaCanvasDeleteResult>(IPC.invoke.mediaCanvasDelete, { id }),
   onWorkbenchProgress: (listener: (progress: MediaWorkbenchProgressEvent) => void) =>
     window.piDesktop?.on(IPC.event.workbenchProgress, (payload) =>
       listener(payload as MediaWorkbenchProgressEvent),

@@ -103,6 +103,13 @@ export const IPC = {
     workbenchLibraryReveal: "pi-desktop/workbench/library/reveal",
     /** Keep a poster frame the renderer decoded from a finished clip. */
     workbenchSaveThumbnail: "pi-desktop/workbench/saveThumbnail",
+    /** Infinite media canvases: CRUD over saved canvas documents. */
+    mediaCanvasList: "pi-desktop/mediaCanvas/list",
+    mediaCanvasCreate: "pi-desktop/mediaCanvas/create",
+    mediaCanvasGet: "pi-desktop/mediaCanvas/get",
+    mediaCanvasSave: "pi-desktop/mediaCanvas/save",
+    mediaCanvasRename: "pi-desktop/mediaCanvas/rename",
+    mediaCanvasDelete: "pi-desktop/mediaCanvas/delete",
     voiceStart: "pi-desktop/voice/start",
     voiceStop: "pi-desktop/voice/stop",
     voiceCancel: "pi-desktop/voice/cancel",

@@ -12,6 +12,7 @@ mod delivery_ledger;
 mod inline_viz;
 mod keyboard;
 mod mcp_servers;
+mod media_canvas;
 mod messaging_adapter;
 mod messaging_bluebubbles;
 mod messaging_buzz;

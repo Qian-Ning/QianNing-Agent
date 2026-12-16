@@ -103,6 +103,22 @@ export type MediaCanvasSummary = {
   revision: number;
 };
 
+export type MediaCanvasListResult = { canvases: MediaCanvasSummary[] };
+export type MediaCanvasGetResult = { canvas: MediaCanvasDocument | null };
+export type MediaCanvasCreateResult = { canvas: MediaCanvasDocument };
+export type MediaCanvasSaveInput = {
+  id: string;
+  baseRevision: number;
+  document: MediaCanvasDocument;
+};
+export type MediaCanvasSaveResult = {
+  canvas: MediaCanvasDocument;
+  /** True when the host held a newer revision; `canvas` is that latest copy. */
+  conflict?: boolean;
+};
+export type MediaCanvasRenameInput = { id: string; title: string };
+export type MediaCanvasDeleteResult = { ok: true };
+
 export type MediaCanvasNodePatch = Partial<Pick<
   MediaCanvasNode,
   "title" | "prompt" | "model" | "params" | "status" | "generationId" | "error"

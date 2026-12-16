@@ -1194,3 +1194,9 @@ pub(crate) use session_worktree_schema::{
 #[path = "session_permission_schema.rs"]
 mod session_permission_schema;
 pub(crate) use session_permission_schema::{migrate_v29_to_v30, migrate_v29_to_v30_tx};
+
+#[path = "media_canvas_schema.rs"]
+mod media_canvas_schema;
+pub(crate) use media_canvas_schema::{
+    migrate_v30_to_v31, migrate_v30_to_v31_tx, SCHEMA as MEDIA_CANVAS_SCHEMA,
+};
