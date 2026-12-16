@@ -66,9 +66,10 @@ export function CanvasPage() {
 
   const fit = () => {
     if (!document) return;
-    workspace.applyOps([
-      { type: "set_viewport", viewport: fitViewport(document.nodes, boardSize.width, boardSize.height) },
-    ]);
+    workspace.applyOps(
+      [{ type: "set_viewport", viewport: fitViewport(document.nodes, boardSize.width, boardSize.height) }],
+      false,
+    );
   };
 
   const zoomBy = (factor: number) => {
@@ -79,9 +80,10 @@ export function CanvasPage() {
     const y = boardSize.height / 2;
     const worldX = (x - viewport.x) / viewport.k;
     const worldY = (y - viewport.y) / viewport.k;
-    workspace.applyOps([
-      { type: "set_viewport", viewport: { x: x - worldX * nextK, y: y - worldY * nextK, k: nextK } },
-    ]);
+    workspace.applyOps(
+      [{ type: "set_viewport", viewport: { x: x - worldX * nextK, y: y - worldY * nextK, k: nextK } }],
+      false,
+    );
   };
 
   const generate = () => {
@@ -93,6 +95,42 @@ export function CanvasPage() {
     }
     void generation.start(selectedNode.id, plan.request);
   };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target !== null &&
+        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      const mod = event.metaKey || event.ctrlKey;
+      const key = event.key.toLowerCase();
+      if (mod && (key === "z" || key === "y")) {
+        if (typing) return;
+        event.preventDefault();
+        if (key === "y" || event.shiftKey) workspace.redo();
+        else workspace.undo();
+        return;
+      }
+      if (mod && event.key === "Enter") {
+        if (selectedNode) {
+          event.preventDefault();
+          generate();
+        }
+        return;
+      }
+      if (event.key === "Escape" && !typing) {
+        setSelectedNodeId(null);
+        return;
+      }
+      if ((event.key === "Delete" || event.key === "Backspace") && !typing && selectedNodeId) {
+        event.preventDefault();
+        workspace.applyOps([{ type: "remove_node", id: selectedNodeId }]);
+        setSelectedNodeId(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   if (workspace.loading) {
     return (
@@ -139,6 +177,12 @@ export function CanvasPage() {
           </span>
         </div>
         <div className="canvas-topbar-right">
+          <button type="button" className="canvas-ghost-button" disabled={!workspace.canUndo} onClick={workspace.undo}>
+            {t("canvas.undo")}
+          </button>
+          <button type="button" className="canvas-ghost-button" disabled={!workspace.canRedo} onClick={workspace.redo}>
+            {t("canvas.redo")}
+          </button>
           <button type="button" className="canvas-ghost-button" onClick={() => createDraft("image")}>
             {t("canvas.newImageNode")}
           </button>
@@ -182,7 +226,9 @@ export function CanvasPage() {
             selectedNodeId={selectedNodeId}
             onSelectNode={setSelectedNodeId}
             onMoveNode={(id, x, y) => workspace.applyOps([{ type: "move_node", id, x, y }])}
-            onViewportChange={(viewport) => workspace.applyOps([{ type: "set_viewport", viewport }])}
+            onViewportChange={(viewport) =>
+              workspace.applyOps([{ type: "set_viewport", viewport }], false)
+            }
             onConnect={workspace.connectNodes}
             onDropLibrary={(entryId, point) => {
               const entry = workspace.library.find((item) => item.id === entryId);
@@ -211,12 +257,29 @@ export function CanvasPage() {
             busy={Boolean(generation.active)}
             cancelReady={Boolean(generation.active?.generationId)}
             onModelChange={(model) =>
-              workspace.applyOps([
-                { type: "update_node", id: selectedNode.id, patch: { model } },
-              ])
+              workspace.applyOps(
+                [{ type: "update_node", id: selectedNode.id, patch: { model } }],
+                false,
+              )
             }
             onPatch={(patch: MediaCanvasNodePatch) =>
-              workspace.applyOps([{ type: "update_node", id: selectedNode.id, patch }])
+              workspace.applyOps([{ type: "update_node", id: selectedNode.id, patch }], false)
+            }
+            onSelectPrimary={(outputId) =>
+              workspace.applyOps(
+                [
+                  {
+                    type: "set_outputs",
+                    id: selectedNode.id,
+                    outputs: selectedNode.outputs,
+                    status: selectedNode.status,
+                    primaryOutputId: outputId,
+                    ...(selectedNode.generationId ? { generationId: selectedNode.generationId } : {}),
+                    ...(selectedNode.error ? { error: selectedNode.error } : {}),
+                  },
+                ],
+                false,
+              )
             }
             onGenerate={generate}
             onCancel={() => void generation.cancel()}

@@ -4010,6 +4010,8 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "dismiss": "닫기",
     "connectInput": "입력 포트",
     "connectOutput": "출력 포트",
+    "undo": "실행 취소",
+    "redo": "다시 실행",
     "newImageNode": "새 이미지",
     "newVideoNode": "새 영상",
     "generate": "생성",

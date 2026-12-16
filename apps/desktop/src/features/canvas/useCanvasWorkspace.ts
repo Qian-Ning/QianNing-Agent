@@ -10,6 +10,7 @@ import {
 import type { MediaLibraryEntry } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
 import { draftNodeAt, edgeRoleFor, nodeFromLibrary, nodeSizeFor, placementPoint, recoverInterruptedNodes, screenToWorld } from "./canvas-helpers";
+import { useCanvasHistory } from "./useCanvasHistory";
 
 type BoardSize = { width: number; height: number };
 
@@ -56,6 +57,12 @@ function useCanvasBootstrap({
       clearSaveTimer();
     };
   }, [clearSaveTimer, setCanvases, setError, setLibrary, setLoading]);
+  return useCallback(async () => {
+    const result = await api.workbenchLibrary();
+    const entries = result.entries.filter((entry) => entry.status === "succeeded");
+    setLibrary(entries);
+    return entries;
+  }, [setLibrary]);
 }
 
 export function useCanvasWorkspace() {
@@ -85,13 +92,6 @@ export function useCanvasWorkspace() {
       window.clearTimeout(saveTimer.current);
       saveTimer.current = null;
     }
-  }, []);
-
-  const refreshLibrary = useCallback(async () => {
-    const result = await api.workbenchLibrary();
-    const entries = result.entries.filter((entry) => entry.status === "succeeded");
-    setLibrary(entries);
-    return entries;
   }, []);
 
   const flush = useCallback(async () => {
@@ -144,19 +144,23 @@ export function useCanvasWorkspace() {
 
   flushRef.current = flush;
 
-  useCanvasBootstrap({ setCanvases, setLibrary, setError, setLoading, clearSaveTimer });
+  const refreshLibrary = useCanvasBootstrap({ setCanvases, setLibrary, setError, setLoading, clearSaveTimer });
   const schedule = useCallback(() => {
     clearSaveTimer();
     saveTimer.current = window.setTimeout(() => void flushRef.current(), 700);
   }, [clearSaveTimer]);
-
+  const history = useCanvasHistory({ documentId: document?.id ?? null, documentRef, setDocument, schedule, changesRef });
   const commit = useCallback(
-    (mutator: (current: MediaCanvasDocument) => MediaCanvasDocument): MediaCanvasDocument | null => {
+    (
+      mutator: (current: MediaCanvasDocument) => MediaCanvasDocument,
+      record = true,
+    ): MediaCanvasDocument | null => {
       const current = documentRef.current;
       if (!current) return null;
       try {
         const next = mutator(current);
         if (next === current) return current;
+        if (record) history.record(current);
         changesRef.current += 1;
         setDocument(next);
         setError(null);
@@ -167,11 +171,12 @@ export function useCanvasWorkspace() {
         return null;
       }
     },
-    [schedule, setDocument],
+    [history, schedule, setDocument],
   );
 
   const applyOps = useCallback(
-    (ops: readonly MediaCanvasOp[]) => commit((current) => applyMediaCanvasOps(current, ops)),
+    (ops: readonly MediaCanvasOp[], record = true) =>
+      commit((current) => applyMediaCanvasOps(current, ops), record),
     [commit],
   );
 
@@ -211,8 +216,7 @@ export function useCanvasWorkspace() {
       const current = documentRef.current;
       if (!current) return null;
       const node = draftNodeAt(current, type, board, new Date().toISOString());
-      const next = applyOps([{ type: "add_node", node }]);
-      return next ? node.id : null;
+      return applyOps([{ type: "add_node", node }]) ? node.id : null;
     },
     [applyOps],
   );
@@ -355,6 +359,9 @@ export function useCanvasWorkspace() {
     deleteCanvas,
     reloadConflict,
     overwriteConflict,
-    flush: flushRef.current,
+    undo: history.undo,
+    redo: history.redo,
+    canUndo: history.canUndo,
+    canRedo: history.canRedo,
   };
 }

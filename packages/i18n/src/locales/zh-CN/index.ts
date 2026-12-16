@@ -3965,6 +3965,8 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "undo": "撤销",
+    "redo": "重做",
     "newImageNode": "新建图片",
     "newVideoNode": "新建视频",
     "generate": "生成",

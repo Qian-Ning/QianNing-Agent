@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "undo": "Deshacer",
+    "redo": "Rehacer",
     "newImageNode": "Nueva imagen",
     "newVideoNode": "Nuevo vídeo",
     "generate": "Generar",

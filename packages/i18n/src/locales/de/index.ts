@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
     "newImageNode": "Neues Bild",
     "newVideoNode": "Neues Video",
     "generate": "Generieren",
