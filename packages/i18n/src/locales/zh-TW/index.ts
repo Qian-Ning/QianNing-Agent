@@ -3963,6 +3963,14 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "newImageNode": "新增圖片",
+    "newVideoNode": "新增影片",
+    "generate": "生成",
+    "generating": "生成中…",
+    "cancelGeneration": "取消",
+    "count": "數量",
+    "duration": "時長（秒）",
+    "promptRequired": "請先填寫提示詞",
   },
 
 } satisfies EnglishCatalog;

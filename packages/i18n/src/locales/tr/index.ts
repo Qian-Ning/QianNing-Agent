@@ -4000,6 +4000,14 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "newImageNode": "Yeni görsel",
+    "newVideoNode": "Yeni video",
+    "generate": "Üret",
+    "generating": "Üretiliyor…",
+    "cancelGeneration": "İptal",
+    "count": "Adet",
+    "duration": "Süre (sn)",
+    "promptRequired": "Önce bir istem yazın",
   },
 
 } satisfies EnglishCatalog;

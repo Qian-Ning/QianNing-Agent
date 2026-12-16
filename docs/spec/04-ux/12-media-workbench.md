@@ -106,11 +106,13 @@ All copy is translated in the nine shipped locales and the page uses design-syst
 
 ## Media canvas
 
-The sidebar footer also exposes **Canvas** (`canvas`, icon `IconCanvas`). It is a separate page while the canvas surface is being built: **Workbench** stays available for generation, and the canvas currently arranges results that are already in the media library.
+The sidebar footer also exposes **Canvas** (`canvas`, icon `IconCanvas`). It is a separate page; **Workbench** stays available for the single-run compose form. Canvas nodes can reference existing library results and can run generation themselves through the same workbench service.
 
 - The canvas list supports create, open, delete, and rename (the title field in the editor). Deleting a canvas removes only its saved document; library files are never touched.
 - The editor is an infinite board with pan, wheel zoom, fit-to-nodes, and a dot grid. A node is a library render reference; no binary data is stored in the canvas document.
 - The library drawer lists succeeded renders, searchable by prompt or model. Clicking an entry adds it at the viewport centre; dragging it onto the board drops it at the pointer.
 - Nodes can be selected and moved. The inspector edits the node prompt and can remove the node.
 - Output ports connect to input ports: image→image creates a `reference` edge; image→video uses `first-frame` first and `last-frame` second. Invalid edges are rejected by the shared document model.
+- A draft node (new image / new video) carries prompt, model, count, and video duration. **Generate** builds the same `MediaWorkbenchRequest` as the workbench: image references come from incoming `reference` edges, and video frames come from `first-frame` / `last-frame` edges. Only one canvas node runs at a time; progress binds to the node through the generation id, and **Cancel** becomes available once that id is known.
+- Finished outputs are written back to the node and the library panel is refreshed. Reopening a canvas marks nodes left `running` by a closed window as failed with `MEDIA_GENERATION_LOST`, so a restart cannot leave a permanent spinner.
 - Edits are saved through `mediaCanvas.save` with a 700 ms debounce. A revision conflict shows a banner with **Reload** and **Overwrite** instead of silently replacing another window's canvas.

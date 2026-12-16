@@ -237,7 +237,9 @@ export function CanvasBoard({
                     <img src={preview} alt={node.prompt || t("canvas.kindImage")} draggable={false} />
                   )
                 ) : (
-                  <span className="canvas-node-placeholder">{t("canvas.noPreview")}</span>
+                  <span className="canvas-node-placeholder">
+                    {node.status === "running" ? t("canvas.generating") : t("canvas.noPreview")}
+                  </span>
                 )}
               </div>
               <p className="canvas-node-prompt">

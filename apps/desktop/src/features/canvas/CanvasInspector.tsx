@@ -1,17 +1,54 @@
 import { useTranslation } from "react-i18next";
-import type { MediaCanvasNode, MediaCanvasNodePatch } from "@pi-desktop/shared";
+import {
+  MAX_GENERATED_IMAGES,
+  MAX_GENERATED_VIDEOS,
+  MAX_VIDEO_DURATION_SECONDS,
+  type MediaCanvasNode,
+  type MediaCanvasNodePatch,
+  type MediaWorkbenchModelChoice,
+} from "@pi-desktop/shared";
+import { DEFAULT_VIDEO_DURATION } from "../workbench/presets";
+import { WorkbenchModelPicker, type WorkbenchModelOption } from "../workbench/WorkbenchModelPicker";
 
 type Props = {
   node: MediaCanvasNode;
+  modelOptions: WorkbenchModelOption[];
+  generating: boolean;
+  busy: boolean;
+  cancelReady: boolean;
+  onModelChange: (choice: MediaWorkbenchModelChoice | null) => void;
   onPatch: (patch: MediaCanvasNodePatch) => void;
+  onGenerate: () => void;
+  onCancel: () => void;
   onDelete: () => void;
   onClose: () => void;
 };
 
-export function CanvasInspector({ node, onPatch, onDelete, onClose }: Props) {
+function clampInt(value: string, min: number, max: number, fallback: number): number {
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(min, Math.min(max, parsed));
+}
+
+export function CanvasInspector({
+  node,
+  modelOptions,
+  generating,
+  busy,
+  cancelReady,
+  onModelChange,
+  onPatch,
+  onGenerate,
+  onCancel,
+  onDelete,
+  onClose,
+}: Props) {
   const { t } = useTranslation();
   const output = node.outputs.find((item) => item.id === node.primaryOutputId) ?? node.outputs[0];
   const preview = output?.thumbUrl ?? output?.url;
+  const count = node.params.count ?? 1;
+  const maxCount = node.type === "image" ? MAX_GENERATED_IMAGES : MAX_GENERATED_VIDEOS;
+  const duration = node.params.durationSeconds ?? DEFAULT_VIDEO_DURATION;
   return (
     <aside className="canvas-inspector" aria-label={t("canvas.inspector")}>
       <div className="canvas-inspector-head">
@@ -36,6 +73,11 @@ export function CanvasInspector({ node, onPatch, onDelete, onClose }: Props) {
         </div>
       ) : null}
 
+      <div className="canvas-field">
+        <span>{t("canvas.model")}</span>
+        <WorkbenchModelPicker value={node.model ?? null} options={modelOptions} onChange={onModelChange} />
+      </div>
+
       <label className="canvas-field">
         <span>{t("canvas.prompt")}</span>
         <textarea
@@ -45,6 +87,67 @@ export function CanvasInspector({ node, onPatch, onDelete, onClose }: Props) {
           onChange={(event) => onPatch({ prompt: event.target.value })}
         />
       </label>
+
+      <div className="canvas-params">
+        <label className="canvas-field">
+          <span>{t("canvas.count")}</span>
+          <input
+            type="number"
+            min={1}
+            max={maxCount}
+            value={count}
+            onChange={(event) =>
+              onPatch({
+                params: {
+                  ...node.params,
+                  count: clampInt(event.target.value, 1, maxCount, count),
+                },
+              })
+            }
+          />
+        </label>
+        {node.type === "video" ? (
+          <label className="canvas-field">
+            <span>{t("canvas.duration")}</span>
+            <input
+              type="number"
+              min={1}
+              max={MAX_VIDEO_DURATION_SECONDS}
+              value={duration}
+              onChange={(event) =>
+                onPatch({
+                  params: {
+                    ...node.params,
+                    durationSeconds: clampInt(
+                      event.target.value,
+                      1,
+                      MAX_VIDEO_DURATION_SECONDS,
+                      duration,
+                    ),
+                  },
+                })
+              }
+            />
+          </label>
+        ) : null}
+      </div>
+
+      <div className="canvas-generate-row">
+        <button
+          type="button"
+          className="canvas-primary-button"
+          disabled={generating || busy || !node.prompt.trim()}
+          title={!node.prompt.trim() ? t("canvas.promptRequired") : undefined}
+          onClick={onGenerate}
+        >
+          {generating ? t("canvas.generating") : t("canvas.generate")}
+        </button>
+        {generating ? (
+          <button type="button" className="canvas-ghost-button" disabled={!cancelReady} onClick={onCancel}>
+            {t("canvas.cancelGeneration")}
+          </button>
+        ) : null}
+      </div>
 
       <dl className="canvas-facts">
         <div>

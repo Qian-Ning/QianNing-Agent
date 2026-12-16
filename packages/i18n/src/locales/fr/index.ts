@@ -3970,6 +3970,14 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "newImageNode": "Nouvelle image",
+    "newVideoNode": "Nouvelle vidéo",
+    "generate": "Générer",
+    "generating": "Génération…",
+    "cancelGeneration": "Annuler",
+    "count": "Nombre",
+    "duration": "Durée (s)",
+    "promptRequired": "Écrivez d’abord un prompt",
   },
 
 } satisfies EnglishCatalog;

@@ -8,6 +8,7 @@
 import {
   MEDIA_CANVAS_MAX_ZOOM,
   MEDIA_CANVAS_MIN_ZOOM,
+  applyMediaCanvasOps,
   type MediaCanvasDocument,
   type MediaCanvasEdgeRole,
   type MediaCanvasNode,
@@ -21,10 +22,37 @@ export type CanvasPoint = { x: number; y: number };
 const IMAGE_WIDTH = 320;
 const VIDEO_WIDTH = 360;
 
-export function nodeSizeFor(entry: MediaLibraryEntry): { width: number; height: number } {
-  return entry.capability === "video"
+export function nodeSizeForType(type: "image" | "video"): { width: number; height: number } {
+  return type === "video"
     ? { width: VIDEO_WIDTH, height: Math.round(VIDEO_WIDTH * 0.5625) + 56 }
     : { width: IMAGE_WIDTH, height: IMAGE_WIDTH + 56 };
+}
+
+export function nodeSizeFor(entry: MediaLibraryEntry): { width: number; height: number } {
+  return nodeSizeForType(entry.capability);
+}
+
+export function draftNode(
+  type: "image" | "video",
+  position: CanvasPoint,
+  now: string,
+): MediaCanvasNode {
+  const size = nodeSizeForType(type);
+  return {
+    id: crypto.randomUUID(),
+    type,
+    x: Math.round(position.x),
+    y: Math.round(position.y),
+    width: size.width,
+    height: size.height,
+    prompt: "",
+    model: null,
+    params: {},
+    outputs: [],
+    status: "draft",
+    createdAt: now,
+    updatedAt: now,
+  };
 }
 
 export function outputFromLibrary(entry: MediaLibraryEntry): MediaCanvasOutput {
@@ -130,4 +158,32 @@ export function placementPoint(
     x: center.x - width / 2 + column * 34,
     y: center.y - height / 2 + row * 34,
   };
+}
+/** Mark nodes left running by a closed window as interrupted, so they stop spinning. */
+export function recoverInterruptedNodes(document: MediaCanvasDocument): MediaCanvasDocument | null {
+  const interrupted = document.nodes.filter((node) => node.status === "running");
+  if (!interrupted.length) return null;
+  return applyMediaCanvasOps(
+    document,
+    interrupted.map((node) => ({
+      type: "update_node" as const,
+      id: node.id,
+      patch: {
+        status: "failed" as const,
+        error: { code: "MEDIA_GENERATION_LOST", message: "The app closed before this render finished." },
+      },
+    })),
+  );
+}
+
+export function draftNodeAt(
+  document: MediaCanvasDocument,
+  type: "image" | "video",
+  board: { width: number; height: number },
+  now: string,
+): MediaCanvasNode {
+  const size = nodeSizeForType(type);
+  const center = screenToWorld({ x: board.width / 2, y: board.height / 2 }, document.viewport);
+  const position = placementPoint(document.nodes, center, size.width, size.height);
+  return draftNode(type, position, now);
 }

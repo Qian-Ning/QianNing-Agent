@@ -2,22 +2,31 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { MediaCanvasNodePatch } from "@pi-desktop/shared";
 import { useAppStore } from "../stores/app-store";
-import { IconChevronLeft, IconImage, IconVideo } from "../components/icons";
+import { IconChevronLeft } from "../components/icons";
 import { CanvasBoard } from "../features/canvas/CanvasBoard";
 import { CanvasInspector } from "../features/canvas/CanvasInspector";
+import { CanvasLibraryPanel } from "../features/canvas/CanvasLibraryPanel";
+import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
+import { buildCanvasGenerationRequest, canvasModelOptions } from "../features/canvas/canvas-generation";
 import { fitViewport } from "../features/canvas/canvas-helpers";
+import { useCanvasGeneration } from "../features/canvas/useCanvasGeneration";
 import { useCanvasWorkspace } from "../features/canvas/useCanvasWorkspace";
 
 export function CanvasPage() {
   const { t } = useTranslation();
   const setPage = useAppStore((state) => state.setPage);
+  const providers = useAppStore((state) => state.providers);
+  const activeSessionId = useAppStore((state) => state.activeSessionId) ?? "";
   const workspace = useCanvasWorkspace();
+  const generation = useCanvasGeneration({
+    applyOps: workspace.applyOps,
+    refreshLibrary: workspace.refreshLibrary,
+  });
   const [titleDraft, setTitleDraft] = useState("");
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const [newTitle, setNewTitle] = useState("");
   const [boardSize, setBoardSize] = useState({ width: 1200, height: 800 });
-  const [query, setQuery] = useState("");
   const document = workspace.document;
+
   useEffect(() => {
     setTitleDraft(document?.title ?? "");
     setSelectedNodeId(null);
@@ -27,13 +36,11 @@ export function CanvasPage() {
     () => document?.nodes.find((node) => node.id === selectedNodeId) ?? null,
     [document, selectedNodeId],
   );
-  const entries = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    if (!needle) return workspace.library;
-    return workspace.library.filter((entry) =>
-      `${entry.prompt ?? ""} ${entry.modelId ?? ""}`.toLowerCase().includes(needle),
-    );
-  }, [query, workspace.library]);
+  const modelOptions = useMemo(
+    () =>
+      selectedNode ? canvasModelOptions(providers, selectedNode.type, selectedNode.model ?? null) : [],
+    [providers, selectedNode],
+  );
 
   const commitTitle = () => {
     if (!document) return;
@@ -45,12 +52,6 @@ export function CanvasPage() {
     workspace.applyOps([{ type: "set_title", title: next }]);
   };
 
-  const create = async () => {
-    const title = newTitle.trim() || t("canvas.untitled");
-    await workspace.createCanvas(title);
-    setNewTitle("");
-  };
-
   const addEntry = (entryId: string) => {
     const entry = workspace.library.find((item) => item.id === entryId);
     if (!entry) return;
@@ -58,9 +59,16 @@ export function CanvasPage() {
     if (nodeId) setSelectedNodeId(nodeId);
   };
 
+  const createDraft = (type: "image" | "video") => {
+    const nodeId = workspace.addDraftNode(type, boardSize);
+    if (nodeId) setSelectedNodeId(nodeId);
+  };
+
   const fit = () => {
     if (!document) return;
-    workspace.applyOps([{ type: "set_viewport", viewport: fitViewport(document.nodes, boardSize.width, boardSize.height) }]);
+    workspace.applyOps([
+      { type: "set_viewport", viewport: fitViewport(document.nodes, boardSize.width, boardSize.height) },
+    ]);
   };
 
   const zoomBy = (factor: number) => {
@@ -76,6 +84,16 @@ export function CanvasPage() {
     ]);
   };
 
+  const generate = () => {
+    if (!document || !selectedNode) return;
+    const plan = buildCanvasGenerationRequest(document, selectedNode, activeSessionId);
+    if (!plan.request) {
+      workspace.setError(t("canvas.promptRequired"));
+      return;
+    }
+    void generation.start(selectedNode.id, plan.request);
+  };
+
   if (workspace.loading) {
     return (
       <div className="canvas-page">
@@ -86,70 +104,15 @@ export function CanvasPage() {
 
   if (!document) {
     return (
-      <div className="canvas-page canvas-projects-page">
-        <header className="canvas-projects-head">
-          <div>
-            <h1>{t("canvas.title")}</h1>
-            <p>{t("canvas.subtitle")}</p>
-          </div>
-          <button type="button" className="canvas-ghost-button" onClick={() => setPage("workbench")}>
-            {t("canvas.openWorkbench")}
-          </button>
-        </header>
-
-        {workspace.error ? (
-          <p className="canvas-error">
-            <span>{workspace.error}</span>
-            <button type="button" onClick={() => workspace.setError(null)}>
-              {t("canvas.dismiss")}
-            </button>
-          </p>
-        ) : null}
-
-        <div className="canvas-create-row">
-          <input
-            value={newTitle}
-            placeholder={t("canvas.namePlaceholder")}
-            maxLength={200}
-            onChange={(event) => setNewTitle(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") void create();
-            }}
-          />
-          <button type="button" className="canvas-primary-button" onClick={() => void create()}>
-            {t("canvas.newCanvas")}
-          </button>
-        </div>
-
-        {workspace.canvases.length ? (
-          <div className="canvas-projects-grid">
-            {workspace.canvases.map((canvas) => (
-              <article key={canvas.id} className="canvas-project-card">
-                <button type="button" className="canvas-project-open" onClick={() => void workspace.openCanvas(canvas.id)}>
-                  <strong>{canvas.title}</strong>
-                  <span>{t("canvas.nodeCount", { count: canvas.nodeCount })}</span>
-                  <time dateTime={canvas.updatedAt}>{new Date(canvas.updatedAt).toLocaleString()}</time>
-                </button>
-                <button
-                  type="button"
-                  className="canvas-project-delete"
-                  aria-label={t("canvas.delete")}
-                  onClick={() => {
-                    if (window.confirm(t("canvas.deleteConfirm"))) void workspace.deleteCanvas(canvas.id);
-                  }}
-                >
-                  ×
-                </button>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="canvas-projects-empty">
-            <strong>{t("canvas.emptyProjects")}</strong>
-            <span>{t("canvas.emptyProjectsHint")}</span>
-          </div>
-        )}
-      </div>
+      <CanvasProjectsView
+        canvases={workspace.canvases}
+        error={workspace.error}
+        onDismissError={() => workspace.setError(null)}
+        onCreate={(title) => void workspace.createCanvas(title)}
+        onOpen={(id) => void workspace.openCanvas(id)}
+        onDelete={(id) => void workspace.deleteCanvas(id)}
+        onOpenWorkbench={() => setPage("workbench")}
+      />
     );
   }
 
@@ -176,8 +139,11 @@ export function CanvasPage() {
           </span>
         </div>
         <div className="canvas-topbar-right">
-          <button type="button" className="canvas-ghost-button" onClick={() => void workspace.closeCanvas()}>
-            {t("canvas.projects")}
+          <button type="button" className="canvas-ghost-button" onClick={() => createDraft("image")}>
+            {t("canvas.newImageNode")}
+          </button>
+          <button type="button" className="canvas-ghost-button" onClick={() => createDraft("video")}>
+            {t("canvas.newVideoNode")}
           </button>
           <button type="button" className="canvas-ghost-button" onClick={fit}>
             {t("canvas.fit")}
@@ -208,68 +174,15 @@ export function CanvasPage() {
       ) : null}
 
       <div className="canvas-workspace">
-        <aside className="canvas-library" aria-label={t("canvas.library")}>
-          <div className="canvas-library-head">
-            <h2>{t("canvas.library")}</h2>
-            <span>{t("canvas.libraryCount", { count: workspace.library.length })}</span>
-          </div>
-          <input
-            className="canvas-search"
-            value={query}
-            placeholder={t("canvas.searchLibrary")}
-            onChange={(event) => setQuery(event.target.value)}
-          />
-          {entries.length ? (
-            <div className="canvas-library-list">
-              {entries.map((entry) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  className="canvas-library-item"
-                  draggable
-                  onDragStart={(event) => {
-                    event.dataTransfer.setData("application/x-pi-media-library", entry.id);
-                    event.dataTransfer.effectAllowed = "copy";
-                  }}
-                  onClick={() => addEntry(entry.id)}
-                  title={t("canvas.addToCanvas")}
-                >
-                  <span className="canvas-library-thumb">
-                    {entry.thumbUrl || entry.url ? (
-                      <img src={entry.thumbUrl ?? entry.url} alt="" draggable={false} />
-                    ) : entry.capability === "video" ? (
-                      <IconVideo size={20} aria-hidden />
-                    ) : (
-                      <IconImage size={20} aria-hidden />
-                    )}
-                  </span>
-                  <span className="canvas-library-meta">
-                    <span>
-                      {entry.capability === "image" ? t("canvas.kindImage") : t("canvas.kindVideo")}
-                      {entry.modelId ? ` · ${entry.modelId}` : ""}
-                    </span>
-                    <small>{entry.prompt?.trim() || t("canvas.noPrompt")}</small>
-                  </span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p className="canvas-library-empty">{t("canvas.libraryEmpty")}</p>
-          )}
-          <p className="canvas-library-hint">{t("canvas.libraryHint")}</p>
-        </aside>
+        <CanvasLibraryPanel library={workspace.library} onAdd={addEntry} />
 
         <div className="canvas-stage">
           <CanvasBoard
             document={document}
             selectedNodeId={selectedNodeId}
             onSelectNode={setSelectedNodeId}
-            onMoveNode={(id, x, y) =>
-              workspace.applyOps([{ type: "move_node", id, x, y }])
-            }
-            onViewportChange={(viewport) =>
-              workspace.applyOps([{ type: "set_viewport", viewport }])
-            }
+            onMoveNode={(id, x, y) => workspace.applyOps([{ type: "move_node", id, x, y }])}
+            onViewportChange={(viewport) => workspace.applyOps([{ type: "set_viewport", viewport }])}
             onConnect={workspace.connectNodes}
             onDropLibrary={(entryId, point) => {
               const entry = workspace.library.find((item) => item.id === entryId);
@@ -293,9 +206,20 @@ export function CanvasPage() {
         {selectedNode ? (
           <CanvasInspector
             node={selectedNode}
+            modelOptions={modelOptions}
+            generating={generation.active?.nodeId === selectedNode.id}
+            busy={Boolean(generation.active)}
+            cancelReady={Boolean(generation.active?.generationId)}
+            onModelChange={(model) =>
+              workspace.applyOps([
+                { type: "update_node", id: selectedNode.id, patch: { model } },
+              ])
+            }
             onPatch={(patch: MediaCanvasNodePatch) =>
               workspace.applyOps([{ type: "update_node", id: selectedNode.id, patch }])
             }
+            onGenerate={generate}
+            onCancel={() => void generation.cancel()}
             onDelete={() => {
               workspace.applyOps([{ type: "remove_node", id: selectedNode.id }]);
               setSelectedNodeId(null);
