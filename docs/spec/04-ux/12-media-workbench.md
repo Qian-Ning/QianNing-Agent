@@ -103,3 +103,14 @@ A successful run **keeps** the draft: the workbench is an iterative surface and 
 | Draft restored | on open, the last prompt and parameters for each capability are back in place, silently |
 
 All copy is translated in the nine shipped locales and the page uses design-system tokens only; hover styles are gated behind `(hover: hover) and (pointer: fine)` like the rest of the renderer.
+
+## Media canvas
+
+The sidebar footer also exposes **Canvas** (`canvas`, icon `IconCanvas`). It is a separate page while the canvas surface is being built: **Workbench** stays available for generation, and the canvas currently arranges results that are already in the media library.
+
+- The canvas list supports create, open, delete, and rename (the title field in the editor). Deleting a canvas removes only its saved document; library files are never touched.
+- The editor is an infinite board with pan, wheel zoom, fit-to-nodes, and a dot grid. A node is a library render reference; no binary data is stored in the canvas document.
+- The library drawer lists succeeded renders, searchable by prompt or model. Clicking an entry adds it at the viewport centre; dragging it onto the board drops it at the pointer.
+- Nodes can be selected and moved. The inspector edits the node prompt and can remove the node.
+- Output ports connect to input ports: image→image creates a `reference` edge; image→video uses `first-frame` first and `last-frame` second. Invalid edges are rejected by the shared document model.
+- Edits are saved through `mediaCanvas.save` with a 700 ms debounce. A revision conflict shows a banner with **Reload** and **Overwrite** instead of silently replacing another window's canvas.

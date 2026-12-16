@@ -1,0 +1,106 @@
+/**
+ * The canvas helper layer: library entry to node conversion, edge role
+ * inference, and viewport fitting. Loaded through the same Vite SSR harness as
+ * the transcript tests so the assertions read the real TypeScript module.
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import { createServer } from "vite";
+import { fileURLToPath } from "node:url";
+import { createMediaCanvasDocument } from "@pi-desktop/shared";
+
+const entry = {
+  id: "lib-1",
+  capability: "image",
+  path: "C:/data/library/image/one.png",
+  url: "media-asset://library/image/one.png",
+  thumbUrl: "media-asset://library/image/thumbs/one.png",
+  status: "succeeded",
+  prompt: "a quiet room",
+  providerId: "provider-1",
+  modelId: "image-model",
+  size: "1024x1024",
+  createdAt: "2026-12-15T00:00:00.000Z",
+};
+
+test("library entries become image or video nodes with library references", async () => {
+  const server = await createServer({
+    root: fileURLToPath(new URL("..", import.meta.url)),
+    configFile: false,
+    server: { middlewareMode: true, hmr: false, ws: false },
+    esbuild: { jsx: "automatic" },
+    appType: "custom",
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { nodeFromLibrary, nodeSizeFor, placementPoint } = await server.ssrLoadModule(
+      "/src/features/canvas/canvas-helpers.ts",
+    );
+    const node = nodeFromLibrary(entry, { x: 10.4, y: 20.6 }, "2026-12-15T00:00:00.000Z");
+    assert.equal(node.type, "image");
+    assert.equal(node.x, 10);
+    assert.equal(node.y, 21);
+    assert.equal(node.prompt, "a quiet room");
+    assert.deepEqual(node.model, { providerId: "provider-1", modelId: "image-model" });
+    assert.equal(node.outputs.length, 1);
+    assert.equal(node.outputs[0].libraryId, "lib-1");
+    assert.equal(node.outputs[0].thumbUrl, entry.thumbUrl);
+    assert.equal(node.primaryOutputId, node.outputs[0].id);
+    assert.equal(node.status, "succeeded");
+
+    const video = nodeFromLibrary(
+      { ...entry, id: "lib-2", capability: "video", thumbUrl: undefined, url: "media-asset://library/video/two.mp4" },
+      { x: 0, y: 0 },
+      "2026-12-15T00:00:00.000Z",
+    );
+    assert.equal(video.type, "video");
+    assert.equal(video.outputs[0].url, "media-asset://library/video/two.mp4");
+    assert.equal(nodeSizeFor(entry).width, 320);
+    assert.ok(nodeSizeFor({ ...entry, capability: "video" }).height > 200);
+    const placed = placementPoint([node], { x: 500, y: 400 }, 320, 376);
+    assert.equal(placed.x, 500 - 160 + 34);
+    assert.equal(placed.y, 400 - 188);
+  } finally {
+    await server.close();
+  }
+});
+
+test("edge roles infer image references and video frame order", async () => {
+  const server = await createServer({
+    root: fileURLToPath(new URL("..", import.meta.url)),
+    configFile: false,
+    server: { middlewareMode: true, hmr: false, ws: false },
+    esbuild: { jsx: "automatic" },
+    appType: "custom",
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { edgeRoleFor, fitViewport, nodeFromLibrary, screenToWorld } = await server.ssrLoadModule(
+      "/src/features/canvas/canvas-helpers.ts",
+    );
+    const document = createMediaCanvasDocument({
+      id: "canvas-1",
+      title: "Board",
+      now: "2026-12-15T00:00:00.000Z",
+    });
+    document.nodes = [
+      { ...nodeFromLibrary(entry, { x: 0, y: 0 }, "2026-12-15T00:00:00.000Z"), id: "img-a" },
+      { ...nodeFromLibrary(entry, { x: 400, y: 0 }, "2026-12-15T00:00:00.000Z"), id: "img-b" },
+      { ...nodeFromLibrary({ ...entry, id: "lib-3", capability: "video" }, { x: 800, y: 0 }, "2026-12-15T00:00:00.000Z"), id: "clip" },
+    ];
+    assert.equal(edgeRoleFor(document, "img-a", "img-b"), "reference");
+    assert.equal(edgeRoleFor(document, "img-a", "clip"), "first-frame");
+    document.edges.push({ id: "edge-1", from: "img-a", to: "clip", role: "first-frame" });
+    assert.equal(edgeRoleFor(document, "img-b", "clip"), "last-frame");
+    assert.equal(edgeRoleFor(document, "clip", "img-a"), null);
+    assert.equal(edgeRoleFor(document, "img-a", "img-a"), null);
+
+    const viewport = fitViewport(document.nodes, 1000, 700);
+    assert.ok(viewport.k > 0 && viewport.k <= 1.2);
+    const world = screenToWorld({ x: 500, y: 350 }, viewport);
+    assert.ok(world.x > 0 && world.x < 1000);
+    assert.deepEqual(screenToWorld({ x: 10, y: 20 }, { x: 10, y: 20, k: 2 }), { x: 0, y: 0 });
+  } finally {
+    await server.close();
+  }
+});

@@ -20,6 +20,7 @@ import { WindowControls } from "../../components/WindowControls";
 import { WorkPanel } from "../../components/workpanel/WorkPanel";
 import { useCopyTex } from "../../hooks/use-copy-tex";
 import { useAppStore } from "../../stores/app-store";
+import type { AppState } from "../../stores/app-state";
 import { api } from "../../lib/api";
 import { PortalVisibilityProvider } from "../../lib/portal-visibility";
 import { CollapsedTitlebarActions, RoutePending } from "./chrome";
@@ -34,6 +35,11 @@ const SettingsPage = lazy(() =>
 const WorkbenchPage = lazy(() =>
   import("../../pages/WorkbenchPage").then((module) => ({
     default: module.WorkbenchPage,
+  })),
+);
+const CanvasPage = lazy(() =>
+  import("../../pages/CanvasPage").then((module) => ({
+    default: module.CanvasPage,
   })),
 );
 const ScheduledPage = lazy(() =>
@@ -56,6 +62,41 @@ const ConnectionsPage = lazy(() =>
     default: module.ConnectionsPage,
   })),
 );
+
+
+function AppRoute({ page }: { page: AppState["page"] }) {
+  return (
+    <Suspense fallback={<RoutePending />}>
+      {page === "canvas" ? (
+        <div className="route-surface route-page">
+          <CanvasPage />
+        </div>
+      ) : page === "workbench" ? (
+        <div className="route-surface route-page">
+          <WorkbenchPage />
+        </div>
+      ) : page === "scheduled" ? (
+        <div className="route-surface route-page">
+          <ScheduledPage />
+        </div>
+      ) : page === "plugins" ? (
+        <div className="route-surface route-page">
+          <PluginsPage />
+        </div>
+      ) : page === "skins" ? (
+        <div className="route-surface route-page">
+          <SkinCenterPage />
+        </div>
+      ) : page === "connections" ? (
+        <div className="route-surface route-page">
+          <ConnectionsPage />
+        </div>
+      ) : (
+        <ChatSurface visible={page === "chat"} />
+      )}
+    </Suspense>
+  );
+}
 
 export function AppShell() {
   const {
@@ -358,31 +399,7 @@ export function AppShell() {
                   </div>
                 )}
 
-                <Suspense fallback={<RoutePending />}>
-                  {page === "workbench" ? (
-                    <div className="route-surface route-page">
-                      <WorkbenchPage />
-                    </div>
-                  ) : page === "scheduled" ? (
-                    <div className="route-surface route-page">
-                      <ScheduledPage />
-                    </div>
-                  ) : page === "plugins" ? (
-                    <div className="route-surface route-page">
-                      <PluginsPage />
-                    </div>
-                  ) : page === "skins" ? (
-                    <div className="route-surface route-page">
-                      <SkinCenterPage />
-                    </div>
-                  ) : page === "connections" ? (
-                    <div className="route-surface route-page">
-                      <ConnectionsPage />
-                    </div>
-                  ) : (
-                    <ChatSurface visible={page === "chat"} />
-                  )}
-                </Suspense>
+                <AppRoute page={page} />
               </section>
             )}
 

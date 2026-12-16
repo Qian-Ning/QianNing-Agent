@@ -13,6 +13,7 @@ import type { SessionMeta } from "../lib/sidebar-preferences";
 import {
   IconAt,
   IconClock,
+  IconCanvas,
   IconNewSession,
   IconSearch,
   IconServer,
@@ -22,6 +23,7 @@ import {
 
 /** Navigable pages surfaced by the global search alongside sessions. */
 const PAGE_ENTRIES = [
+  { page: "canvas", labelKey: "canvas.title", icon: IconCanvas },
   { page: "scheduled", labelKey: "scheduled.title", icon: IconClock },
   { page: "plugins", labelKey: "nav.plugins", icon: IconAt },
   { page: "connections", labelKey: "connections.title", icon: IconServer },
