@@ -64,6 +64,7 @@ export * from "./generation-models.js";
 export * from "./generation-capability.js";
 export * from "./media-workbench-files.js";
 export * from "./media-workbench.js";
+export * from "./media-canvas.js";
 export * from "./font-size.js";
 export * from "./chat-content-width.js";
 export * from "./racp.js";
