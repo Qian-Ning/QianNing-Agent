@@ -3965,6 +3965,14 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "newImageNode": "新建图片",
+    "newVideoNode": "新建视频",
+    "generate": "生成",
+    "generating": "生成中…",
+    "cancelGeneration": "取消",
+    "count": "数量",
+    "duration": "时长（秒）",
+    "promptRequired": "请先填写提示词",
   },
 
 } satisfies EnglishCatalog;

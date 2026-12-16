@@ -1,0 +1,158 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type {
+  MediaCanvasDocument,
+  MediaCanvasNodeStatus,
+  MediaCanvasOp,
+  MediaCanvasOutput,
+  MediaLibraryEntry,
+  MediaWorkbenchItemResult,
+  MediaWorkbenchRequest,
+} from "@pi-desktop/shared";
+import { useAppStore } from "../../stores/app-store";
+import { api } from "../../lib/api";
+
+type ActiveGeneration = { nodeId: string; generationId: string; sessionId: string };
+
+function nodeStatusFor(results: readonly MediaWorkbenchItemResult[]): MediaCanvasNodeStatus {
+  const succeeded = results.filter((item) => item.status === "succeeded").length;
+  if (succeeded > 0) return succeeded === results.length ? "succeeded" : "partial";
+  return results.length > 0 && results.every((item) => item.status === "cancelled")
+    ? "cancelled"
+    : "failed";
+}
+
+function outputsFor(
+  results: readonly MediaWorkbenchItemResult[],
+  generationId: string,
+  entries: readonly MediaLibraryEntry[],
+): MediaCanvasOutput[] {
+  const byPath = new Map(
+    entries
+      .filter((entry): entry is MediaLibraryEntry & { path: string } => Boolean(entry.path))
+      .map((entry) => [entry.path, entry]),
+  );
+  return results.map((item, index) => {
+    const entry = item.path ? byPath.get(item.path) : undefined;
+    const thumbUrl = ("thumbUrl" in item ? item.thumbUrl : undefined) ?? entry?.thumbUrl;
+    return {
+      id: `out-${generationId}-${index}`,
+      ...(entry ? { libraryId: entry.id } : {}),
+      status: item.status,
+      ...(item.path ? { path: item.path } : {}),
+      ...(item.url ? { url: item.url } : {}),
+      ...(thumbUrl ? { thumbUrl } : {}),
+      ...(item.errorCode ? { errorCode: item.errorCode } : {}),
+    };
+  });
+}
+
+/**
+ * Runs one canvas node at a time through the workbench service.
+ *
+ * Progress events arrive under the main process's generation id, which the
+ * renderer only learns from the first event. Holding the active node in a ref
+ * lets that first event bind to the node that started the request; cancel is
+ * available once the id is known.
+ */
+export function useCanvasGeneration({
+  applyOps,
+  refreshLibrary,
+}: {
+  applyOps: (ops: readonly MediaCanvasOp[]) => MediaCanvasDocument | null;
+  refreshLibrary: () => Promise<MediaLibraryEntry[]>;
+}) {
+  const sessionId = useAppStore((state) => state.activeSessionId) ?? "";
+  const [active, setActive] = useState<ActiveGeneration | null>(null);
+  const activeRef = useRef<ActiveGeneration | null>(null);
+
+  useEffect(
+    () =>
+      api.onWorkbenchProgress((event) => {
+        const current = activeRef.current;
+        if (!current || event.sessionId !== current.sessionId) return;
+        if (current.generationId && event.generationId !== current.generationId) return;
+        if (!current.generationId) {
+          current.generationId = event.generationId;
+          activeRef.current = { ...current };
+          setActive({ ...current });
+          applyOps([
+            { type: "update_node", id: current.nodeId, patch: { generationId: event.generationId } },
+          ]);
+        }
+      }),
+    [applyOps, sessionId],
+  );
+
+  const start = useCallback(
+    async (nodeId: string, request: MediaWorkbenchRequest) => {
+      if (activeRef.current) return false;
+      const token: ActiveGeneration = { nodeId, generationId: "", sessionId: request.sessionId };
+      activeRef.current = token;
+      setActive(token);
+      applyOps([
+        {
+          type: "set_outputs",
+          id: nodeId,
+          outputs: [],
+          status: "running",
+        },
+      ]);
+      try {
+        const result = await api.workbenchGenerate(request);
+        if (activeRef.current?.nodeId !== nodeId) return false;
+        const entries = await refreshLibrary().catch(() => []);
+        const outputs = outputsFor(result.results, result.generationId, entries);
+        const status = nodeStatusFor(result.results);
+        const primary = outputs.find((output) => output.status === "succeeded")?.id;
+        const error = result.errorCode
+          ? {
+              code: result.errorCode,
+              ...(result.message ? { message: result.message } : {}),
+            }
+          : undefined;
+        applyOps([
+          {
+            type: "set_outputs",
+            id: nodeId,
+            outputs,
+            status,
+            ...(primary ? { primaryOutputId: primary } : {}),
+            generationId: result.generationId,
+            ...(error ? { error } : {}),
+          },
+        ]);
+        return status === "succeeded" || status === "partial";
+      } catch (error) {
+        if (activeRef.current?.nodeId === nodeId) {
+          applyOps([
+            {
+              type: "set_outputs",
+              id: nodeId,
+              outputs: [],
+              status: "failed",
+              error: {
+                code: "MEDIA_FAILED",
+                message: error instanceof Error ? error.message : String(error),
+              },
+            },
+          ]);
+        }
+        return false;
+      } finally {
+        if (activeRef.current?.nodeId === nodeId) {
+          activeRef.current = null;
+          setActive(null);
+        }
+      }
+    },
+    [applyOps, refreshLibrary],
+  );
+
+  const cancel = useCallback(async () => {
+    const generationId = activeRef.current?.generationId;
+    if (generationId) await api.workbenchCancel(generationId);
+  }, []);
+
+  return { active, start, cancel };
+}
+

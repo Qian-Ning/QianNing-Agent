@@ -3933,6 +3933,14 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "newImageNode": "Nova imagem",
+    "newVideoNode": "Novo vídeo",
+    "generate": "Gerar",
+    "generating": "Gerando…",
+    "cancelGeneration": "Cancelar",
+    "count": "Quantidade",
+    "duration": "Duração (s)",
+    "promptRequired": "Escreva um prompt primeiro",
   },
 
 } satisfies EnglishCatalog;

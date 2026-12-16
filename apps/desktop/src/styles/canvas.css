@@ -746,6 +746,47 @@
   }
 }
 
+
+.canvas-params {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.canvas-field input {
+  height: var(--ds-field-height);
+  padding: 0 10px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--ds-field-inset-bg);
+  color: var(--ds-text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.canvas-field input:focus-visible {
+  outline: 0;
+  border-color: var(--ds-accent);
+  background: var(--ds-field-inset-focus-bg);
+}
+
+.canvas-generate-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.canvas-generate-row button {
+  flex: 1;
+  height: var(--ds-field-height);
+}
+
+.canvas-primary-button:disabled,
+.canvas-ghost-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .canvas-primary-button:hover {
     background: var(--ds-accent-hover);

@@ -3970,6 +3970,14 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "newImageNode": "Neues Bild",
+    "newVideoNode": "Neues Video",
+    "generate": "Generieren",
+    "generating": "Generiere…",
+    "cancelGeneration": "Abbrechen",
+    "count": "Anzahl",
+    "duration": "Dauer (s)",
+    "promptRequired": "Zuerst einen Prompt schreiben",
   },
 
 } satisfies EnglishCatalog;

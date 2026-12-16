@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from "react";
 import {
   applyMediaCanvasOps,
   isMediaCanvasDocument,
@@ -9,7 +9,7 @@ import {
 } from "@pi-desktop/shared";
 import type { MediaLibraryEntry } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
-import { edgeRoleFor, nodeFromLibrary, nodeSizeFor, placementPoint, screenToWorld } from "./canvas-helpers";
+import { draftNodeAt, edgeRoleFor, nodeFromLibrary, nodeSizeFor, placementPoint, recoverInterruptedNodes, screenToWorld } from "./canvas-helpers";
 
 type BoardSize = { width: number; height: number };
 
@@ -24,6 +24,40 @@ function messageOf(error: unknown): string {
  * the returned revision back into local state so a later edit never reuses a
  * stale baseRevision.
  */
+function useCanvasBootstrap({
+  setCanvases,
+  setLibrary,
+  setError,
+  setLoading,
+  clearSaveTimer,
+}: {
+  setCanvases: Dispatch<SetStateAction<MediaCanvasSummary[]>>;
+  setLibrary: Dispatch<SetStateAction<MediaLibraryEntry[]>>;
+  setError: Dispatch<SetStateAction<string | null>>;
+  setLoading: Dispatch<SetStateAction<boolean>>;
+  clearSaveTimer: () => void;
+}) {
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      try {
+        const [listed, media] = await Promise.all([api.listMediaCanvases(), api.workbenchLibrary()]);
+        if (!alive) return;
+        setCanvases(listed.canvases);
+        setLibrary(media.entries.filter((entry) => entry.status === "succeeded"));
+      } catch (caught) {
+        if (alive) setError(messageOf(caught));
+      } finally {
+        if (alive) setLoading(false);
+      }
+    })();
+    return () => {
+      alive = false;
+      clearSaveTimer();
+    };
+  }, [clearSaveTimer, setCanvases, setError, setLibrary, setLoading]);
+}
+
 export function useCanvasWorkspace() {
   const [canvases, setCanvases] = useState<MediaCanvasSummary[]>([]);
   const [library, setLibrary] = useState<MediaLibraryEntry[]>([]);
@@ -51,6 +85,13 @@ export function useCanvasWorkspace() {
       window.clearTimeout(saveTimer.current);
       saveTimer.current = null;
     }
+  }, []);
+
+  const refreshLibrary = useCallback(async () => {
+    const result = await api.workbenchLibrary();
+    const entries = result.entries.filter((entry) => entry.status === "succeeded");
+    setLibrary(entries);
+    return entries;
   }, []);
 
   const flush = useCallback(async () => {
@@ -103,26 +144,7 @@ export function useCanvasWorkspace() {
 
   flushRef.current = flush;
 
-  useEffect(() => {
-    let alive = true;
-    void (async () => {
-      try {
-        const [listed, media] = await Promise.all([api.listMediaCanvases(), api.workbenchLibrary()]);
-        if (!alive) return;
-        setCanvases(listed.canvases);
-        setLibrary(media.entries.filter((entry) => entry.status === "succeeded"));
-      } catch (caught) {
-        if (alive) setError(messageOf(caught));
-      } finally {
-        if (alive) setLoading(false);
-      }
-    })();
-    return () => {
-      alive = false;
-      if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
-    };
-  }, []);
-
+  useCanvasBootstrap({ setCanvases, setLibrary, setError, setLoading, clearSaveTimer });
   const schedule = useCallback(() => {
     clearSaveTimer();
     saveTimer.current = window.setTimeout(() => void flushRef.current(), 700);
@@ -184,6 +206,17 @@ export function useCanvasWorkspace() {
     [applyOps],
   );
 
+  const addDraftNode = useCallback(
+    (type: "image" | "video", board: BoardSize): string | null => {
+      const current = documentRef.current;
+      if (!current) return null;
+      const node = draftNodeAt(current, type, board, new Date().toISOString());
+      const next = applyOps([{ type: "add_node", node }]);
+      return next ? node.id : null;
+    },
+    [applyOps],
+  );
+
   const connectNodes = useCallback(
     (fromId: string, toId: string): boolean => {
       const current = documentRef.current;
@@ -236,12 +269,17 @@ export function useCanvasWorkspace() {
         savedChangesRef.current = 0;
         setConflict(null);
         setError(null);
-        setDocument(result.canvas);
+        const recovered = recoverInterruptedNodes(result.canvas);
+        setDocument(recovered ?? result.canvas);
+        if (recovered) {
+          changesRef.current = 1;
+          schedule();
+        }
       } catch (caught) {
         setError(messageOf(caught));
       }
     },
-    [clearSaveTimer, setDocument],
+    [clearSaveTimer, schedule, setDocument],
   );
 
   const closeCanvas = useCallback(async () => {
@@ -308,6 +346,8 @@ export function useCanvasWorkspace() {
     applyOps,
     addLibraryEntry,
     addLibraryEntryAt,
+    addDraftNode,
+    refreshLibrary,
     connectNodes,
     createCanvas,
     openCanvas,

@@ -4010,6 +4010,14 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "dismiss": "닫기",
     "connectInput": "입력 포트",
     "connectOutput": "출력 포트",
+    "newImageNode": "새 이미지",
+    "newVideoNode": "새 영상",
+    "generate": "생성",
+    "generating": "생성 중…",
+    "cancelGeneration": "취소",
+    "count": "개수",
+    "duration": "길이(초)",
+    "promptRequired": "먼저 프롬프트를 입력하세요",
   },
 
 } satisfies EnglishCatalog;

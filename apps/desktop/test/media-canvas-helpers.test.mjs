@@ -104,3 +104,101 @@ test("edge roles infer image references and video frame order", async () => {
     await server.close();
   }
 });
+
+test("canvas nodes become the same workbench request as the generation page", async () => {
+  const server = await createServer({
+    root: fileURLToPath(new URL("..", import.meta.url)),
+    configFile: false,
+    server: { middlewareMode: true, hmr: false, ws: false },
+    esbuild: { jsx: "automatic" },
+    appType: "custom",
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { buildCanvasGenerationRequest, canvasModelOptions } = await server.ssrLoadModule(
+      "/src/features/canvas/canvas-generation.ts",
+    );
+    const { draftNode, nodeFromLibrary, recoverInterruptedNodes } = await server.ssrLoadModule(
+      "/src/features/canvas/canvas-helpers.ts",
+    );
+    const document = createMediaCanvasDocument({
+      id: "canvas-2",
+      title: "Generate",
+      now: "2026-12-15T00:00:00.000Z",
+    });
+    const source = nodeFromLibrary(entry, { x: 0, y: 0 }, "2026-12-15T00:00:00.000Z");
+    source.id = "source";
+    const target = draftNode("image", { x: 400, y: 0 }, "2026-12-15T00:00:00.000Z");
+    target.id = "target";
+    target.prompt = "  a quiet room, morning light  ";
+    target.params = { count: 2, size: "1024x1024" };
+    document.nodes = [source, target];
+    document.edges = [{ id: "e1", from: "source", to: "target", role: "reference" }];
+
+    const imagePlan = buildCanvasGenerationRequest(document, target, "session-1");
+    assert.equal(imagePlan.error, undefined);
+    assert.equal(imagePlan.request.capability, "image");
+    assert.equal(imagePlan.request.sessionId, "session-1");
+    assert.deepEqual(imagePlan.request.input, {
+      items: [
+        {
+          prompt: "a quiet room, morning light",
+          count: 2,
+          size: "1024x1024",
+          images: [entry.path],
+        },
+      ],
+    });
+
+    const first = { ...source, id: "first" };
+    const last = { ...source, id: "last" };
+    const clip = draftNode("video", { x: 800, y: 0 }, "2026-12-15T00:00:00.000Z");
+    clip.id = "clip";
+    clip.prompt = "the same room at night";
+    clip.params = { count: 1, durationSeconds: 5 };
+    document.nodes = [first, last, clip];
+    document.edges = [
+      { id: "e1", from: "first", to: "clip", role: "first-frame" },
+      { id: "e2", from: "last", to: "clip", role: "last-frame" },
+    ];
+    const videoPlan = buildCanvasGenerationRequest(document, clip, "");
+    assert.deepEqual(videoPlan.request.input, {
+      items: [
+        {
+          prompt: "the same room at night",
+          count: 1,
+          durationSeconds: 5,
+          image: entry.path,
+          lastFrame: entry.path,
+        },
+      ],
+    });
+
+    clip.prompt = "   ";
+    assert.equal(buildCanvasGenerationRequest(document, clip, "").error, "MEDIA_CANVAS_PROMPT_REQUIRED");
+
+    const providers = [
+      {
+        id: "p1",
+        name: "Provider",
+        enabled: true,
+        authKind: "api_key",
+        hasSecret: true,
+        models: [{ id: "image-model" }, { id: "video-model" }],
+      },
+    ];
+    const options = canvasModelOptions(providers, "image", null);
+    assert.deepEqual(options.map((option) => option.modelId), ["image-model"]);
+
+    const stuck = draftNode("image", { x: 0, y: 0 }, "2026-12-15T00:00:00.000Z");
+    stuck.id = "stuck";
+    stuck.status = "running";
+    document.nodes = [stuck];
+    document.edges = [];
+    const recovered = recoverInterruptedNodes(document);
+    assert.equal(recovered.nodes[0].status, "failed");
+    assert.equal(recovered.nodes[0].error.code, "MEDIA_GENERATION_LOST");
+  } finally {
+    await server.close();
+  }
+});

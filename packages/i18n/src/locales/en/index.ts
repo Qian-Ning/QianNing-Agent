@@ -4016,6 +4016,14 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "dismiss": "Dismiss",
     "connectInput": "Input port",
     "connectOutput": "Output port",
+    "newImageNode": "New image",
+    "newVideoNode": "New video",
+    "generate": "Generate",
+    "generating": "Generating…",
+    "cancelGeneration": "Cancel",
+    "count": "Count",
+    "duration": "Duration (s)",
+    "promptRequired": "Write a prompt first",
   },
 
 } as const;
