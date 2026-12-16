@@ -64,40 +64,6 @@ const ConnectionsPage = lazy(() =>
 );
 
 
-function AppRoute({ page }: { page: AppState["page"] }) {
-  return (
-    <Suspense fallback={<RoutePending />}>
-      {page === "canvas" ? (
-        <div className="route-surface route-page">
-          <CanvasPage />
-        </div>
-      ) : page === "workbench" ? (
-        <div className="route-surface route-page">
-          <WorkbenchPage />
-        </div>
-      ) : page === "scheduled" ? (
-        <div className="route-surface route-page">
-          <ScheduledPage />
-        </div>
-      ) : page === "plugins" ? (
-        <div className="route-surface route-page">
-          <PluginsPage />
-        </div>
-      ) : page === "skins" ? (
-        <div className="route-surface route-page">
-          <SkinCenterPage />
-        </div>
-      ) : page === "connections" ? (
-        <div className="route-surface route-page">
-          <ConnectionsPage />
-        </div>
-      ) : (
-        <ChatSurface visible={page === "chat"} />
-      )}
-    </Suspense>
-  );
-}
-
 export function AppShell() {
   const {
     t,
@@ -491,4 +457,36 @@ export function AppShell() {
   );
 }
 
-
+function AppRoute({ page }: { page: AppState["page"] }) {
+  return (
+    <Suspense fallback={<RoutePending />}>
+      {page === "canvas" ? (
+        <div className="route-surface route-page">
+          <CanvasPage />
+        </div>
+      ) : page === "workbench" ? (
+        <div className="route-surface route-page">
+          <WorkbenchPage />
+        </div>
+      ) : page === "scheduled" ? (
+        <div className="route-surface route-page">
+          <ScheduledPage />
+        </div>
+      ) : page === "plugins" ? (
+        <div className="route-surface route-page">
+          <PluginsPage />
+        </div>
+      ) : page === "skins" ? (
+        <div className="route-surface route-page">
+          <SkinCenterPage />
+        </div>
+      ) : page === "connections" ? (
+        <div className="route-surface route-page">
+          <ConnectionsPage />
+        </div>
+      ) : (
+        <ChatSurface visible={page === "chat"} />
+      )}
+    </Suspense>
+  );
+}
