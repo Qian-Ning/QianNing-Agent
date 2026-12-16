@@ -164,49 +164,61 @@ function isViewport(value: unknown): value is MediaCanvasViewport {
   );
 }
 
+function isOptionalString(value: unknown): boolean {
+  return value === undefined || isString(value);
+}
+
+function isFrameFields(value: unknown): boolean {
+  return isRecord(value) && isOptionalString(value.first) && isOptionalString(value.last);
+}
+
 function isParams(value: unknown): value is MediaCanvasParams {
   if (!isRecord(value)) return false;
   if (value.count !== undefined && (!Number.isInteger(value.count) || (value.count as number) < 1)) return false;
   if (value.size !== undefined && !isString(value.size)) return false;
   if (value.durationSeconds !== undefined && (!isFiniteNumber(value.durationSeconds) || value.durationSeconds <= 0 || value.durationSeconds > MAX_VIDEO_DURATION_SECONDS)) return false;
-  if (value.frameFields !== undefined) {
-    if (!isRecord(value.frameFields)) return false;
-    if (value.frameFields.first !== undefined && !isString(value.frameFields.first)) return false;
-    if (value.frameFields.last !== undefined && !isString(value.frameFields.last)) return false;
-  }
-  return true;
+  return value.frameFields === undefined || isFrameFields(value.frameFields);
 }
 
 function isOutput(value: unknown): value is MediaCanvasOutput {
   if (!isRecord(value)) return false;
   if (!isNonEmptyString(value.id)) return false;
   if (value.status !== "succeeded" && value.status !== "failed" && value.status !== "cancelled") return false;
-  for (const field of ["libraryId", "path", "url", "thumbUrl", "mimeType", "errorCode"]) {
-    if (value[field] !== undefined && !isString(value[field])) return false;
-  }
+  if (!["libraryId", "path", "url", "thumbUrl", "mimeType", "errorCode"].every((field) => isOptionalString(value[field]))) return false;
   return value.status !== "succeeded" || isString(value.path) || isString(value.url);
 }
 
-function isNode(value: unknown): value is MediaCanvasNode {
-  if (!isRecord(value)) return false;
+function isOutputList(value: unknown, limit: number): value is MediaCanvasOutput[] {
+  if (!Array.isArray(value) || value.length > limit) return false;
+  return value.every(isOutput) && new Set(value.map((output) => output.id)).size === value.length;
+}
+
+function isNodeError(value: unknown): boolean {
+  return isRecord(value) && isNonEmptyString(value.code) && isOptionalString(value.message);
+}
+
+function isNodeGeometry(value: Record<string, unknown>): boolean {
   if (!isNonEmptyString(value.id) || !isNodeType(value.type)) return false;
   if (!isFiniteNumber(value.x) || !isFiniteNumber(value.y)) return false;
-  if (!isFiniteNumber(value.width) || value.width <= 0 || !isFiniteNumber(value.height) || value.height <= 0) return false;
-  if (value.title !== undefined && !isString(value.title)) return false;
-  if (!isString(value.prompt)) return false;
+  return isFiniteNumber(value.width) && value.width > 0 && isFiniteNumber(value.height) && value.height > 0;
+}
+
+function isNodeMetadata(value: Record<string, unknown>): boolean {
+  if (!isOptionalString(value.title) || !isString(value.prompt)) return false;
   if (value.model !== undefined && value.model !== null && !isModelChoice(value.model)) return false;
-  if (!isParams(value.params) || !Array.isArray(value.outputs) || value.outputs.length > MAX_MEDIA_CANVAS_OUTPUTS) return false;
-  if (value.type === "video" && value.outputs.length > MAX_GENERATED_VIDEOS) return false;
-  if (!value.outputs.every(isOutput) || new Set(value.outputs.map((output) => output.id)).size !== value.outputs.length) return false;
-  if (value.primaryOutputId !== undefined && !value.outputs.some((output) => output.id === value.primaryOutputId)) return false;
-  if (!isNodeStatus(value.status)) return false;
   if (value.generationId !== undefined && !isString(value.generationId)) return false;
-  if (value.error !== undefined && (!isRecord(value.error) || !isNonEmptyString(value.error.code) || (value.error.message !== undefined && !isString(value.error.message)))) return false;
-  if (!isString(value.createdAt) || !isString(value.updatedAt)) return false;
+  return value.error === undefined || isNodeError(value.error);
+}
+
+function isNode(value: unknown): value is MediaCanvasNode {
+  if (!isRecord(value) || !isNodeGeometry(value) || !isNodeMetadata(value)) return false;
+  if (!isParams(value.params) || !isOutputList(value.outputs, MAX_MEDIA_CANVAS_OUTPUTS)) return false;
+  if (value.primaryOutputId !== undefined && !value.outputs.some((output) => output.id === value.primaryOutputId)) return false;
+  if (!isNodeStatus(value.status) || !isString(value.createdAt) || !isString(value.updatedAt)) return false;
+  if (value.type === "video" && value.outputs.length > MAX_GENERATED_VIDEOS) return false;
   const count = value.params.count;
   if (value.type === "image" && count !== undefined && count > MAX_GENERATED_IMAGES) return false;
-  if (value.type === "video" && count !== undefined && count > MAX_GENERATED_VIDEOS) return false;
-  return true;
+  return value.type !== "video" || count === undefined || count <= MAX_GENERATED_VIDEOS;
 }
 
 function isEdge(value: unknown): value is MediaCanvasEdge {
@@ -222,13 +234,16 @@ export function isMediaCanvasDocument(value: unknown): value is MediaCanvasDocum
   if (!value.edges.every(isEdge) || new Set(value.edges.map((edge) => edge.id)).size !== value.edges.length) return false;
   if (!isString(value.createdAt) || !isString(value.updatedAt)) return false;
   if (!Number.isInteger(value.revision) || (value.revision as number) < 0) return false;
-  const candidate = value as unknown as MediaCanvasDocument;
+  return hasValidEdges(value as unknown as MediaCanvasDocument);
+}
+
+function hasValidEdges(document: MediaCanvasDocument): boolean {
   try {
-    for (const edge of candidate.edges) validateEdge(candidate, edge, edge.id);
+    document.edges.forEach((edge) => validateEdge(document, edge, edge.id));
+    return true;
   } catch {
     return false;
   }
-  return true;
 }
 
 export function assertMediaCanvasDocument(value: unknown): MediaCanvasDocument {
@@ -297,92 +312,105 @@ function validateOutputs(node: MediaCanvasNode, outputs: readonly MediaCanvasOut
   if (node.type === "video" && outputs.length > MAX_GENERATED_VIDEOS) throw new Error("MEDIA_CANVAS_OUTPUT_INVALID");
 }
 
+type OpOf<T extends MediaCanvasOp["type"]> = Extract<MediaCanvasOp, { type: T }>;
+
+function applyAddNode(document: MediaCanvasDocument, op: OpOf<"add_node">): void {
+  if (document.nodes.length >= MAX_MEDIA_CANVAS_NODES) throw new Error("MEDIA_CANVAS_NODE_LIMIT");
+  if (!isNode(op.node) || document.nodes.some((entry) => entry.id === op.node.id)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
+  document.nodes.push(op.node);
+}
+
+function applyRemoveNode(document: MediaCanvasDocument, op: OpOf<"remove_node">): void {
+  if (!document.nodes.some((entry) => entry.id === op.id)) throw new Error("MEDIA_CANVAS_NODE_NOT_FOUND");
+  document.nodes = document.nodes.filter((entry) => entry.id !== op.id);
+  document.edges = document.edges.filter((edge) => edge.from !== op.id && edge.to !== op.id);
+}
+
+function applyMoveNode(document: MediaCanvasDocument, op: OpOf<"move_node">): void {
+  const entry = document.nodes.find((item) => item.id === op.id);
+  if (!entry || !isFiniteNumber(op.x) || !isFiniteNumber(op.y)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
+  entry.x = op.x;
+  entry.y = op.y;
+}
+
+function applyResizeNode(document: MediaCanvasDocument, op: OpOf<"resize_node">): void {
+  const entry = document.nodes.find((item) => item.id === op.id);
+  if (!entry || !isFiniteNumber(op.width) || op.width <= 0 || !isFiniteNumber(op.height) || op.height <= 0) throw new Error("MEDIA_CANVAS_NODE_INVALID");
+  entry.width = op.width;
+  entry.height = op.height;
+}
+
+function isNodePatch(value: unknown): value is MediaCanvasNodePatch {
+  if (!isRecord(value)) return false;
+  if (value.title !== undefined && !isString(value.title)) return false;
+  if (value.prompt !== undefined && !isString(value.prompt)) return false;
+  if (value.model !== undefined && value.model !== null && !isModelChoice(value.model)) return false;
+  if (value.params !== undefined && !isParams(value.params)) return false;
+  if (value.status !== undefined && !isNodeStatus(value.status)) return false;
+  if (value.generationId !== undefined && !isString(value.generationId)) return false;
+  return value.error === undefined || isNodeError(value.error);
+}
+
+function applyUpdateNode(document: MediaCanvasDocument, op: OpOf<"update_node">): void {
+  const entry = document.nodes.find((item) => item.id === op.id);
+  if (!entry) throw new Error("MEDIA_CANVAS_NODE_NOT_FOUND");
+  if (!isNodePatch(op.patch)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
+  Object.assign(entry, op.patch);
+}
+
+function applySetOutputs(document: MediaCanvasDocument, op: OpOf<"set_outputs">): void {
+  const entry = document.nodes.find((item) => item.id === op.id);
+  if (!entry || !isNodeStatus(op.status)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
+  validateOutputs(entry, op.outputs, op.primaryOutputId);
+  entry.outputs = op.outputs;
+  entry.status = op.status;
+  if (op.primaryOutputId === undefined) delete entry.primaryOutputId;
+  else entry.primaryOutputId = op.primaryOutputId;
+  if (op.generationId === undefined) delete entry.generationId;
+  else entry.generationId = op.generationId;
+  if (op.error === undefined) delete entry.error;
+  else entry.error = op.error;
+}
+
+function applyAddEdge(document: MediaCanvasDocument, op: OpOf<"add_edge">): void {
+  if (document.edges.length >= MAX_MEDIA_CANVAS_EDGES) throw new Error("MEDIA_CANVAS_EDGE_LIMIT");
+  if (!isEdge(op.edge)) throw new Error("MEDIA_CANVAS_EDGE_INVALID");
+  validateEdge(document, op.edge);
+  document.edges.push(op.edge);
+}
+
+function applyRemoveEdge(document: MediaCanvasDocument, op: OpOf<"remove_edge">): void {
+  if (!document.edges.some((edge) => edge.id === op.id)) throw new Error("MEDIA_CANVAS_EDGE_NOT_FOUND");
+  document.edges = document.edges.filter((edge) => edge.id !== op.id);
+}
+
+function applySetEdgeRole(document: MediaCanvasDocument, op: OpOf<"set_edge_role">): void {
+  const edge = document.edges.find((entry) => entry.id === op.id);
+  if (!edge || !isEdgeRole(op.role)) throw new Error("MEDIA_CANVAS_EDGE_INVALID");
+  validateEdge(document, { ...edge, role: op.role }, op.id);
+  edge.role = op.role;
+}
+
 function applyOp(document: MediaCanvasDocument, op: MediaCanvasOp): void {
-  const node = (id: string) => document.nodes.find((entry) => entry.id === id);
   switch (op.type) {
-    case "add_node": {
-      if (document.nodes.length >= MAX_MEDIA_CANVAS_NODES) throw new Error("MEDIA_CANVAS_NODE_LIMIT");
-      if (!isNode(op.node) || node(op.node.id)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      document.nodes.push(op.node);
-      break;
-    }
-    case "remove_node": {
-      if (!node(op.id)) throw new Error("MEDIA_CANVAS_NODE_NOT_FOUND");
-      document.nodes = document.nodes.filter((entry) => entry.id !== op.id);
-      document.edges = document.edges.filter((edge) => edge.from !== op.id && edge.to !== op.id);
-      break;
-    }
-    case "move_node": {
-      const entry = node(op.id);
-      if (!entry || !isFiniteNumber(op.x) || !isFiniteNumber(op.y)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      entry.x = op.x;
-      entry.y = op.y;
-      break;
-    }
-    case "resize_node": {
-      const entry = node(op.id);
-      if (!entry || !isFiniteNumber(op.width) || op.width <= 0 || !isFiniteNumber(op.height) || op.height <= 0) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      entry.width = op.width;
-      entry.height = op.height;
-      break;
-    }
-    case "update_node": {
-      const entry = node(op.id);
-      if (!entry) throw new Error("MEDIA_CANVAS_NODE_NOT_FOUND");
-      const patch = op.patch;
-      if (!isRecord(patch)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      if (patch.title !== undefined && !isString(patch.title)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      if (patch.prompt !== undefined && !isString(patch.prompt)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      if (patch.model !== undefined && patch.model !== null && !isModelChoice(patch.model)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      if (patch.params !== undefined && !isParams(patch.params)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      if (patch.status !== undefined && !isNodeStatus(patch.status)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      if (patch.generationId !== undefined && !isString(patch.generationId)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      if (patch.error !== undefined && (!isRecord(patch.error) || !isNonEmptyString(patch.error.code) || (patch.error.message !== undefined && !isString(patch.error.message)))) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      Object.assign(entry, patch);
-      break;
-    }
-    case "set_outputs": {
-      const entry = node(op.id);
-      if (!entry || !isNodeStatus(op.status)) throw new Error("MEDIA_CANVAS_NODE_INVALID");
-      validateOutputs(entry, op.outputs, op.primaryOutputId);
-      entry.outputs = op.outputs;
-      entry.status = op.status;
-      if (op.primaryOutputId === undefined) delete entry.primaryOutputId;
-      else entry.primaryOutputId = op.primaryOutputId;
-      if (op.generationId === undefined) delete entry.generationId;
-      else entry.generationId = op.generationId;
-      if (op.error === undefined) delete entry.error;
-      else entry.error = op.error;
-      break;
-    }
-    case "add_edge": {
-      if (document.edges.length >= MAX_MEDIA_CANVAS_EDGES) throw new Error("MEDIA_CANVAS_EDGE_LIMIT");
-      if (!isEdge(op.edge)) throw new Error("MEDIA_CANVAS_EDGE_INVALID");
-      validateEdge(document, op.edge);
-      document.edges.push(op.edge);
-      break;
-    }
-    case "remove_edge": {
-      if (!document.edges.some((edge) => edge.id === op.id)) throw new Error("MEDIA_CANVAS_EDGE_NOT_FOUND");
-      document.edges = document.edges.filter((edge) => edge.id !== op.id);
-      break;
-    }
-    case "set_edge_role": {
-      const edge = document.edges.find((entry) => entry.id === op.id);
-      if (!edge || !isEdgeRole(op.role)) throw new Error("MEDIA_CANVAS_EDGE_INVALID");
-      validateEdge(document, { ...edge, role: op.role }, op.id);
-      edge.role = op.role;
-      break;
-    }
+    case "add_node": return applyAddNode(document, op);
+    case "remove_node": return applyRemoveNode(document, op);
+    case "move_node": return applyMoveNode(document, op);
+    case "resize_node": return applyResizeNode(document, op);
+    case "update_node": return applyUpdateNode(document, op);
+    case "set_outputs": return applySetOutputs(document, op);
+    case "add_edge": return applyAddEdge(document, op);
+    case "remove_edge": return applyRemoveEdge(document, op);
+    case "set_edge_role": return applySetEdgeRole(document, op);
     case "set_viewport": {
       if (!isViewport(op.viewport)) throw new Error("MEDIA_CANVAS_VIEWPORT_INVALID");
       document.viewport = { ...op.viewport };
-      break;
+      return;
     }
     case "set_title": {
       if (!isNonEmptyString(op.title)) throw new Error("MEDIA_CANVAS_INVALID");
       document.title = op.title.trim();
-      break;
+      return;
     }
   }
 }
