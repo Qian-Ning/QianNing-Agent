@@ -192,6 +192,9 @@ export function CanvasPage() {
           <button type="button" className="canvas-ghost-button" onClick={fit}>
             {t("canvas.fit")}
           </button>
+          <button type="button" className="canvas-ghost-button" onClick={() => setPage("workbench")}>
+            {t("canvas.openWorkbench")}
+          </button>
         </div>
       </header>
 

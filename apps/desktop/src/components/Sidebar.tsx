@@ -2654,8 +2654,7 @@ export function Sidebar({
               >
                 <IconPalette size={14} aria-hidden />
             </TooltipButton>
-            <CanvasNavButton kind="canvas" />
-            <CanvasNavButton kind="workbench" />
+            <CanvasNavButton />
             <TooltipButton
                 type="button"
                 className={`footer-action ${page === "connections" ? "active" : ""}`}
