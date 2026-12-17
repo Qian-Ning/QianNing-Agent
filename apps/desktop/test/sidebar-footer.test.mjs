@@ -11,6 +11,10 @@ const canvasNavSource = await readFile(
   new URL("../src/features/canvas/CanvasNavButton.tsx", import.meta.url),
   "utf8",
 );
+const canvasProjectsSource = await readFile(
+  new URL("../src/features/canvas/CanvasProjectsView.tsx", import.meta.url),
+  "utf8",
+);
 const globalStyles = await loadStyles();
 const zhLocale = await readFile(
   new URL("../../../packages/i18n/src/locales/zh-CN/index.ts", import.meta.url),
@@ -43,11 +47,13 @@ test("footer exposes settings, plugins, scheduled tasks, connections, usage stat
   // The Connections destination (D661) gets its own footer action so a target
   // profile is not only reachable from Settings and global search.
   assert.match(sidebarSource, /data-nav="connections"/);
-  // The workbench (D676) and canvas are their own destinations and live in this
-  // row too, so a user with a conversation open reaches them without leaving it.
-  assert.match(sidebarSource, /<CanvasNavButton kind="workbench" \/>/);
-  assert.match(sidebarSource, /<CanvasNavButton kind="canvas" \/>/);
-  assert.match(canvasNavSource, /data-nav=\{kind\}/);
+  // Canvas is the media destination in the footer; the workbench stays reachable
+  // from the canvas project view and editor instead of taking a second footer slot.
+  assert.match(sidebarSource, /<CanvasNavButton \/>/);
+  assert.doesNotMatch(sidebarSource, /CanvasNavButton kind=/);
+  assert.match(canvasNavSource, /data-nav="canvas"/);
+  assert.match(canvasProjectsSource, /onOpenWorkbench/);
+  assert.match(canvasProjectsSource, /t\("canvas.openWorkbench"\)/);
   const connectionsAction = sidebarSource.match(
     /<TooltipButton[\s\S]*?data-nav="connections"[\s\S]*?<\/TooltipButton>/,
   )?.[0] ?? "";

@@ -106,7 +106,7 @@ All copy is translated in the nine shipped locales and the page uses design-syst
 
 ## Media canvas
 
-The sidebar footer also exposes **Canvas** (`canvas`, icon `IconCanvas`). It is a separate page; **Workbench** stays available for the single-run compose form. Canvas nodes can reference existing library results and can run generation themselves through the same workbench service.
+The sidebar footer exposes **Canvas** (`canvas`, icon `IconCanvas`) as the media destination. **Workbench** remains available for the single-run compose form, reached from the canvas project view or the editor topbar. Canvas nodes can reference existing library results and can run generation themselves through the same workbench service.
 
 - The canvas list supports create, open, delete, and rename (the title field in the editor). Deleting a canvas removes only its saved document; library files are never touched.
 - The editor is an infinite board with pan, wheel zoom, fit-to-nodes, and a dot grid. A node is a library render reference; no binary data is stored in the canvas document.
