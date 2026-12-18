@@ -3965,6 +3965,8 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "preview": "预览",
+    "editNode": "在检查器中编辑",
     "duplicate": "复制节点",
     "copy": "复制",
     "saveAs": "另存为…",

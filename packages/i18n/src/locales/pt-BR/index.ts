@@ -3933,6 +3933,8 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "preview": "Visualizar",
+    "editNode": "Editar no inspetor",
     "duplicate": "Duplicar",
     "copy": "Copiar",
     "saveAs": "Salvar como…",

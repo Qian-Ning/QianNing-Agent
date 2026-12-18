@@ -4010,6 +4010,8 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "dismiss": "닫기",
     "connectInput": "입력 포트",
     "connectOutput": "출력 포트",
+    "preview": "미리 보기",
+    "editNode": "검사기에서 편집",
     "duplicate": "복제",
     "copy": "복사",
     "saveAs": "다른 이름으로 저장…",

@@ -20,6 +20,7 @@ type Props = {
   onDeleteNode: (id: string) => void;
   onSavePrimary: (id: string) => void;
   onRevealPrimary: (id: string) => void;
+  onPreviewNode: (id: string) => void;
   onDropLibrary: (entryId: string, point: { x: number; y: number }) => void;
   onBoardSize: (size: { width: number; height: number }) => void;
 };
@@ -55,6 +56,7 @@ export function CanvasBoard({
   onDeleteNode,
   onSavePrimary,
   onRevealPrimary,
+  onPreviewNode,
   onDropLibrary,
   onBoardSize,
 }: Props) {
@@ -235,6 +237,10 @@ export function CanvasBoard({
               }}
               onPointerDown={(event) => startNodeDrag(event, node)}
               onClick={() => onSelectNode(node.id)}
+              onDoubleClick={(event) => {
+                event.stopPropagation();
+                onPreviewNode(node.id);
+              }}
               onContextMenu={(event) => {
                 event.preventDefault();
                 event.stopPropagation();

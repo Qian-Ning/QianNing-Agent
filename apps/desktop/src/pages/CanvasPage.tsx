@@ -5,6 +5,7 @@ import { useAppStore } from "../stores/app-store";
 import { IconChevronLeft } from "../components/icons";
 import { CanvasBoard } from "../features/canvas/CanvasBoard";
 import { CanvasInspector } from "../features/canvas/CanvasInspector";
+import { CanvasPreviewDialog } from "../features/canvas/CanvasPreviewDialog";
 import { CanvasLibraryPanel } from "../features/canvas/CanvasLibraryPanel";
 import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
 import { buildCanvasGenerationRequest, canvasModelOptions } from "../features/canvas/canvas-generation";
@@ -26,6 +27,7 @@ export function CanvasPage() {
   });
   const [titleDraft, setTitleDraft] = useState("");
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [previewNodeId, setPreviewNodeId] = useState<string | null>(null);
   const [boardSize, setBoardSize] = useState({ width: 1200, height: 800 });
   const document = workspace.document;
   const actions = useCanvasNodeActions({
@@ -44,6 +46,10 @@ export function CanvasPage() {
   const selectedNode = useMemo(
     () => document?.nodes.find((node) => node.id === selectedNodeId) ?? null,
     [document, selectedNodeId],
+  );
+  const previewNode = useMemo(
+    () => document?.nodes.find((node) => node.id === previewNodeId) ?? null,
+    [document, previewNodeId],
   );
   const modelOptions = useMemo(
     () =>
@@ -225,6 +231,7 @@ export function CanvasPage() {
             onDeleteNode={actions.remove}
             onSavePrimary={(id) => void actions.savePrimary(id)}
             onRevealPrimary={(id) => void actions.revealPrimary(id)}
+            onPreviewNode={setPreviewNodeId}
             onDropLibrary={(entryId, point) => {
               const entry = workspace.library.find((item) => item.id === entryId);
               if (!entry) return;
@@ -286,6 +293,19 @@ export function CanvasPage() {
           />
         ) : null}
       </div>
+
+      {previewNode ? (
+        <CanvasPreviewDialog
+          node={previewNode}
+          onClose={() => setPreviewNodeId(null)}
+          onEdit={() => {
+            setSelectedNodeId(previewNode.id);
+            setPreviewNodeId(null);
+          }}
+          onSave={() => void actions.savePrimary(previewNode.id)}
+          onReveal={() => void actions.revealPrimary(previewNode.id)}
+        />
+      ) : null}
     </div>
   );
 }
