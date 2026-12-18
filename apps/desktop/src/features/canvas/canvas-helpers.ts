@@ -10,6 +10,7 @@ import {
   MEDIA_CANVAS_MIN_ZOOM,
   applyMediaCanvasOps,
   type MediaCanvasDocument,
+  type MediaCanvasEdge,
   type MediaCanvasEdgeRole,
   type MediaCanvasNode,
   type MediaCanvasNodeType,
@@ -315,4 +316,18 @@ export function addNodeSelection(
   ids: readonly string[],
 ): string[] {
   return [...new Set([...current, ...ids])];
+}
+/** Clone edges whose endpoints both survive a node copy under new ids. */
+export function cloneCanvasEdges(
+  edges: readonly MediaCanvasEdge[],
+  idMap: ReadonlyMap<string, string>,
+): MediaCanvasEdge[] {
+  return edges
+    .filter((edge) => idMap.has(edge.from) && idMap.has(edge.to))
+    .map((edge) => ({
+      id: crypto.randomUUID(),
+      from: idMap.get(edge.from) as string,
+      to: idMap.get(edge.to) as string,
+      role: edge.role,
+    }));
 }
