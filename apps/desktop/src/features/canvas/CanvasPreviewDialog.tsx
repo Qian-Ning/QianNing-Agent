@@ -11,12 +11,14 @@ export function CanvasPreviewDialog({
   onEdit,
   onSave,
   onReveal,
+  onDerive,
 }: {
   node: MediaCanvasNode;
   onClose: () => void;
   onEdit: () => void;
   onSave: () => void;
   onReveal: () => void;
+  onDerive: (type: "image" | "video") => void;
 }) {
   const { t } = useTranslation();
   useEffect(() => {
@@ -64,6 +66,24 @@ export function CanvasPreviewDialog({
         </div>
         {node.prompt ? <p className="canvas-preview-prompt">{node.prompt}</p> : null}
         <footer className="canvas-preview-actions">
+          {node.type === "image" && node.outputs.length ? (
+            <>
+              <button
+                type="button"
+                className="canvas-ghost-button"
+                onClick={() => onDerive("image")}
+              >
+                {t("canvas.deriveImage")}
+              </button>
+              <button
+                type="button"
+                className="canvas-ghost-button"
+                onClick={() => onDerive("video")}
+              >
+                {t("canvas.deriveVideo")}
+              </button>
+            </>
+          ) : null}
           <button type="button" className="canvas-ghost-button" onClick={onEdit}>
             {t("canvas.editNode")}
           </button>

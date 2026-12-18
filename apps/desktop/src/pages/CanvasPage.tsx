@@ -304,6 +304,10 @@ export function CanvasPage() {
           }}
           onSave={() => void actions.savePrimary(previewNode.id)}
           onReveal={() => void actions.revealPrimary(previewNode.id)}
+          onDerive={(type) => {
+            actions.derive(previewNode.id, type);
+            setPreviewNodeId(null);
+          }}
         />
       ) : null}
     </div>
