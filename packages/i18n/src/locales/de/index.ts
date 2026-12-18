@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "textDropHint": "Notiz auf einen Bild- oder Video-Node ziehen, um ihren Text als Prompt zu verwenden.",
     "kindText": "Text",
     "newTextNode": "Neuer Text",
     "textPlaceholder": "Notiz oder Prompt schreiben…",

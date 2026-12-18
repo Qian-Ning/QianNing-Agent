@@ -4016,6 +4016,7 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "dismiss": "Dismiss",
     "connectInput": "Input port",
     "connectOutput": "Output port",
+    "textDropHint": "Drag this note onto an image or video node to use its text as that node's prompt.",
     "kindText": "Text",
     "newTextNode": "New text",
     "textPlaceholder": "Write a note or prompt…",
