@@ -102,6 +102,26 @@ export function useCanvasNodeActions({
     [applyOps, document, setSelectedIds],
   );
 
+  const applyTextPrompt = useCallback(
+    (textId: string, targetId: string) => {
+      const nodes = document?.nodes ?? [];
+      const text = nodes.find((entry) => entry.id === textId);
+      const target = nodes.find((entry) => entry.id === targetId);
+      if (!text || text.type !== "text" || !text.prompt.trim()) return;
+      if (!target || target.type === "text") return;
+      applyOps([
+        { type: "update_node", id: target.id, patch: { prompt: text.prompt } },
+        {
+          type: "move_node",
+          id: text.id,
+          x: target.x - text.width - 24,
+          y: target.y,
+        },
+      ]);
+    },
+    [applyOps, document],
+  );
+
   const pathFor = (nodeId: string): string | undefined => {
     const node = document?.nodes.find((entry) => entry.id === nodeId);
     return node ? primaryOutputOf(node)?.path : undefined;
@@ -135,5 +155,5 @@ export function useCanvasNodeActions({
     [activeSessionId, document, setError],
   );
 
-  return { duplicate, copy, paste, remove, derive, savePrimary, revealPrimary };
+  return { duplicate, copy, paste, remove, derive, applyTextPrompt, savePrimary, revealPrimary };
 }

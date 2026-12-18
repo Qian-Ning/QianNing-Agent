@@ -3963,6 +3963,7 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "textDropHint": "將備註拖到圖片或影片節點上，可將文字填入該節點的提示詞。",
     "kindText": "文字",
     "newTextNode": "新增文字",
     "textPlaceholder": "寫下備註或提示詞…",

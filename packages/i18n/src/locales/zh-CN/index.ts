@@ -3965,6 +3965,7 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "textDropHint": "把备注拖到图片或视频节点上，可将文本填入该节点的提示词。",
     "kindText": "文本",
     "newTextNode": "新建文本",
     "textPlaceholder": "写下备注或提示词…",

@@ -331,3 +331,22 @@ export function cloneCanvasEdges(
       role: edge.role,
     }));
 }
+/** Find the image or video node under a dragged text note's centre. */
+export function textDropTarget(
+  nodes: readonly MediaCanvasNode[],
+  textNode: MediaCanvasNode,
+  position: CanvasPoint,
+): string | null {
+  if (textNode.type !== "text") return null;
+  const cx = position.x + textNode.width / 2;
+  const cy = position.y + textNode.height / 2;
+  const target = nodes.find(
+    (node) =>
+      node.type !== "text" &&
+      cx >= node.x &&
+      cx <= node.x + node.width &&
+      cy >= node.y &&
+      cy <= node.y + node.height,
+  );
+  return target?.id ?? null;
+}

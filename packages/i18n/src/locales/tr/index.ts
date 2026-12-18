@@ -4000,6 +4000,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "textDropHint": "Bu notu bir görsel veya video düğümüne sürükleyerek metnini istem olarak kullanın.",
     "kindText": "Metin",
     "newTextNode": "Yeni metin",
     "textPlaceholder": "Bir not veya istem yazın…",

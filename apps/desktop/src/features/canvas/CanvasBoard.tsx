@@ -5,7 +5,7 @@ import type {
   MediaCanvasNode,
   MediaCanvasViewport,
 } from "@pi-desktop/shared";
-import { nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld } from "./canvas-helpers";
+import { nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, textDropTarget } from "./canvas-helpers";
 import { CanvasContextMenu } from "./CanvasContextMenu";
 import { CanvasNodeView } from "./CanvasNodeView";
 
@@ -14,6 +14,7 @@ type Props = {
   selectedNodeIds: string[];
   onSelectNode: (id: string | null, additive?: boolean) => void;
   onMoveNodes: (moves: { id: string; x: number; y: number }[]) => void;
+  onApplyTextPrompt: (textId: string, targetId: string) => void;
   onViewportChange: (viewport: MediaCanvasViewport) => void;
   onConnect: (fromId: string, toId: string) => boolean;
   onDuplicateNode: (ids: string | string[]) => void;
@@ -55,11 +56,25 @@ function edgePath(from: MediaCanvasNode, to: MediaCanvasNode, positions: Map<str
   return `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
 }
 
+function commitNodeMoves(
+  document: MediaCanvasDocument,
+  moves: NodeMove[],
+  onApplyTextPrompt: (textId: string, targetId: string) => void,
+  onMoveNodes: (moves: NodeMove[]) => void,
+) {
+  const move = moves.length === 1 ? moves[0] : undefined;
+  const node = move ? document.nodes.find((entry) => entry.id === move.id) : undefined;
+  const targetId = node && move ? textDropTarget(document.nodes, node, move) : null;
+  if (node && move && targetId) onApplyTextPrompt(node.id, targetId);
+  else onMoveNodes(moves);
+}
+
 export function CanvasBoard({
   document,
   selectedNodeIds,
   onSelectNode,
   onMoveNodes,
+  onApplyTextPrompt,
   onViewportChange,
   onConnect,
   onDuplicateNode,
@@ -126,9 +141,7 @@ export function CanvasBoard({
     if (rootRef.current?.hasPointerCapture(event.pointerId)) {
       rootRef.current.releasePointerCapture(event.pointerId);
     }
-    if (gesture?.kind === "node" && dragPreviewRef.current.length) {
-      onMoveNodes(dragPreviewRef.current);
-    }
+    if (gesture?.kind === "node" && dragPreviewRef.current.length) commitNodeMoves(document, dragPreviewRef.current, onApplyTextPrompt, onMoveNodes);
     if (gesture?.kind === "marquee") {
       const rect = rootRef.current?.getBoundingClientRect();
       if (rect) {

@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "textDropHint": "Arrastra esta nota sobre un nodo de imagen o vídeo para usar su texto como prompt.",
     "kindText": "Texto",
     "newTextNode": "Nuevo texto",
     "textPlaceholder": "Escribe una nota o un prompt…",

@@ -4010,6 +4010,7 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "dismiss": "닫기",
     "connectInput": "입력 포트",
     "connectOutput": "출력 포트",
+    "textDropHint": "이 메모를 이미지 또는 비디오 노드로 끌어 텍스트를 프롬프트로 사용하세요.",
     "kindText": "텍스트",
     "newTextNode": "새 텍스트",
     "textPlaceholder": "메모나 프롬프트를 입력하세요…",

@@ -90,6 +90,7 @@ export function CanvasInspector({
             onChange={(event) => onPatch({ prompt: event.target.value })}
           />
         </label>
+        <p className="canvas-hint">{t("canvas.textDropHint")}</p>
         <button type="button" className="canvas-danger-button" onClick={onDelete}>
           {t("canvas.removeNode")}
         </button>

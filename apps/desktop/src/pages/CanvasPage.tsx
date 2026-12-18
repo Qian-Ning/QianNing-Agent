@@ -222,6 +222,7 @@ export function CanvasPage() {
             selectedNodeIds={selectedIds}
             onSelectNode={selectNode}
             onMoveNodes={(moves) => workspace.applyOps(moveNodeOps(moves))}
+            onApplyTextPrompt={actions.applyTextPrompt}
             onViewportChange={(viewport) =>
               workspace.applyOps([{ type: "set_viewport", viewport }], false)
             }

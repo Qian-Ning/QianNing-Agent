@@ -134,6 +134,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       primaryOutputOf,
       rectFromPoints,
       recoverInterruptedNodes,
+      textDropTarget,
       toggleNodeSelection,
     } = await server.ssrLoadModule("/src/features/canvas/canvas-helpers.ts");
     const document = createMediaCanvasDocument({
@@ -238,6 +239,10 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.equal(copiedEdges[0].to, "copy-target");
     assert.equal(copiedEdges[0].role, "reference");
     assert.notEqual(copiedEdges[0].id, "e1");
+
+    assert.equal(textDropTarget([source, note], note, { x: 100, y: 100 }), "source");
+    assert.equal(textDropTarget([source, note], note, { x: 1000, y: 1000 }), null);
+    assert.equal(textDropTarget([source, note], source, { x: 100, y: 100 }), null);
 
     const refDraft = deriveDraftFromImage(source, "image", "2026-12-15T02:00:00.000Z");
     assert.equal(refDraft.node.type, "image");

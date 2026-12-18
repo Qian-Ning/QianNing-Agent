@@ -3933,6 +3933,7 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "textDropHint": "Arraste esta nota até um nó de imagem ou vídeo para usar o texto como prompt.",
     "kindText": "Texto",
     "newTextNode": "Novo texto",
     "textPlaceholder": "Escreva uma nota ou prompt…",
