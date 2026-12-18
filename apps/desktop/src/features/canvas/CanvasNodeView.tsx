@@ -44,29 +44,45 @@ export function CanvasNodeView({
       }}
       onDoubleClick={(event) => {
         event.stopPropagation();
-        onPreview();
+        if (node.type !== "text") onPreview();
       }}
       onContextMenu={onContextMenu}
     >
       <div className="canvas-node-head">
         <span className="canvas-node-kind">
-          {t(node.type === "image" ? "canvas.kindImage" : "canvas.kindVideo")}
+          {t(
+            node.type === "image"
+              ? "canvas.kindImage"
+              : node.type === "video"
+                ? "canvas.kindVideo"
+                : "canvas.kindText",
+          )}
           {node.outputs.length > 1 ? ` · ${node.outputs.length}` : ""}
         </span>
-        <span className={`canvas-node-status canvas-node-status-${node.status}`}>
-          {node.status}
-        </span>
-      </div>
-      <div className="canvas-node-media">
-        {node.status === "running" && !node.outputs.length ? (
-          <span className="canvas-node-placeholder">{t("canvas.generating")}</span>
-        ) : (
-          <CanvasMediaPreview node={node} />
+        {node.type === "text" ? null : (
+          <span className={`canvas-node-status canvas-node-status-${node.status}`}>
+            {node.status}
+          </span>
         )}
       </div>
-      <p className="canvas-node-prompt">
-        {node.prompt.trim() || t("canvas.noPrompt")}
-      </p>
+      {node.type === "text" ? (
+        <p className="canvas-node-note">{node.prompt.trim() || t("canvas.noPrompt")}</p>
+      ) : (
+        <>
+          <div className="canvas-node-media">
+            {node.status === "running" && !node.outputs.length ? (
+              <span className="canvas-node-placeholder">{t("canvas.generating")}</span>
+            ) : (
+              <CanvasMediaPreview node={node} />
+            )}
+          </div>
+          <p className="canvas-node-prompt">
+            {node.prompt.trim() || t("canvas.noPrompt")}
+          </p>
+        </>
+      )}
+      {node.type === "text" ? null : (
+        <>
       <button
         type="button"
         className="canvas-port canvas-port-in"
@@ -89,6 +105,8 @@ export function CanvasNodeView({
           onToggleOutput();
         }}
       />
+        </>
+      )}
     </div>
   );
 }

@@ -19,7 +19,7 @@ export const MAX_MEDIA_CANVAS_REFERENCES = 4;
 export const MEDIA_CANVAS_MIN_ZOOM = 0.05;
 export const MEDIA_CANVAS_MAX_ZOOM = 5;
 
-export const MEDIA_CANVAS_NODE_TYPES = ["image", "video"] as const;
+export const MEDIA_CANVAS_NODE_TYPES = ["image", "video", "text"] as const;
 export type MediaCanvasNodeType = (typeof MEDIA_CANVAS_NODE_TYPES)[number];
 
 export const MEDIA_CANVAS_NODE_STATUSES = [
@@ -158,7 +158,7 @@ function isModelChoice(value: unknown): value is MediaWorkbenchModelChoice {
 }
 
 function isNodeType(value: unknown): value is MediaCanvasNodeType {
-  return value === "image" || value === "video";
+  return (MEDIA_CANVAS_NODE_TYPES as readonly unknown[]).includes(value);
 }
 
 function isNodeStatus(value: unknown): value is MediaCanvasNodeStatus {
@@ -226,12 +226,20 @@ function isNodeMetadata(value: Record<string, unknown>): boolean {
   return value.error === undefined || isNodeError(value.error);
 }
 
+function hasAnyOutput(value: Record<string, unknown>): boolean {
+  return (
+    (Array.isArray(value.outputs) && value.outputs.length > 0) ||
+    value.primaryOutputId !== undefined
+  );
+}
+
 function isNode(value: unknown): value is MediaCanvasNode {
   if (!isRecord(value) || !isNodeGeometry(value) || !isNodeMetadata(value)) return false;
   if (!isParams(value.params) || !isOutputList(value.outputs, MAX_MEDIA_CANVAS_OUTPUTS)) return false;
   if (value.primaryOutputId !== undefined && !value.outputs.some((output) => output.id === value.primaryOutputId)) return false;
   if (!isNodeStatus(value.status) || !isString(value.createdAt) || !isString(value.updatedAt)) return false;
   if (value.type === "video" && value.outputs.length > MAX_GENERATED_VIDEOS) return false;
+  if (value.type === "text" && hasAnyOutput(value)) return false;
   const count = value.params.count;
   if (value.type === "image" && count !== undefined && count > MAX_GENERATED_IMAGES) return false;
   return value.type !== "video" || count === undefined || count <= MAX_GENERATED_VIDEOS;
@@ -326,6 +334,7 @@ function validateOutputs(node: MediaCanvasNode, outputs: readonly MediaCanvasOut
   if (primaryOutputId !== undefined && !outputs.some((output) => output.id === primaryOutputId)) throw new Error("MEDIA_CANVAS_OUTPUT_INVALID");
   if (node.type === "image" && outputs.length > MAX_GENERATED_IMAGES) throw new Error("MEDIA_CANVAS_OUTPUT_INVALID");
   if (node.type === "video" && outputs.length > MAX_GENERATED_VIDEOS) throw new Error("MEDIA_CANVAS_OUTPUT_INVALID");
+  if (node.type === "text" && outputs.length > 0) throw new Error("MEDIA_CANVAS_OUTPUT_INVALID");
 }
 
 type OpOf<T extends MediaCanvasOp["type"]> = Extract<MediaCanvasOp, { type: T }>;

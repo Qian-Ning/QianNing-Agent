@@ -36,6 +36,15 @@ export function buildCanvasGenerationRequest(
   node: MediaCanvasNode,
   sessionId: string,
 ): CanvasGenerationPlan {
+  if (node.type === "text") return { error: "MEDIA_CANVAS_NODE_INVALID" };
+  return buildGenerationRequest(document, node as MediaCanvasNode & { type: "image" | "video" }, sessionId);
+}
+
+function buildGenerationRequest(
+  document: MediaCanvasDocument,
+  node: MediaCanvasNode & { type: "image" | "video" },
+  sessionId: string,
+): CanvasGenerationPlan {
   const prompt = node.prompt.trim();
   if (!prompt) return { error: "MEDIA_CANVAS_PROMPT_REQUIRED" };
   const nodes = new Map(document.nodes.map((entry) => [entry.id, entry]));

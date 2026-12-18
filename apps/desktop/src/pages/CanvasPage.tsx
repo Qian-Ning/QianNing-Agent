@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { MediaCanvasNodePatch } from "@pi-desktop/shared";
+import type { MediaCanvasNodePatch, MediaCanvasNodeType } from "@pi-desktop/shared";
 import { useAppStore } from "../stores/app-store";
 import { IconChevronLeft } from "../components/icons";
 import { CanvasBoard } from "../features/canvas/CanvasBoard";
@@ -50,10 +50,10 @@ export function CanvasPage() {
     () => document?.nodes.find((node) => node.id === selectedNodeId) ?? null,
     [document, selectedNodeId],
   );
-  const previewNode = useMemo(() => document?.nodes.find((node) => node.id === previewNodeId) ?? null, [document, previewNodeId]);
+  const previewNode = useMemo(() => document?.nodes.find((node) => node.id === previewNodeId && node.type !== "text") ?? null, [document, previewNodeId]);
   const modelOptions = useMemo(
     () =>
-      selectedNode ? canvasModelOptions(providers, selectedNode.type, selectedNode.model ?? null) : [],
+      selectedNode && selectedNode.type !== "text" ? canvasModelOptions(providers, selectedNode.type, selectedNode.model ?? null) : [],
     [providers, selectedNode],
   );
   const libraryIds = useMemo(() => new Set(workspace.library.map((entry) => entry.id)), [workspace.library]);
@@ -75,7 +75,7 @@ export function CanvasPage() {
     if (nodeId) setSelectedIds([nodeId]);
   };
 
-  const createDraft = (type: "image" | "video") => {
+  const createDraft = (type: MediaCanvasNodeType) => {
     const nodeId = workspace.addDraftNode(type, boardSize);
     if (nodeId) setSelectedIds([nodeId]);
   };
@@ -100,7 +100,7 @@ export function CanvasPage() {
   };
 
   const generate = () => {
-    if (!document || !selectedNode) return;
+    if (!document || !selectedNode || selectedNode.type === "text") return;
     const plan = buildCanvasGenerationRequest(document, selectedNode, activeSessionId);
     if (!plan.request) {
       workspace.setError(t("canvas.promptRequired"));
@@ -181,6 +181,7 @@ export function CanvasPage() {
           <button type="button" className="canvas-ghost-button" onClick={() => createDraft("video")}>
             {t("canvas.newVideoNode")}
           </button>
+          <button type="button" className="canvas-ghost-button" onClick={() => createDraft("text")}>{t("canvas.newTextNode")}</button>
           <button type="button" className="canvas-ghost-button" onClick={fit}>
             {t("canvas.fit")}
           </button>

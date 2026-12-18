@@ -35,6 +35,12 @@ type Props = {
   onClose: () => void;
 };
 
+function kindKey(type: MediaCanvasNode["type"]): string {
+  if (type === "image") return "canvas.kindImage";
+  if (type === "video") return "canvas.kindVideo";
+  return "canvas.kindText";
+}
+
 function clampInt(value: string, min: number, max: number, fallback: number): number {
   const parsed = Number.parseInt(value, 10);
   if (!Number.isFinite(parsed)) return fallback;
@@ -63,12 +69,39 @@ export function CanvasInspector({
   const count = node.params.count ?? 1;
   const maxCount = node.type === "image" ? MAX_GENERATED_IMAGES : MAX_GENERATED_VIDEOS;
   const duration = node.params.durationSeconds ?? DEFAULT_VIDEO_DURATION;
+  if (node.type === "text") {
+    return (
+      <aside className="canvas-inspector" aria-label={t("canvas.inspector")}>
+        <div className="canvas-inspector-head">
+          <div>
+            <span className="canvas-node-kind">{t("canvas.kindText")}</span>
+            <strong className="canvas-inspector-id">{node.id.slice(0, 8)}</strong>
+          </div>
+          <button type="button" className="canvas-icon-button" onClick={onClose} aria-label={t("canvas.close")}>
+            ×
+          </button>
+        </div>
+        <label className="canvas-field">
+          <span>{t("canvas.prompt")}</span>
+          <textarea
+            value={node.prompt}
+            rows={12}
+            placeholder={t("canvas.textPlaceholder")}
+            onChange={(event) => onPatch({ prompt: event.target.value })}
+          />
+        </label>
+        <button type="button" className="canvas-danger-button" onClick={onDelete}>
+          {t("canvas.removeNode")}
+        </button>
+      </aside>
+    );
+  }
   return (
     <aside className="canvas-inspector" aria-label={t("canvas.inspector")}>
       <div className="canvas-inspector-head">
         <div>
           <span className="canvas-node-kind">
-            {t(node.type === "image" ? "canvas.kindImage" : "canvas.kindVideo")}
+            {t(kindKey(node.type))}
           </span>
           <strong className="canvas-inspector-id">{node.id.slice(0, 8)}</strong>
         </div>
