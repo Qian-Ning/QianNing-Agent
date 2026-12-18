@@ -5,7 +5,7 @@ import type {
   MediaCanvasNode,
   MediaCanvasViewport,
 } from "@pi-desktop/shared";
-import { screenToWorld } from "./canvas-helpers";
+import { primaryOutputOf, screenToWorld } from "./canvas-helpers";
 import { CanvasMediaPreview } from "./CanvasMediaPreview";
 
 type Props = {
@@ -15,6 +15,11 @@ type Props = {
   onMoveNode: (id: string, x: number, y: number) => void;
   onViewportChange: (viewport: MediaCanvasViewport) => void;
   onConnect: (fromId: string, toId: string) => boolean;
+  onDuplicateNode: (id: string) => void;
+  onCopyNode: (id: string) => void;
+  onDeleteNode: (id: string) => void;
+  onSavePrimary: (id: string) => void;
+  onRevealPrimary: (id: string) => void;
   onDropLibrary: (entryId: string, point: { x: number; y: number }) => void;
   onBoardSize: (size: { width: number; height: number }) => void;
 };
@@ -45,6 +50,11 @@ export function CanvasBoard({
   onMoveNode,
   onViewportChange,
   onConnect,
+  onDuplicateNode,
+  onCopyNode,
+  onDeleteNode,
+  onSavePrimary,
+  onRevealPrimary,
   onDropLibrary,
   onBoardSize,
 }: Props) {
@@ -56,6 +66,7 @@ export function CanvasBoard({
   const [dragPreview, setDragPreview] = useState<{ id: string; x: number; y: number } | null>(null);
   const dragPreviewRef = useRef<{ id: string; x: number; y: number } | null>(null);
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; nodeId: string } | null>(null);
   viewportRef.current = document.viewport;
   onViewportRef.current = onViewportChange;
 
@@ -129,6 +140,7 @@ export function CanvasBoard({
   };
 
   const startPan = (event: PointerEvent<HTMLDivElement>) => {
+    if (menu) setMenu(null);
     if (event.button !== 0) return;
     if (event.target instanceof Element && event.target.closest(".canvas-node")) return;
     gestureRef.current = {
@@ -143,6 +155,7 @@ export function CanvasBoard({
   };
 
   const startNodeDrag = (event: PointerEvent<HTMLDivElement>, node: MediaCanvasNode) => {
+    if (menu) setMenu(null);
     if (event.button !== 0) return;
     event.stopPropagation();
     onSelectNode(node.id);
@@ -159,6 +172,9 @@ export function CanvasBoard({
 
   const positions = new Map<string, { x: number; y: number }>();
   for (const node of document.nodes) positions.set(node.id, nodePosition(node, dragPreview));
+
+  const menuNode = menu ? document.nodes.find((entry) => entry.id === menu.nodeId) : undefined;
+  const menuPath = menuNode ? primaryOutputOf(menuNode)?.path : undefined;
 
   const drop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -219,6 +235,17 @@ export function CanvasBoard({
               }}
               onPointerDown={(event) => startNodeDrag(event, node)}
               onClick={() => onSelectNode(node.id)}
+              onContextMenu={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                onSelectNode(node.id);
+                const rect = rootRef.current?.getBoundingClientRect();
+                setMenu({
+                  x: event.clientX - (rect?.left ?? 0),
+                  y: event.clientY - (rect?.top ?? 0),
+                  nodeId: node.id,
+                });
+              }}
             >
               <div className="canvas-node-head">
                 <span className="canvas-node-kind">
@@ -265,6 +292,31 @@ export function CanvasBoard({
           );
         })}
       </div>
+
+      {menu ? (
+        <div
+          className="canvas-context-menu"
+          role="menu"
+          style={{ left: menu.x, top: menu.y }}
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <button type="button" role="menuitem" onClick={() => { onDuplicateNode(menu.nodeId); setMenu(null); }}>
+            {t("canvas.duplicate")}
+          </button>
+          <button type="button" role="menuitem" onClick={() => { onCopyNode(menu.nodeId); setMenu(null); }}>
+            {t("canvas.copy")}
+          </button>
+          <button type="button" role="menuitem" disabled={!menuPath} onClick={() => { onSavePrimary(menu.nodeId); setMenu(null); }}>
+            {t("canvas.saveAs")}
+          </button>
+          <button type="button" role="menuitem" disabled={!menuPath} onClick={() => { onRevealPrimary(menu.nodeId); setMenu(null); }}>
+            {t("canvas.reveal")}
+          </button>
+          <button type="button" role="menuitem" onClick={() => { onDeleteNode(menu.nodeId); setMenu(null); }}>
+            {t("canvas.removeNode")}
+          </button>
+        </div>
+      ) : null}
 
       {!document.nodes.length ? (
         <div className="canvas-board-empty">

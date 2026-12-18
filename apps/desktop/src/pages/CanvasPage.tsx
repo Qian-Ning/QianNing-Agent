@@ -10,6 +10,8 @@ import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
 import { buildCanvasGenerationRequest, canvasModelOptions } from "../features/canvas/canvas-generation";
 import { fitViewport } from "../features/canvas/canvas-helpers";
 import { useCanvasGeneration } from "../features/canvas/useCanvasGeneration";
+import { useCanvasNodeActions } from "../features/canvas/useCanvasNodeActions";
+import { useCanvasShortcuts } from "../features/canvas/useCanvasShortcuts";
 import { useCanvasWorkspace } from "../features/canvas/useCanvasWorkspace";
 
 export function CanvasPage() {
@@ -26,6 +28,13 @@ export function CanvasPage() {
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   const [boardSize, setBoardSize] = useState({ width: 1200, height: 800 });
   const document = workspace.document;
+  const actions = useCanvasNodeActions({
+    document,
+    activeSessionId,
+    applyOps: workspace.applyOps,
+    setError: workspace.setError,
+    setSelectedNodeId,
+  });
 
   useEffect(() => {
     setTitleDraft(document?.title ?? "");
@@ -97,40 +106,17 @@ export function CanvasPage() {
     void generation.start(selectedNode.id, plan.request);
   };
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
-      const typing =
-        target !== null &&
-        (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
-      const mod = event.metaKey || event.ctrlKey;
-      const key = event.key.toLowerCase();
-      if (mod && (key === "z" || key === "y")) {
-        if (typing) return;
-        event.preventDefault();
-        if (key === "y" || event.shiftKey) workspace.redo();
-        else workspace.undo();
-        return;
-      }
-      if (mod && event.key === "Enter") {
-        if (selectedNode) {
-          event.preventDefault();
-          generate();
-        }
-        return;
-      }
-      if (event.key === "Escape" && !typing) {
-        setSelectedNodeId(null);
-        return;
-      }
-      if ((event.key === "Delete" || event.key === "Backspace") && !typing && selectedNodeId) {
-        event.preventDefault();
-        workspace.applyOps([{ type: "remove_node", id: selectedNodeId }]);
-        setSelectedNodeId(null);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+  useCanvasShortcuts({
+    selectedNode,
+    selectedNodeId,
+    setSelectedNodeId,
+    generate,
+    undo: workspace.undo,
+    redo: workspace.redo,
+    copy: actions.copy,
+    paste: actions.paste,
+    duplicate: actions.duplicate,
+    remove: actions.remove,
   });
 
   if (workspace.loading) {
@@ -234,6 +220,11 @@ export function CanvasPage() {
               workspace.applyOps([{ type: "set_viewport", viewport }], false)
             }
             onConnect={workspace.connectNodes}
+            onDuplicateNode={actions.duplicate}
+            onCopyNode={actions.copy}
+            onDeleteNode={actions.remove}
+            onSavePrimary={(id) => void actions.savePrimary(id)}
+            onRevealPrimary={(id) => void actions.revealPrimary(id)}
             onDropLibrary={(entryId, point) => {
               const entry = workspace.library.find((item) => item.id === entryId);
               if (!entry) return;
@@ -288,10 +279,9 @@ export function CanvasPage() {
             }
             onGenerate={generate}
             onCancel={() => void generation.cancel()}
-            onDelete={() => {
-              workspace.applyOps([{ type: "remove_node", id: selectedNode.id }]);
-              setSelectedNodeId(null);
-            }}
+            onSavePrimary={() => void actions.savePrimary(selectedNode.id)}
+            onRevealPrimary={() => void actions.revealPrimary(selectedNode.id)}
+            onDelete={() => actions.remove(selectedNode.id)}
             onClose={() => setSelectedNodeId(null)}
           />
         ) : null}

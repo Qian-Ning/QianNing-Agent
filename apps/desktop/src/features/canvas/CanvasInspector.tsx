@@ -12,6 +12,7 @@ import { WorkbenchModelPicker, type WorkbenchModelOption } from "../workbench/Wo
 import { CanvasOutputStrip } from "./CanvasOutputStrip";
 import { CanvasFrameFields } from "./CanvasFrameFields";
 import { CanvasSizeControls } from "./CanvasSizeControls";
+import { CanvasFileActions } from "./CanvasFileActions";
 import { withCanvasSize } from "./canvas-size";
 import { CanvasMediaPreview } from "./CanvasMediaPreview";
 import { missingLibraryOutputs } from "./canvas-helpers";
@@ -27,6 +28,8 @@ type Props = {
   onPatch: (patch: MediaCanvasNodePatch) => void;
   onGenerate: () => void;
   onCancel: () => void;
+  onSavePrimary: () => void;
+  onRevealPrimary: () => void;
   onSelectPrimary: (outputId: string) => void;
   onDelete: () => void;
   onClose: () => void;
@@ -49,6 +52,8 @@ export function CanvasInspector({
   onPatch,
   onGenerate,
   onCancel,
+  onSavePrimary,
+  onRevealPrimary,
   onSelectPrimary,
   onDelete,
   onClose,
@@ -201,6 +206,8 @@ export function CanvasInspector({
           {node.error.message ? <span>{node.error.message}</span> : null}
         </p>
       ) : null}
+
+      <CanvasFileActions node={node} onSave={onSavePrimary} onReveal={onRevealPrimary} />
 
       <button type="button" className="canvas-danger-button" onClick={onDelete}>
         {t("canvas.removeNode")}

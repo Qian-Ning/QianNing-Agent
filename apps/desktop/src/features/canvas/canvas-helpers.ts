@@ -203,3 +203,30 @@ export function missingLibraryOutputs(
     return !libraryIds.has(output.libraryId);
   });
 }
+/** Copy a node's content with a fresh id and an offset, dropping run identity. */
+export function cloneCanvasNode(
+  node: MediaCanvasNode,
+  id: string,
+  now: string,
+  offset = 40,
+): MediaCanvasNode {
+  const { generationId: _generation, ...rest } = node;
+  return {
+    ...rest,
+    id,
+    x: Math.round(node.x + offset),
+    y: Math.round(node.y + offset),
+    outputs: node.outputs.map((output) => ({ ...output })),
+    ...(node.error ? { error: { ...node.error } } : {}),
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export function primaryOutputOf(node: MediaCanvasNode): MediaCanvasOutput | undefined {
+  return (
+    node.outputs.find((output) => output.id === node.primaryOutputId) ??
+    node.outputs.find((output) => output.status === "succeeded") ??
+    node.outputs[0]
+  );
+}
