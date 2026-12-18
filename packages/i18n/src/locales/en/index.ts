@@ -4016,6 +4016,8 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "dismiss": "Dismiss",
     "connectInput": "Input port",
     "connectOutput": "Output port",
+    "deriveImage": "Reference image node",
+    "deriveVideo": "Image-to-video node",
     "preview": "Preview",
     "editNode": "Edit in inspector",
     "duplicate": "Duplicate",

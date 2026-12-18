@@ -4000,6 +4000,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "deriveImage": "Referans görsel düğümü",
+    "deriveVideo": "Görselden videoya düğümü",
     "preview": "Önizleme",
     "editNode": "Denetçide düzenle",
     "duplicate": "Çoğalt",

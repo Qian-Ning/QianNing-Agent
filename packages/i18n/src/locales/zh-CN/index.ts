@@ -3965,6 +3965,8 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "deriveImage": "参考图节点",
+    "deriveVideo": "图生视频节点",
     "preview": "预览",
     "editNode": "在检查器中编辑",
     "duplicate": "复制节点",

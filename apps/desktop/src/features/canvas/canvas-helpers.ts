@@ -223,6 +223,24 @@ export function cloneCanvasNode(
   };
 }
 
+export function deriveDraftFromImage(
+  source: MediaCanvasNode,
+  type: "image" | "video",
+  now: string,
+): { node: MediaCanvasNode; edge: { id: string; from: string; to: string; role: MediaCanvasEdgeRole } } | null {
+  if (source.type !== "image" || !source.outputs.length) return null;
+  const node = draftNode(type, { x: source.x + source.width + 120, y: source.y }, now);
+  return {
+    node,
+    edge: {
+      id: crypto.randomUUID(),
+      from: source.id,
+      to: node.id,
+      role: type === "image" ? "reference" : "first-frame",
+    },
+  };
+}
+
 export function primaryOutputOf(node: MediaCanvasNode): MediaCanvasOutput | undefined {
   return (
     node.outputs.find((output) => output.id === node.primaryOutputId) ??

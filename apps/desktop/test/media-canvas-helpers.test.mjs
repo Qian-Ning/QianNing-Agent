@@ -120,6 +120,7 @@ test("canvas nodes become the same workbench request as the generation page", as
     );
     const {
       cloneCanvasNode,
+      deriveDraftFromImage,
       draftNode,
       missingLibraryOutputs,
       nodeFromLibrary,
@@ -205,6 +206,21 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.notEqual(cloned.outputs[0], source.outputs[0]);
     assert.equal(primaryOutputOf(cloned).id, source.primaryOutputId);
     source.generationId = undefined;
+
+    const refDraft = deriveDraftFromImage(source, "image", "2026-12-15T02:00:00.000Z");
+    assert.equal(refDraft.node.type, "image");
+    assert.equal(refDraft.edge.from, source.id);
+    assert.equal(refDraft.edge.to, refDraft.node.id);
+    assert.equal(refDraft.edge.role, "reference");
+    assert.equal(refDraft.node.x, source.x + source.width + 120);
+    assert.equal(refDraft.node.y, source.y);
+    assert.equal(source.outputs.length, 1);
+
+    const videoDraft = deriveDraftFromImage(source, "video", "2026-12-15T02:00:00.000Z");
+    assert.equal(videoDraft.node.type, "video");
+    assert.equal(videoDraft.edge.role, "first-frame");
+    assert.equal(deriveDraftFromImage({ ...source, outputs: [] }, "video", "now"), null);
+    assert.equal(deriveDraftFromImage({ ...source, type: "video" }, "video", "now"), null);
 
     assert.deepEqual(previewSources(source.outputs[0]), [entry.thumbUrl, entry.url]);
     assert.equal(missingLibraryOutputs(source, new Set(["lib-1"])).length, 0);

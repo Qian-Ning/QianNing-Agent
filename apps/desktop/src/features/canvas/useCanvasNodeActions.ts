@@ -1,7 +1,7 @@
 import { type Dispatch, type SetStateAction, useCallback, useRef } from "react";
 import type { MediaCanvasDocument, MediaCanvasNode, MediaCanvasOp } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
-import { cloneCanvasNode, primaryOutputOf } from "./canvas-helpers";
+import { cloneCanvasNode, deriveDraftFromImage, primaryOutputOf } from "./canvas-helpers";
 
 /** Copy/duplicate/delete and the output file actions for a canvas node. */
 export function useCanvasNodeActions({
@@ -60,6 +60,22 @@ export function useCanvasNodeActions({
     [applyOps, setSelectedNodeId],
   );
 
+  const derive = useCallback(
+    (sourceId: string, type: "image" | "video") => {
+      const source = document?.nodes.find((entry) => entry.id === sourceId);
+      const derived = source
+        ? deriveDraftFromImage(source, type, new Date().toISOString())
+        : null;
+      if (!derived) return;
+      const applied = applyOps([
+        { type: "add_node", node: derived.node },
+        { type: "add_edge", edge: derived.edge },
+      ]);
+      if (applied) setSelectedNodeId(derived.node.id);
+    },
+    [applyOps, document, setSelectedNodeId],
+  );
+
   const pathFor = (nodeId: string): string | undefined => {
     const node = document?.nodes.find((entry) => entry.id === nodeId);
     return node ? primaryOutputOf(node)?.path : undefined;
@@ -93,5 +109,5 @@ export function useCanvasNodeActions({
     [activeSessionId, document, setError],
   );
 
-  return { duplicate, copy, paste, remove, savePrimary, revealPrimary };
+  return { duplicate, copy, paste, remove, derive, savePrimary, revealPrimary };
 }

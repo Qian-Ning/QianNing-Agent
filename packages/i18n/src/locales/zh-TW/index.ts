@@ -3963,6 +3963,8 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "deriveImage": "參考圖節點",
+    "deriveVideo": "圖生影片節點",
     "preview": "預覽",
     "editNode": "在檢查器中編輯",
     "duplicate": "複製節點",
