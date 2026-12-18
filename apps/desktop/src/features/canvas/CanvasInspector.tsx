@@ -10,6 +10,9 @@ import {
 import { DEFAULT_VIDEO_DURATION } from "../workbench/presets";
 import { WorkbenchModelPicker, type WorkbenchModelOption } from "../workbench/WorkbenchModelPicker";
 import { CanvasOutputStrip } from "./CanvasOutputStrip";
+import { CanvasFrameFields } from "./CanvasFrameFields";
+import { CanvasSizeControls } from "./CanvasSizeControls";
+import { withCanvasSize } from "./canvas-size";
 import { CanvasMediaPreview } from "./CanvasMediaPreview";
 import { missingLibraryOutputs } from "./canvas-helpers";
 
@@ -141,6 +144,24 @@ export function CanvasInspector({
           </label>
         ) : null}
       </div>
+
+      <CanvasSizeControls
+        capability={node.type}
+        size={node.params.size ?? ""}
+        onChange={(size) => onPatch({ params: withCanvasSize(node.params, size) })}
+      />
+
+      {node.type === "video" ? (
+        <CanvasFrameFields
+          fields={node.params.frameFields}
+          onChange={(frameFields) => {
+            const { frameFields: _previous, ...rest } = node.params;
+            onPatch({
+              params: frameFields ? { ...rest, frameFields } : rest,
+            });
+          }}
+        />
+      ) : null}
 
       <div className="canvas-generate-row">
         <button

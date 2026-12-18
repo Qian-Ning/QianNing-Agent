@@ -854,6 +854,23 @@
   line-height: var(--leading-normal);
 }
 
+
+.canvas-size-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.canvas-size-grid .canvas-field:only-child,
+.canvas-size-grid .canvas-field:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.canvas-size-grid .field-select,
+.canvas-size-grid input {
+  width: 100%;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .canvas-primary-button:hover {
     background: var(--ds-accent-hover);
