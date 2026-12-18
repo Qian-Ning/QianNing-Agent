@@ -267,3 +267,38 @@ export function moveNodeOps(moves: readonly { id: string; x: number; y: number }
     y: move.y,
   }));
 }
+export type CanvasRect = { x: number; y: number; width: number; height: number };
+
+export function rectFromPoints(a: CanvasPoint, b: CanvasPoint): CanvasRect {
+  return {
+    x: Math.min(a.x, b.x),
+    y: Math.min(a.y, b.y),
+    width: Math.abs(a.x - b.x),
+    height: Math.abs(a.y - b.y),
+  };
+}
+
+export function nodesInRect(
+  nodes: readonly MediaCanvasNode[],
+  rect: CanvasRect,
+): string[] {
+  const left = Math.min(rect.x, rect.x + rect.width);
+  const right = Math.max(rect.x, rect.x + rect.width);
+  const top = Math.min(rect.y, rect.y + rect.height);
+  const bottom = Math.max(rect.y, rect.y + rect.height);
+  return nodes
+    .filter(
+      (node) =>
+        node.x < right &&
+        node.x + node.width > left &&
+        node.y < bottom &&
+        node.y + node.height > top,
+    )
+    .map((node) => node.id);
+}
+export function addNodeSelection(
+  current: readonly string[],
+  ids: readonly string[],
+): string[] {
+  return [...new Set([...current, ...ids])];
+}

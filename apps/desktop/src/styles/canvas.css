@@ -998,6 +998,16 @@
   gap: 8px;
 }
 
+
+.canvas-marquee {
+  position: absolute;
+  z-index: 3;
+  border: 1px solid var(--ds-accent);
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--ds-accent) 12%, transparent);
+  pointer-events: none;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .canvas-primary-button:hover {
     background: var(--ds-accent-hover);
