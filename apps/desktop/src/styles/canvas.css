@@ -871,6 +871,46 @@
   width: 100%;
 }
 
+
+.canvas-context-menu {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  min-width: 168px;
+  padding: 5px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--ds-bg-elevated);
+  box-shadow: var(--ds-shadow-dialog);
+}
+
+.canvas-context-menu button {
+  padding: 7px 9px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ds-text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.canvas-context-menu button:disabled {
+  color: var(--ds-text-faint);
+  cursor: not-allowed;
+}
+
+.canvas-action-row {
+  display: flex;
+  gap: 8px;
+}
+
+.canvas-action-row button {
+  flex: 1;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .canvas-primary-button:hover {
     background: var(--ds-accent-hover);
@@ -902,4 +942,8 @@
   .canvas-danger-button:hover {
     background: color-mix(in srgb, var(--ds-error) 12%, transparent);
   }
+  .canvas-context-menu button:hover:not(:disabled) {
+    background: var(--ds-bg-hover);
+  }
+
 }

@@ -118,8 +118,15 @@ test("canvas nodes become the same workbench request as the generation page", as
     const { buildCanvasGenerationRequest, canvasModelOptions } = await server.ssrLoadModule(
       "/src/features/canvas/canvas-generation.ts",
     );
-    const { draftNode, missingLibraryOutputs, nodeFromLibrary, previewSources, recoverInterruptedNodes } =
-      await server.ssrLoadModule("/src/features/canvas/canvas-helpers.ts");
+    const {
+      cloneCanvasNode,
+      draftNode,
+      missingLibraryOutputs,
+      nodeFromLibrary,
+      previewSources,
+      primaryOutputOf,
+      recoverInterruptedNodes,
+    } = await server.ssrLoadModule("/src/features/canvas/canvas-helpers.ts");
     const document = createMediaCanvasDocument({
       id: "canvas-2",
       title: "Generate",
@@ -188,6 +195,16 @@ test("canvas nodes become the same workbench request as the generation page", as
     ];
     const options = canvasModelOptions(providers, "image", null);
     assert.deepEqual(options.map((option) => option.modelId), ["image-model"]);
+
+    source.generationId = "gen-old";
+    const cloned = cloneCanvasNode(source, "copy", "2026-12-15T01:00:00.000Z");
+    assert.equal(cloned.id, "copy");
+    assert.equal(cloned.x, source.x + 40);
+    assert.equal(cloned.y, source.y + 40);
+    assert.equal(cloned.generationId, undefined);
+    assert.notEqual(cloned.outputs[0], source.outputs[0]);
+    assert.equal(primaryOutputOf(cloned).id, source.primaryOutputId);
+    source.generationId = undefined;
 
     assert.deepEqual(previewSources(source.outputs[0]), [entry.thumbUrl, entry.url]);
     assert.equal(missingLibraryOutputs(source, new Set(["lib-1"])).length, 0);
