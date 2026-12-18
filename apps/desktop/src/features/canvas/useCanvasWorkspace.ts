@@ -4,6 +4,7 @@ import {
   isMediaCanvasDocument,
   mediaCanvasSummary,
   type MediaCanvasDocument,
+  type MediaCanvasNodeType,
   type MediaCanvasOp,
   type MediaCanvasSummary,
 } from "@pi-desktop/shared";
@@ -212,7 +213,7 @@ export function useCanvasWorkspace() {
   );
 
   const addDraftNode = useCallback(
-    (type: "image" | "video", board: BoardSize): string | null => {
+    (type: MediaCanvasNodeType, board: BoardSize): string | null => {
       const current = documentRef.current;
       if (!current) return null;
       const node = draftNodeAt(current, type, board, new Date().toISOString());

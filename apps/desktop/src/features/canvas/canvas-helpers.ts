@@ -12,6 +12,7 @@ import {
   type MediaCanvasDocument,
   type MediaCanvasEdgeRole,
   type MediaCanvasNode,
+  type MediaCanvasNodeType,
   type MediaCanvasOutput,
   type MediaCanvasViewport,
 } from "@pi-desktop/shared";
@@ -22,7 +23,8 @@ export type CanvasPoint = { x: number; y: number };
 const IMAGE_WIDTH = 320;
 const VIDEO_WIDTH = 360;
 
-export function nodeSizeForType(type: "image" | "video"): { width: number; height: number } {
+export function nodeSizeForType(type: MediaCanvasNodeType): { width: number; height: number } {
+  if (type === "text") return { width: 280, height: 160 };
   return type === "video"
     ? { width: VIDEO_WIDTH, height: Math.round(VIDEO_WIDTH * 0.5625) + 56 }
     : { width: IMAGE_WIDTH, height: IMAGE_WIDTH + 56 };
@@ -33,7 +35,7 @@ export function nodeSizeFor(entry: MediaLibraryEntry): { width: number; height: 
 }
 
 export function draftNode(
-  type: "image" | "video",
+  type: MediaCanvasNodeType,
   position: CanvasPoint,
   now: string,
 ): MediaCanvasNode {
@@ -190,7 +192,7 @@ export function recoverInterruptedNodes(document: MediaCanvasDocument): MediaCan
 
 export function draftNodeAt(
   document: MediaCanvasDocument,
-  type: "image" | "video",
+  type: MediaCanvasNodeType,
   board: { width: number; height: number },
   now: string,
 ): MediaCanvasNode {

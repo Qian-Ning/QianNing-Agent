@@ -12,7 +12,7 @@ import {
 
 const now = "2026-12-15T00:00:00.000Z";
 
-function node(id: string, type: "image" | "video" = "image"): MediaCanvasNode {
+function node(id: string, type: "image" | "video" | "text" = "image"): MediaCanvasNode {
   return {
     id,
     type,
@@ -151,6 +151,38 @@ describe("media canvas document", () => {
     expect(original.nodes[0]?.x).toBe(10);
     expect(next.nodes[0]?.x).toBe(99);
     expect(() => applyMediaCanvasOps(next, [{ type: "set_viewport", viewport: { x: 0, y: 0, k: 0 } }])).toThrow("MEDIA_CANVAS_VIEWPORT_INVALID");
+  });
+
+
+  it("keeps text nodes output-free and out of edges", () => {
+    const canvas = applyMediaCanvasOps(doc(), [
+      { type: "add_node", node: node("note", "text") },
+      { type: "add_node", node: node("img") },
+    ]);
+    expect(isMediaCanvasDocument(canvas)).toBe(true);
+    expect(() =>
+      applyMediaCanvasOps(canvas, [
+        {
+          type: "set_outputs",
+          id: "note",
+          status: "succeeded",
+          outputs: [{ id: "o1", status: "succeeded", path: "/generated/image/a.png" }],
+        },
+      ]),
+    ).toThrow("MEDIA_CANVAS_OUTPUT_INVALID");
+    expect(() =>
+      applyMediaCanvasOps(canvas, [
+        { type: "add_edge", edge: edge("e1", "note", "img", "reference") },
+      ]),
+    ).toThrow("MEDIA_CANVAS_EDGE_INVALID");
+    expect(
+      isMediaCanvasDocument({
+        ...canvas,
+        nodes: canvas.nodes.map((entry) =>
+          entry.id === "note" ? { ...entry, primaryOutputId: "missing" } : entry,
+        ),
+      }),
+    ).toBe(false);
   });
 
   it("rejects a hand-edited document with an invalid edge", () => {

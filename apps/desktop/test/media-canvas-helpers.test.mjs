@@ -142,6 +142,11 @@ test("canvas nodes become the same workbench request as the generation page", as
     });
     const source = nodeFromLibrary(entry, { x: 0, y: 0 }, "2026-12-15T00:00:00.000Z");
     source.id = "source";
+    const note = draftNode("text", { x: 4, y: 5 }, "2026-12-15T00:00:00.000Z");
+    assert.equal(note.type, "text");
+    assert.equal(note.width, 280);
+    assert.equal(note.height, 160);
+    assert.deepEqual(note.outputs, []);
     const target = draftNode("image", { x: 400, y: 0 }, "2026-12-15T00:00:00.000Z");
     target.id = "target";
     target.prompt = "  a quiet room, morning light  ";
