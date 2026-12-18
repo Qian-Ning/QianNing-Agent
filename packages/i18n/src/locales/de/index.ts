@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "preview": "Vorschau",
+    "editNode": "Im Inspektor bearbeiten",
     "duplicate": "Duplizieren",
     "copy": "Kopieren",
     "saveAs": "Speichern unter…",

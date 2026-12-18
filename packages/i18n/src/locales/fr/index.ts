@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "preview": "Aperçu",
+    "editNode": "Modifier dans l'inspecteur",
     "duplicate": "Dupliquer",
     "copy": "Copier",
     "saveAs": "Enregistrer sous…",
