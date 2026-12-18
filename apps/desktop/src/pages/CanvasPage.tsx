@@ -9,7 +9,7 @@ import { CanvasPreviewDialog } from "../features/canvas/CanvasPreviewDialog";
 import { CanvasLibraryPanel } from "../features/canvas/CanvasLibraryPanel";
 import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
 import { buildCanvasGenerationRequest, canvasModelOptions } from "../features/canvas/canvas-generation";
-import { fitViewport, moveNodeOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
+import { addNodeSelection, fitViewport, moveNodeOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
 import { useCanvasGeneration } from "../features/canvas/useCanvasGeneration";
 import { useCanvasNodeActions } from "../features/canvas/useCanvasNodeActions";
 import { useCanvasShortcuts } from "../features/canvas/useCanvasShortcuts";
@@ -39,8 +39,7 @@ export function CanvasPage() {
     setSelectedIds,
   });
 
-  const selectNode = (id: string | null, additive = false) =>
-    setSelectedIds((current) => toggleNodeSelection(current, id, additive));
+  const selectNode = (id: string | null, additive = false) => setSelectedIds((current) => toggleNodeSelection(current, id, additive));
 
   useEffect(() => {
     setTitleDraft(document?.title ?? "");
@@ -231,6 +230,7 @@ export function CanvasPage() {
             onDuplicateNode={actions.duplicate}
             onCopyNode={actions.copy}
             onDeleteNode={actions.remove}
+            onSelectNodes={(ids) => setSelectedIds((current) => addNodeSelection(current, ids))}
             onSavePrimary={(id) => void actions.savePrimary(id)}
             onRevealPrimary={(id) => void actions.revealPrimary(id)}
             onPreviewNode={setPreviewNodeId}

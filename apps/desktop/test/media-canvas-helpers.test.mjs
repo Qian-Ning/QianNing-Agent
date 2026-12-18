@@ -119,14 +119,17 @@ test("canvas nodes become the same workbench request as the generation page", as
       "/src/features/canvas/canvas-generation.ts",
     );
     const {
+      addNodeSelection,
       cloneCanvasNode,
       deriveDraftFromImage,
       draftNode,
       missingLibraryOutputs,
       moveNodeOps,
+      nodesInRect,
       nodeFromLibrary,
       previewSources,
       primaryOutputOf,
+      rectFromPoints,
       recoverInterruptedNodes,
       toggleNodeSelection,
     } = await server.ssrLoadModule("/src/features/canvas/canvas-helpers.ts");

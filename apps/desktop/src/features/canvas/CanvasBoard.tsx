@@ -5,8 +5,9 @@ import type {
   MediaCanvasNode,
   MediaCanvasViewport,
 } from "@pi-desktop/shared";
-import { primaryOutputOf, screenToWorld } from "./canvas-helpers";
-import { CanvasMediaPreview } from "./CanvasMediaPreview";
+import { nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld } from "./canvas-helpers";
+import { CanvasContextMenu } from "./CanvasContextMenu";
+import { CanvasNodeView } from "./CanvasNodeView";
 
 type Props = {
   document: MediaCanvasDocument;
@@ -18,6 +19,7 @@ type Props = {
   onDuplicateNode: (id: string) => void;
   onCopyNode: (id: string) => void;
   onDeleteNode: (id: string) => void;
+  onSelectNodes: (ids: string[], additive: boolean) => void;
   onSavePrimary: (id: string) => void;
   onRevealPrimary: (id: string) => void;
   onPreviewNode: (id: string) => void;
@@ -26,8 +28,10 @@ type Props = {
 };
 
 type NodeMove = { id: string; x: number; y: number };
+type Marquee = { x: number; y: number; width: number; height: number };
 type Gesture =
   | { kind: "pan"; startX: number; startY: number; vx: number; vy: number }
+  | { kind: "marquee"; startX: number; startY: number; originX: number; originY: number }
   | {
       kind: "node";
       startX: number;
@@ -61,6 +65,7 @@ export function CanvasBoard({
   onDuplicateNode,
   onCopyNode,
   onDeleteNode,
+  onSelectNodes,
   onSavePrimary,
   onRevealPrimary,
   onPreviewNode,
@@ -76,6 +81,7 @@ export function CanvasBoard({
   const dragPreviewRef = useRef<NodeMove[]>([]);
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; nodeId: string } | null>(null);
+  const [marquee, setMarquee] = useState<Marquee | null>(null);
   viewportRef.current = document.viewport;
   onViewportRef.current = onViewportChange;
 
@@ -123,6 +129,21 @@ export function CanvasBoard({
     if (gesture?.kind === "node" && dragPreviewRef.current.length) {
       onMoveNodes(dragPreviewRef.current);
     }
+    if (gesture?.kind === "marquee") {
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (rect) {
+        const point = screenToWorld(
+          { x: event.clientX - rect.left, y: event.clientY - rect.top },
+          viewportRef.current,
+        );
+        const area = rectFromPoints(
+          { x: gesture.originX, y: gesture.originY },
+          point,
+        );
+        onSelectNodes(nodesInRect(document.nodes, area), true);
+      }
+      setMarquee(null);
+    }
     dragPreviewRef.current = [];
     setDragPreview([]);
   };
@@ -139,6 +160,18 @@ export function CanvasBoard({
       return;
     }
     const k = document.viewport.k || 1;
+    if (gesture.kind === "marquee") {
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const point = screenToWorld(
+        { x: event.clientX - rect.left, y: event.clientY - rect.top },
+        document.viewport,
+      );
+      setMarquee(
+        rectFromPoints({ x: gesture.originX, y: gesture.originY }, point),
+      );
+      return;
+    }
     const next = gesture.items.map((item) => ({
       id: item.id,
       x: item.originX + (event.clientX - gesture.startX) / k,
@@ -152,6 +185,23 @@ export function CanvasBoard({
     if (menu) setMenu(null);
     if (event.button !== 0) return;
     if (event.target instanceof Element && event.target.closest(".canvas-node")) return;
+    if (event.shiftKey) {
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      const world = screenToWorld(
+        { x: event.clientX - rect.left, y: event.clientY - rect.top },
+        viewportRef.current,
+      );
+      gestureRef.current = {
+        kind: "marquee",
+        startX: event.clientX,
+        startY: event.clientY,
+        originX: world.x,
+        originY: world.y,
+      };
+      rootRef.current?.setPointerCapture(event.pointerId);
+      return;
+    }
     gestureRef.current = {
       kind: "pan",
       startX: event.clientX,
@@ -231,110 +281,63 @@ export function CanvasBoard({
           })}
         </svg>
 
-        {document.nodes.map((node) => {
-          const position = positions.get(node.id) ?? node;
-          const selected = selectedNodeIds.includes(node.id);
-          return (
-            <div
-              key={node.id}
-              className={`canvas-node ${selected ? "is-selected" : ""} canvas-node-${node.type}`}
-              style={{
-                left: position.x,
-                top: position.y,
-                width: node.width,
-                height: node.height,
-              }}
-              onPointerDown={(event) => startNodeDrag(event, node)}
-              onClick={(event) => {
-                const additive = event.shiftKey || event.metaKey || event.ctrlKey;
-                if (additive) onSelectNode(node.id, true);
-                else if (!selectedNodeIds.includes(node.id)) onSelectNode(node.id);
-              }}
-              onDoubleClick={(event) => {
-                event.stopPropagation();
-                onPreviewNode(node.id);
-              }}
-              onContextMenu={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                onSelectNode(node.id);
-                const rect = rootRef.current?.getBoundingClientRect();
-                setMenu({
-                  x: event.clientX - (rect?.left ?? 0),
-                  y: event.clientY - (rect?.top ?? 0),
-                  nodeId: node.id,
-                });
-              }}
-            >
-              <div className="canvas-node-head">
-                <span className="canvas-node-kind">
-                  {t(node.type === "image" ? "canvas.kindImage" : "canvas.kindVideo")}
-                  {node.outputs.length > 1 ? ` · ${node.outputs.length}` : ""}
-                </span>
-                <span className={`canvas-node-status canvas-node-status-${node.status}`}>
-                  {node.status}
-                </span>
-              </div>
-              <div className="canvas-node-media">
-                {node.status === "running" && !node.outputs.length ? (
-                  <span className="canvas-node-placeholder">{t("canvas.generating")}</span>
-                ) : (
-                  <CanvasMediaPreview node={node} />
-                )}
-              </div>
-              <p className="canvas-node-prompt">
-                {node.prompt.trim() || t("canvas.noPrompt")}
-              </p>
-              <button
-                type="button"
-                className="canvas-port canvas-port-in"
-                aria-label={t("canvas.connectInput")}
-                title={t("canvas.connectInput")}
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  if (connectFrom && onConnect(connectFrom, node.id)) setConnectFrom(null);
-                }}
-              />
-              <button
-                type="button"
-                className={`canvas-port canvas-port-out ${connectFrom === node.id ? "is-connecting" : ""}`}
-                aria-label={t("canvas.connectOutput")}
-                title={t("canvas.connectOutput")}
-                onPointerDown={(event) => event.stopPropagation()}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setConnectFrom((current) => (current === node.id ? null : node.id));
-                }}
-              />
-            </div>
-          );
-        })}
+        {document.nodes.map((node) => (
+          <CanvasNodeView
+            key={node.id}
+            node={node}
+            position={positions.get(node.id) ?? node}
+            selected={selectedNodeIds.includes(node.id)}
+            connectFrom={connectFrom}
+            onPointerDown={(event) => startNodeDrag(event, node)}
+            onSelect={(additive) => {
+              if (additive) onSelectNode(node.id, true);
+              else if (!selectedNodeIds.includes(node.id)) onSelectNode(node.id);
+            }}
+            onPreview={() => onPreviewNode(node.id)}
+            onContextMenu={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              onSelectNode(node.id);
+              const rect = rootRef.current?.getBoundingClientRect();
+              setMenu({
+                x: event.clientX - (rect?.left ?? 0),
+                y: event.clientY - (rect?.top ?? 0),
+                nodeId: node.id,
+              });
+            }}
+            onConnectInput={() => {
+              if (connectFrom && onConnect(connectFrom, node.id)) setConnectFrom(null);
+            }}
+            onToggleOutput={() => {
+              setConnectFrom((current) => (current === node.id ? null : node.id));
+            }}
+          />
+        ))}
+        {marquee ? (
+          <div
+            className="canvas-marquee"
+            style={{
+              left: marquee.x,
+              top: marquee.y,
+              width: marquee.width,
+              height: marquee.height,
+            }}
+          />
+        ) : null}
       </div>
 
       {menu ? (
-        <div
-          className="canvas-context-menu"
-          role="menu"
-          style={{ left: menu.x, top: menu.y }}
-          onPointerDown={(event) => event.stopPropagation()}
-        >
-          <button type="button" role="menuitem" onClick={() => { onDuplicateNode(menu.nodeId); setMenu(null); }}>
-            {t("canvas.duplicate")}
-          </button>
-          <button type="button" role="menuitem" onClick={() => { onCopyNode(menu.nodeId); setMenu(null); }}>
-            {t("canvas.copy")}
-          </button>
-          <button type="button" role="menuitem" disabled={!menuPath} onClick={() => { onSavePrimary(menu.nodeId); setMenu(null); }}>
-            {t("canvas.saveAs")}
-          </button>
-          <button type="button" role="menuitem" disabled={!menuPath} onClick={() => { onRevealPrimary(menu.nodeId); setMenu(null); }}>
-            {t("canvas.reveal")}
-          </button>
-          <button type="button" role="menuitem" onClick={() => { onDeleteNode(menu.nodeId); setMenu(null); }}>
-            {t("canvas.removeNode")}
-          </button>
-        </div>
+        <CanvasContextMenu
+          x={menu.x}
+          y={menu.y}
+          hasPath={Boolean(menuPath)}
+          onDuplicate={() => onDuplicateNode(menu.nodeId)}
+          onCopy={() => onCopyNode(menu.nodeId)}
+          onSave={() => onSavePrimary(menu.nodeId)}
+          onReveal={() => onRevealPrimary(menu.nodeId)}
+          onDelete={() => onDeleteNode(menu.nodeId)}
+          onClose={() => setMenu(null)}
+        />
       ) : null}
 
       {!document.nodes.length ? (
