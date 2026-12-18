@@ -6,6 +6,7 @@ import type {
   MediaCanvasViewport,
 } from "@pi-desktop/shared";
 import { screenToWorld } from "./canvas-helpers";
+import { CanvasMediaPreview } from "./CanvasMediaPreview";
 
 type Props = {
   document: MediaCanvasDocument;
@@ -205,8 +206,6 @@ export function CanvasBoard({
 
         {document.nodes.map((node) => {
           const position = positions.get(node.id) ?? node;
-          const output = node.outputs.find((item) => item.id === node.primaryOutputId) ?? node.outputs[0];
-          const preview = output?.thumbUrl ?? output?.url;
           const selected = selectedNodeId === node.id;
           return (
             <div
@@ -231,16 +230,10 @@ export function CanvasBoard({
                 </span>
               </div>
               <div className="canvas-node-media">
-                {preview ? (
-                  node.type === "video" ? (
-                    <video src={output?.url} poster={output?.thumbUrl} muted playsInline preload="metadata" />
-                  ) : (
-                    <img src={preview} alt={node.prompt || t("canvas.kindImage")} draggable={false} />
-                  )
+                {node.status === "running" && !node.outputs.length ? (
+                  <span className="canvas-node-placeholder">{t("canvas.generating")}</span>
                 ) : (
-                  <span className="canvas-node-placeholder">
-                    {node.status === "running" ? t("canvas.generating") : t("canvas.noPreview")}
-                  </span>
+                  <CanvasMediaPreview node={node} />
                 )}
               </div>
               <p className="canvas-node-prompt">

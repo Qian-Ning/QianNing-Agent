@@ -41,6 +41,7 @@ export function CanvasPage() {
       selectedNode ? canvasModelOptions(providers, selectedNode.type, selectedNode.model ?? null) : [],
     [providers, selectedNode],
   );
+  const libraryIds = useMemo(() => new Set(workspace.library.map((entry) => entry.id)), [workspace.library]);
 
   const commitTitle = () => {
     if (!document) return;
@@ -255,6 +256,7 @@ export function CanvasPage() {
         {selectedNode ? (
           <CanvasInspector
             node={selectedNode}
+            libraryIds={libraryIds}
             modelOptions={modelOptions}
             generating={generation.active?.nodeId === selectedNode.id}
             busy={Boolean(generation.active)}

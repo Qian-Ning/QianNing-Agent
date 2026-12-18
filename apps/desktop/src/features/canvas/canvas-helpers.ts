@@ -187,3 +187,19 @@ export function draftNodeAt(
   const position = placementPoint(document.nodes, center, size.width, size.height);
   return draftNode(type, position, now);
 }
+/** Candidate preview URLs, small copy first, with blanks removed. */
+export function previewSources(output: MediaCanvasOutput | undefined): string[] {
+  if (!output) return [];
+  return [...new Set([output.thumbUrl, output.url].filter((value): value is string => Boolean(value)))];
+}
+
+/** Outputs whose library id is no longer present in the library index. */
+export function missingLibraryOutputs(
+  node: MediaCanvasNode,
+  libraryIds: ReadonlySet<string>,
+): MediaCanvasOutput[] {
+  return node.outputs.filter((output) => {
+    if (!output.libraryId) return false;
+    return !libraryIds.has(output.libraryId);
+  });
+}

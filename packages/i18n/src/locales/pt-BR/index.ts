@@ -3933,6 +3933,8 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "assetMissing": "Arquivo indisponível",
+    "notInLibrary": "Saídas que não estão mais na biblioteca: {{count}}",
     "undo": "Desfazer",
     "redo": "Refazer",
     "newImageNode": "Nova imagem",
