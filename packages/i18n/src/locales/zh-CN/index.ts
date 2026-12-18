@@ -3965,6 +3965,8 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "assetMissing": "素材已不可用",
+    "notInLibrary": "已不在素材库中的输出：{{count}}",
     "undo": "撤销",
     "redo": "重做",
     "newImageNode": "新建图片",

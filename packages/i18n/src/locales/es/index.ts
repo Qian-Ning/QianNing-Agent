@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "assetMissing": "Archivo no disponible",
+    "notInLibrary": "Salidas que ya no están en la biblioteca: {{count}}",
     "undo": "Deshacer",
     "redo": "Rehacer",
     "newImageNode": "Nueva imagen",

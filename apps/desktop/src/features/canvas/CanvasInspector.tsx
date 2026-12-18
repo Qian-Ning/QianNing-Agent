@@ -10,9 +10,12 @@ import {
 import { DEFAULT_VIDEO_DURATION } from "../workbench/presets";
 import { WorkbenchModelPicker, type WorkbenchModelOption } from "../workbench/WorkbenchModelPicker";
 import { CanvasOutputStrip } from "./CanvasOutputStrip";
+import { CanvasMediaPreview } from "./CanvasMediaPreview";
+import { missingLibraryOutputs } from "./canvas-helpers";
 
 type Props = {
   node: MediaCanvasNode;
+  libraryIds: ReadonlySet<string>;
   modelOptions: WorkbenchModelOption[];
   generating: boolean;
   busy: boolean;
@@ -34,6 +37,7 @@ function clampInt(value: string, min: number, max: number, fallback: number): nu
 
 export function CanvasInspector({
   node,
+  libraryIds,
   modelOptions,
   generating,
   busy,
@@ -47,8 +51,7 @@ export function CanvasInspector({
   onClose,
 }: Props) {
   const { t } = useTranslation();
-  const output = node.outputs.find((item) => item.id === node.primaryOutputId) ?? node.outputs[0];
-  const preview = output?.thumbUrl ?? output?.url;
+  const missingLibrary = missingLibraryOutputs(node, libraryIds);
   const count = node.params.count ?? 1;
   const maxCount = node.type === "image" ? MAX_GENERATED_IMAGES : MAX_GENERATED_VIDEOS;
   const duration = node.params.durationSeconds ?? DEFAULT_VIDEO_DURATION;
@@ -66,17 +69,19 @@ export function CanvasInspector({
         </button>
       </div>
 
-      {preview ? (
+      {node.outputs.length ? (
         <div className="canvas-inspector-preview">
-          {node.type === "video" ? (
-            <video src={output?.url} poster={output?.thumbUrl} controls />
-          ) : (
-            <img src={preview} alt={node.prompt || t("canvas.kindImage")} />
-          )}
+          <CanvasMediaPreview node={node} controls />
         </div>
       ) : null}
 
       <CanvasOutputStrip node={node} onSelectPrimary={onSelectPrimary} />
+
+      {missingLibrary.length ? (
+        <p className="canvas-warning">
+          {t("canvas.notInLibrary", { count: missingLibrary.length })}
+        </p>
+      ) : null}
 
       <div className="canvas-field">
         <span>{t("canvas.model")}</span>

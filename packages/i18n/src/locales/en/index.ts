@@ -4016,6 +4016,8 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "dismiss": "Dismiss",
     "connectInput": "Input port",
     "connectOutput": "Output port",
+    "assetMissing": "Asset unavailable",
+    "notInLibrary": "Outputs no longer in the media library: {{count}}",
     "undo": "Undo",
     "redo": "Redo",
     "newImageNode": "New image",

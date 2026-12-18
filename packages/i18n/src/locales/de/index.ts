@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "assetMissing": "Datei nicht verfügbar",
+    "notInLibrary": "Ausgaben nicht mehr in der Bibliothek: {{count}}",
     "undo": "Rückgängig",
     "redo": "Wiederholen",
     "newImageNode": "Neues Bild",

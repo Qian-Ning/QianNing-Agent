@@ -829,6 +829,31 @@
   cursor: not-allowed;
 }
 
+
+.canvas-media-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  padding: 8px;
+  color: var(--ds-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-compact);
+  text-align: center;
+}
+
+.canvas-warning {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--ds-error) 10%, transparent);
+  color: var(--ds-error);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .canvas-primary-button:hover {
     background: var(--ds-accent-hover);

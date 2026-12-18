@@ -4000,6 +4000,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "assetMissing": "Dosya kullanılamıyor",
+    "notInLibrary": "Kitaplıkta artık olmayan çıktılar: {{count}}",
     "undo": "Geri al",
     "redo": "Yinele",
     "newImageNode": "Yeni görsel",

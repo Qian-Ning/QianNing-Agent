@@ -118,9 +118,8 @@ test("canvas nodes become the same workbench request as the generation page", as
     const { buildCanvasGenerationRequest, canvasModelOptions } = await server.ssrLoadModule(
       "/src/features/canvas/canvas-generation.ts",
     );
-    const { draftNode, nodeFromLibrary, recoverInterruptedNodes } = await server.ssrLoadModule(
-      "/src/features/canvas/canvas-helpers.ts",
-    );
+    const { draftNode, missingLibraryOutputs, nodeFromLibrary, previewSources, recoverInterruptedNodes } =
+      await server.ssrLoadModule("/src/features/canvas/canvas-helpers.ts");
     const document = createMediaCanvasDocument({
       id: "canvas-2",
       title: "Generate",
@@ -189,6 +188,10 @@ test("canvas nodes become the same workbench request as the generation page", as
     ];
     const options = canvasModelOptions(providers, "image", null);
     assert.deepEqual(options.map((option) => option.modelId), ["image-model"]);
+
+    assert.deepEqual(previewSources(source.outputs[0]), [entry.thumbUrl, entry.url]);
+    assert.equal(missingLibraryOutputs(source, new Set(["lib-1"])).length, 0);
+    assert.equal(missingLibraryOutputs(source, new Set()).length, 1);
 
     const stuck = draftNode("image", { x: 0, y: 0 }, "2026-12-15T00:00:00.000Z");
     stuck.id = "stuck";

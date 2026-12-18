@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "assetMissing": "Fichier indisponible",
+    "notInLibrary": "Sorties absentes de la bibliothèque : {{count}}",
     "undo": "Annuler",
     "redo": "Rétablir",
     "newImageNode": "Nouvelle image",
