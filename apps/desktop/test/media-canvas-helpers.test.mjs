@@ -123,6 +123,8 @@ test("canvas nodes become the same workbench request as the generation page", as
       cloneCanvasNode,
       deriveDraftFromImage,
       draftNode,
+      fitViewport,
+      fitViewportForSelection,
       missingLibraryOutputs,
       moveNodeOps,
       nodesInRect,

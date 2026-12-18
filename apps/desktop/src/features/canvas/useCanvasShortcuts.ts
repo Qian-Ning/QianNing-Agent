@@ -7,6 +7,7 @@ type ShortcutContext = {
   selectedIds: string[];
   clearSelection: () => void;
   generate: () => void;
+  fit: () => void;
   undo: () => void;
   redo: () => void;
   copy: (ids: string | string[]) => void;
@@ -69,6 +70,11 @@ function handleNodeKey(
   if (mod && event.key === "Enter" && context.selectedNode) {
     event.preventDefault();
     context.generate();
+    return true;
+  }
+  if (!mod && !typing && event.key.toLowerCase() === "f") {
+    event.preventDefault();
+    context.fit();
     return true;
   }
   if (event.key === "Escape" && !typing) {
