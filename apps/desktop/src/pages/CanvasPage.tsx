@@ -9,7 +9,7 @@ import { CanvasPreviewDialog } from "../features/canvas/CanvasPreviewDialog";
 import { CanvasLibraryPanel } from "../features/canvas/CanvasLibraryPanel";
 import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
 import { buildCanvasGenerationRequest, canvasModelOptions } from "../features/canvas/canvas-generation";
-import { fitViewport } from "../features/canvas/canvas-helpers";
+import { fitViewport, moveNodeOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
 import { useCanvasGeneration } from "../features/canvas/useCanvasGeneration";
 import { useCanvasNodeActions } from "../features/canvas/useCanvasNodeActions";
 import { useCanvasShortcuts } from "../features/canvas/useCanvasShortcuts";
@@ -26,7 +26,8 @@ export function CanvasPage() {
     refreshLibrary: workspace.refreshLibrary,
   });
   const [titleDraft, setTitleDraft] = useState("");
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const selectedNodeId = selectedIds[selectedIds.length - 1] ?? null;
   const [previewNodeId, setPreviewNodeId] = useState<string | null>(null);
   const [boardSize, setBoardSize] = useState({ width: 1200, height: 800 });
   const document = workspace.document;
@@ -35,22 +36,22 @@ export function CanvasPage() {
     activeSessionId,
     applyOps: workspace.applyOps,
     setError: workspace.setError,
-    setSelectedNodeId,
+    setSelectedIds,
   });
+
+  const selectNode = (id: string | null, additive = false) =>
+    setSelectedIds((current) => toggleNodeSelection(current, id, additive));
 
   useEffect(() => {
     setTitleDraft(document?.title ?? "");
-    setSelectedNodeId(null);
+    setSelectedIds([]);
   }, [document?.id, document?.title]);
 
   const selectedNode = useMemo(
     () => document?.nodes.find((node) => node.id === selectedNodeId) ?? null,
     [document, selectedNodeId],
   );
-  const previewNode = useMemo(
-    () => document?.nodes.find((node) => node.id === previewNodeId) ?? null,
-    [document, previewNodeId],
-  );
+  const previewNode = useMemo(() => document?.nodes.find((node) => node.id === previewNodeId) ?? null, [document, previewNodeId]);
   const modelOptions = useMemo(
     () =>
       selectedNode ? canvasModelOptions(providers, selectedNode.type, selectedNode.model ?? null) : [],
@@ -72,12 +73,12 @@ export function CanvasPage() {
     const entry = workspace.library.find((item) => item.id === entryId);
     if (!entry) return;
     const nodeId = workspace.addLibraryEntry(entry, boardSize);
-    if (nodeId) setSelectedNodeId(nodeId);
+    if (nodeId) setSelectedIds([nodeId]);
   };
 
   const createDraft = (type: "image" | "video") => {
     const nodeId = workspace.addDraftNode(type, boardSize);
-    if (nodeId) setSelectedNodeId(nodeId);
+    if (nodeId) setSelectedIds([nodeId]);
   };
 
   const fit = () => {
@@ -115,7 +116,8 @@ export function CanvasPage() {
   useCanvasShortcuts({
     selectedNode,
     selectedNodeId,
-    setSelectedNodeId,
+    selectedIds,
+    clearSelection: () => setSelectedIds([]),
     generate,
     undo: workspace.undo,
     redo: workspace.redo,
@@ -219,9 +221,9 @@ export function CanvasPage() {
         <div className="canvas-stage">
           <CanvasBoard
             document={document}
-            selectedNodeId={selectedNodeId}
-            onSelectNode={setSelectedNodeId}
-            onMoveNode={(id, x, y) => workspace.applyOps([{ type: "move_node", id, x, y }])}
+            selectedNodeIds={selectedIds}
+            onSelectNode={selectNode}
+            onMoveNodes={(moves) => workspace.applyOps(moveNodeOps(moves))}
             onViewportChange={(viewport) =>
               workspace.applyOps([{ type: "set_viewport", viewport }], false)
             }
@@ -236,7 +238,7 @@ export function CanvasPage() {
               const entry = workspace.library.find((item) => item.id === entryId);
               if (!entry) return;
               const nodeId = workspace.addLibraryEntryAt(entry, point);
-              if (nodeId) setSelectedNodeId(nodeId);
+              if (nodeId) setSelectedIds([nodeId]);
             }}
             onBoardSize={setBoardSize}
           />
@@ -289,7 +291,7 @@ export function CanvasPage() {
             onSavePrimary={() => void actions.savePrimary(selectedNode.id)}
             onRevealPrimary={() => void actions.revealPrimary(selectedNode.id)}
             onDelete={() => actions.remove(selectedNode.id)}
-            onClose={() => setSelectedNodeId(null)}
+            onClose={() => selectNode(null)}
           />
         ) : null}
       </div>
@@ -299,7 +301,7 @@ export function CanvasPage() {
           node={previewNode}
           onClose={() => setPreviewNodeId(null)}
           onEdit={() => {
-            setSelectedNodeId(previewNode.id);
+            setSelectedIds([previewNode.id]);
             setPreviewNodeId(null);
           }}
           onSave={() => void actions.savePrimary(previewNode.id)}

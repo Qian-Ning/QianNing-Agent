@@ -10,9 +10,9 @@ import { CanvasMediaPreview } from "./CanvasMediaPreview";
 
 type Props = {
   document: MediaCanvasDocument;
-  selectedNodeId: string | null;
-  onSelectNode: (id: string | null) => void;
-  onMoveNode: (id: string, x: number, y: number) => void;
+  selectedNodeIds: string[];
+  onSelectNode: (id: string | null, additive?: boolean) => void;
+  onMoveNodes: (moves: { id: string; x: number; y: number }[]) => void;
   onViewportChange: (viewport: MediaCanvasViewport) => void;
   onConnect: (fromId: string, toId: string) => boolean;
   onDuplicateNode: (id: string) => void;
@@ -25,12 +25,19 @@ type Props = {
   onBoardSize: (size: { width: number; height: number }) => void;
 };
 
+type NodeMove = { id: string; x: number; y: number };
 type Gesture =
   | { kind: "pan"; startX: number; startY: number; vx: number; vy: number }
-  | { kind: "node"; id: string; startX: number; startY: number; originX: number; originY: number };
+  | {
+      kind: "node";
+      startX: number;
+      startY: number;
+      items: { id: string; originX: number; originY: number }[];
+    };
 
-function nodePosition(node: MediaCanvasNode, preview: { id: string; x: number; y: number } | null) {
-  return preview && preview.id === node.id ? { x: preview.x, y: preview.y } : { x: node.x, y: node.y };
+function nodePosition(node: MediaCanvasNode, preview: NodeMove[]) {
+  const moved = preview.find((item) => item.id === node.id);
+  return moved ? { x: moved.x, y: moved.y } : { x: node.x, y: node.y };
 }
 
 function edgePath(from: MediaCanvasNode, to: MediaCanvasNode, positions: Map<string, { x: number; y: number }>) {
@@ -46,9 +53,9 @@ function edgePath(from: MediaCanvasNode, to: MediaCanvasNode, positions: Map<str
 
 export function CanvasBoard({
   document,
-  selectedNodeId,
+  selectedNodeIds,
   onSelectNode,
-  onMoveNode,
+  onMoveNodes,
   onViewportChange,
   onConnect,
   onDuplicateNode,
@@ -65,8 +72,8 @@ export function CanvasBoard({
   const gestureRef = useRef<Gesture | null>(null);
   const viewportRef = useRef(document.viewport);
   const onViewportRef = useRef(onViewportChange);
-  const [dragPreview, setDragPreview] = useState<{ id: string; x: number; y: number } | null>(null);
-  const dragPreviewRef = useRef<{ id: string; x: number; y: number } | null>(null);
+  const [dragPreview, setDragPreview] = useState<NodeMove[]>([]);
+  const dragPreviewRef = useRef<NodeMove[]>([]);
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; nodeId: string } | null>(null);
   viewportRef.current = document.viewport;
@@ -113,11 +120,11 @@ export function CanvasBoard({
     if (rootRef.current?.hasPointerCapture(event.pointerId)) {
       rootRef.current.releasePointerCapture(event.pointerId);
     }
-    if (gesture?.kind === "node" && dragPreviewRef.current) {
-      onMoveNode(gesture.id, dragPreviewRef.current.x, dragPreviewRef.current.y);
+    if (gesture?.kind === "node" && dragPreviewRef.current.length) {
+      onMoveNodes(dragPreviewRef.current);
     }
-    dragPreviewRef.current = null;
-    setDragPreview(null);
+    dragPreviewRef.current = [];
+    setDragPreview([]);
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -132,11 +139,11 @@ export function CanvasBoard({
       return;
     }
     const k = document.viewport.k || 1;
-    const next = {
-      id: gesture.id,
-      x: gesture.originX + (event.clientX - gesture.startX) / k,
-      y: gesture.originY + (event.clientY - gesture.startY) / k,
-    };
+    const next = gesture.items.map((item) => ({
+      id: item.id,
+      x: item.originX + (event.clientX - gesture.startX) / k,
+      y: item.originY + (event.clientY - gesture.startY) / k,
+    }));
     dragPreviewRef.current = next;
     setDragPreview(next);
   };
@@ -159,15 +166,17 @@ export function CanvasBoard({
   const startNodeDrag = (event: PointerEvent<HTMLDivElement>, node: MediaCanvasNode) => {
     if (menu) setMenu(null);
     if (event.button !== 0) return;
+    if (event.shiftKey || event.metaKey || event.ctrlKey) return;
     event.stopPropagation();
-    onSelectNode(node.id);
+    if (!selectedNodeIds.includes(node.id)) onSelectNode(node.id);
+    const ids = selectedNodeIds.includes(node.id) ? selectedNodeIds : [node.id];
     gestureRef.current = {
       kind: "node",
-      id: node.id,
       startX: event.clientX,
       startY: event.clientY,
-      originX: node.x,
-      originY: node.y,
+      items: document.nodes
+        .filter((entry) => ids.includes(entry.id))
+        .map((entry) => ({ id: entry.id, originX: entry.x, originY: entry.y })),
     };
     rootRef.current?.setPointerCapture(event.pointerId);
   };
@@ -224,7 +233,7 @@ export function CanvasBoard({
 
         {document.nodes.map((node) => {
           const position = positions.get(node.id) ?? node;
-          const selected = selectedNodeId === node.id;
+          const selected = selectedNodeIds.includes(node.id);
           return (
             <div
               key={node.id}
@@ -236,7 +245,11 @@ export function CanvasBoard({
                 height: node.height,
               }}
               onPointerDown={(event) => startNodeDrag(event, node)}
-              onClick={() => onSelectNode(node.id)}
+              onClick={(event) => {
+                const additive = event.shiftKey || event.metaKey || event.ctrlKey;
+                if (additive) onSelectNode(node.id, true);
+                else if (!selectedNodeIds.includes(node.id)) onSelectNode(node.id);
+              }}
               onDoubleClick={(event) => {
                 event.stopPropagation();
                 onPreviewNode(node.id);

@@ -1,17 +1,18 @@
-import { type Dispatch, type SetStateAction, useEffect } from "react";
+import { useEffect } from "react";
 import type { MediaCanvasNode } from "@pi-desktop/shared";
 
 type ShortcutContext = {
   selectedNode: MediaCanvasNode | null;
   selectedNodeId: string | null;
-  setSelectedNodeId: Dispatch<SetStateAction<string | null>>;
+  selectedIds: string[];
+  clearSelection: () => void;
   generate: () => void;
   undo: () => void;
   redo: () => void;
-  copy: (id: string) => void;
+  copy: (ids: string | string[]) => void;
   paste: () => void;
-  duplicate: (id: string) => void;
-  remove: (id: string) => void;
+  duplicate: (ids: string | string[]) => void;
+  remove: (ids: string | string[]) => void;
 };
 
 function isTypingTarget(target: EventTarget | null): boolean {
@@ -40,10 +41,10 @@ function handleClipboard(
   typing: boolean,
   context: ShortcutContext,
 ): boolean {
-  if (!mod || typing) return false;
-  if (key === "c" && context.selectedNodeId) {
+  if (!mod || typing || !context.selectedIds.length) return false;
+  if (key === "c") {
     event.preventDefault();
-    context.copy(context.selectedNodeId);
+    context.copy(context.selectedIds);
     return true;
   }
   if (key === "v") {
@@ -51,9 +52,9 @@ function handleClipboard(
     context.paste();
     return true;
   }
-  if (key === "d" && context.selectedNodeId) {
+  if (key === "d") {
     event.preventDefault();
-    context.duplicate(context.selectedNodeId);
+    context.duplicate(context.selectedIds);
     return true;
   }
   return false;
@@ -71,12 +72,12 @@ function handleNodeKey(
     return true;
   }
   if (event.key === "Escape" && !typing) {
-    context.setSelectedNodeId(null);
+    context.clearSelection();
     return true;
   }
-  if ((event.key === "Delete" || event.key === "Backspace") && !typing && context.selectedNodeId) {
+  if ((event.key === "Delete" || event.key === "Backspace") && !typing && context.selectedIds.length) {
     event.preventDefault();
-    context.remove(context.selectedNodeId);
+    context.remove(context.selectedIds);
     return true;
   }
   return false;

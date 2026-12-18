@@ -9,55 +9,62 @@ export function useCanvasNodeActions({
   activeSessionId,
   applyOps,
   setError,
-  setSelectedNodeId,
+  setSelectedIds,
 }: {
   document: MediaCanvasDocument | null;
   activeSessionId: string;
   applyOps: (ops: readonly MediaCanvasOp[], record?: boolean) => MediaCanvasDocument | null;
   setError: (message: string | null) => void;
-  setSelectedNodeId: Dispatch<SetStateAction<string | null>>;
+  setSelectedIds: Dispatch<SetStateAction<string[]>>;
 }) {
-  const clipboard = useRef<MediaCanvasNode | null>(null);
+  const clipboard = useRef<MediaCanvasNode[]>([]);
   const pasteCount = useRef(0);
 
   const duplicate = useCallback(
-    (nodeId: string) => {
-      const node = document?.nodes.find((entry) => entry.id === nodeId);
-      if (!node) return;
-      const copy = cloneCanvasNode(node, crypto.randomUUID(), new Date().toISOString());
-      if (applyOps([{ type: "add_node", node: copy }])) setSelectedNodeId(copy.id);
+    (nodeIds: string | string[]) => {
+      const ids = Array.isArray(nodeIds) ? nodeIds : [nodeIds];
+      const now = new Date().toISOString();
+      const copies = (document?.nodes ?? [])
+        .filter((entry) => ids.includes(entry.id))
+        .map((entry) => cloneCanvasNode(entry, crypto.randomUUID(), now));
+      if (!copies.length) return;
+      const applied = applyOps(copies.map((node) => ({ type: "add_node", node })));
+      if (applied) setSelectedIds(copies.map((node) => node.id));
     },
-    [applyOps, document, setSelectedNodeId],
+    [applyOps, document, setSelectedIds],
   );
 
   const copy = useCallback(
-    (nodeId: string) => {
-      const node = document?.nodes.find((entry) => entry.id === nodeId);
-      if (!node) return;
-      clipboard.current = node;
+    (nodeIds: string | string[]) => {
+      const ids = Array.isArray(nodeIds) ? nodeIds : [nodeIds];
+      const nodes = (document?.nodes ?? []).filter((entry) => ids.includes(entry.id));
+      if (!nodes.length) return;
+      clipboard.current = nodes;
       pasteCount.current = 0;
     },
     [document],
   );
 
   const paste = useCallback(() => {
-    if (!document || !clipboard.current) return;
+    if (!document || !clipboard.current.length) return;
     pasteCount.current += 1;
-    const copy = cloneCanvasNode(
-      clipboard.current,
-      crypto.randomUUID(),
-      new Date().toISOString(),
-      40 * pasteCount.current,
+    const now = new Date().toISOString();
+    const offset = 40 * pasteCount.current;
+    const copies = clipboard.current.map((node) =>
+      cloneCanvasNode(node, crypto.randomUUID(), now, offset),
     );
-    if (applyOps([{ type: "add_node", node: copy }])) setSelectedNodeId(copy.id);
-  }, [applyOps, document, setSelectedNodeId]);
+    const applied = applyOps(copies.map((node) => ({ type: "add_node", node })));
+    if (applied) setSelectedIds(copies.map((node) => node.id));
+  }, [applyOps, document, setSelectedIds]);
 
   const remove = useCallback(
-    (nodeId: string) => {
-      applyOps([{ type: "remove_node", id: nodeId }]);
-      setSelectedNodeId((current) => (current === nodeId ? null : current));
+    (nodeIds: string | string[]) => {
+      const ids = Array.isArray(nodeIds) ? nodeIds : [nodeIds];
+      if (!ids.length) return;
+      applyOps(ids.map((id) => ({ type: "remove_node", id })));
+      setSelectedIds((current) => current.filter((id) => !ids.includes(id)));
     },
-    [applyOps, setSelectedNodeId],
+    [applyOps, setSelectedIds],
   );
 
   const derive = useCallback(
@@ -71,9 +78,9 @@ export function useCanvasNodeActions({
         { type: "add_node", node: derived.node },
         { type: "add_edge", edge: derived.edge },
       ]);
-      if (applied) setSelectedNodeId(derived.node.id);
+      if (applied) setSelectedIds([derived.node.id]);
     },
-    [applyOps, document, setSelectedNodeId],
+    [applyOps, document, setSelectedIds],
   );
 
   const pathFor = (nodeId: string): string | undefined => {
