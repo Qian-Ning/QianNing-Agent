@@ -16,9 +16,9 @@ type Props = {
   onMoveNodes: (moves: { id: string; x: number; y: number }[]) => void;
   onViewportChange: (viewport: MediaCanvasViewport) => void;
   onConnect: (fromId: string, toId: string) => boolean;
-  onDuplicateNode: (id: string) => void;
-  onCopyNode: (id: string) => void;
-  onDeleteNode: (id: string) => void;
+  onDuplicateNode: (ids: string | string[]) => void;
+  onCopyNode: (ids: string | string[]) => void;
+  onDeleteNode: (ids: string | string[]) => void;
   onSelectNodes: (ids: string[], additive: boolean) => void;
   onSavePrimary: (id: string) => void;
   onRevealPrimary: (id: string) => void;
@@ -80,7 +80,7 @@ export function CanvasBoard({
   const [dragPreview, setDragPreview] = useState<NodeMove[]>([]);
   const dragPreviewRef = useRef<NodeMove[]>([]);
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
-  const [menu, setMenu] = useState<{ x: number; y: number; nodeId: string } | null>(null);
+  const [menu, setMenu] = useState<{ x: number; y: number; nodeId: string; ids: string[] } | null>(null);
   const [marquee, setMarquee] = useState<Marquee | null>(null);
   viewportRef.current = document.viewport;
   onViewportRef.current = onViewportChange;
@@ -297,12 +297,14 @@ export function CanvasBoard({
             onContextMenu={(event) => {
               event.preventDefault();
               event.stopPropagation();
-              onSelectNode(node.id);
+              const keepGroup = selectedNodeIds.length > 1 && selectedNodeIds.includes(node.id);
+              if (!keepGroup) onSelectNode(node.id);
               const rect = rootRef.current?.getBoundingClientRect();
               setMenu({
                 x: event.clientX - (rect?.left ?? 0),
                 y: event.clientY - (rect?.top ?? 0),
                 nodeId: node.id,
+                ids: keepGroup ? [...selectedNodeIds] : [node.id],
               });
             }}
             onConnectInput={() => {
@@ -331,11 +333,12 @@ export function CanvasBoard({
           x={menu.x}
           y={menu.y}
           hasPath={Boolean(menuPath)}
-          onDuplicate={() => onDuplicateNode(menu.nodeId)}
-          onCopy={() => onCopyNode(menu.nodeId)}
+          selectedCount={menu.ids.length}
+          onDuplicate={() => onDuplicateNode(menu.ids)}
+          onCopy={() => onCopyNode(menu.ids)}
           onSave={() => onSavePrimary(menu.nodeId)}
           onReveal={() => onRevealPrimary(menu.nodeId)}
-          onDelete={() => onDeleteNode(menu.nodeId)}
+          onDelete={() => onDeleteNode(menu.ids)}
           onClose={() => setMenu(null)}
         />
       ) : null}

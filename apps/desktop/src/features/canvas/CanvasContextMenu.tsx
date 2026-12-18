@@ -5,6 +5,7 @@ export function CanvasContextMenu({
   x,
   y,
   hasPath,
+  selectedCount,
   onDuplicate,
   onCopy,
   onSave,
@@ -15,6 +16,7 @@ export function CanvasContextMenu({
   x: number;
   y: number;
   hasPath: boolean;
+  selectedCount: number;
   onDuplicate: () => void;
   onCopy: () => void;
   onSave: () => void;
@@ -36,14 +38,14 @@ export function CanvasContextMenu({
       <button type="button" role="menuitem" onClick={() => { onCopy(); onClose(); }}>
         {t("canvas.copy")}
       </button>
-      <button type="button" role="menuitem" disabled={!hasPath} onClick={() => { onSave(); onClose(); }}>
+      <button type="button" role="menuitem" disabled={!hasPath || selectedCount > 1} onClick={() => { onSave(); onClose(); }}>
         {t("canvas.saveAs")}
       </button>
-      <button type="button" role="menuitem" disabled={!hasPath} onClick={() => { onReveal(); onClose(); }}>
+      <button type="button" role="menuitem" disabled={!hasPath || selectedCount > 1} onClick={() => { onReveal(); onClose(); }}>
         {t("canvas.reveal")}
       </button>
       <button type="button" role="menuitem" onClick={() => { onDelete(); onClose(); }}>
-        {t("canvas.removeNode")}
+        {selectedCount > 1 ? t("canvas.removeSelected", { count: selectedCount }) : t("canvas.removeNode")}
       </button>
     </div>
   );

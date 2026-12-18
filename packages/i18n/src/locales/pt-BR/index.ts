@@ -3933,6 +3933,7 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "removeSelected": "Remover {{count}} nós",
     "deriveImage": "Nó de imagem de referência",
     "deriveVideo": "Nó de imagem para vídeo",
     "preview": "Visualizar",
