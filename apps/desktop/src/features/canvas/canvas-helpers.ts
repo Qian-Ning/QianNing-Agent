@@ -248,3 +248,22 @@ export function primaryOutputOf(node: MediaCanvasNode): MediaCanvasOutput | unde
     node.outputs[0]
   );
 }
+/** Apply a click on a node to the current selection. */
+export function toggleNodeSelection(
+  current: readonly string[],
+  id: string | null,
+  additive: boolean,
+): string[] {
+  if (!id) return [];
+  if (!additive) return [id];
+  return current.includes(id) ? current.filter((item) => item !== id) : [...current, id];
+}
+/** Build one undoable batch for a multi-node drag. */
+export function moveNodeOps(moves: readonly { id: string; x: number; y: number }[]) {
+  return moves.map((move) => ({
+    type: "move_node" as const,
+    id: move.id,
+    x: move.x,
+    y: move.y,
+  }));
+}

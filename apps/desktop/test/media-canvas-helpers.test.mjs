@@ -123,10 +123,12 @@ test("canvas nodes become the same workbench request as the generation page", as
       deriveDraftFromImage,
       draftNode,
       missingLibraryOutputs,
+      moveNodeOps,
       nodeFromLibrary,
       previewSources,
       primaryOutputOf,
       recoverInterruptedNodes,
+      toggleNodeSelection,
     } = await server.ssrLoadModule("/src/features/canvas/canvas-helpers.ts");
     const document = createMediaCanvasDocument({
       id: "canvas-2",
