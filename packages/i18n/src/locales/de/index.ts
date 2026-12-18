@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "removeSelected": "{{count}} Knoten entfernen",
     "deriveImage": "Referenzbild-Node",
     "deriveVideo": "Bild-zu-Video-Node",
     "preview": "Vorschau",

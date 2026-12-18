@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "removeSelected": "Supprimer {{count}} nœuds",
     "deriveImage": "Nœud d'image de référence",
     "deriveVideo": "Nœud image-vers-vidéo",
     "preview": "Aperçu",

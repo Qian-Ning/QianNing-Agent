@@ -4010,6 +4010,7 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "dismiss": "닫기",
     "connectInput": "입력 포트",
     "connectOutput": "출력 포트",
+    "removeSelected": "{{count}}개 노드 제거",
     "deriveImage": "참조 이미지 노드",
     "deriveVideo": "이미지→비디오 노드",
     "preview": "미리 보기",
