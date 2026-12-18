@@ -144,6 +144,18 @@ export function fitViewport(
   return { x: Math.round(width / 2 - centerX * zoom), y: Math.round(height / 2 - centerY * zoom), k: zoom };
 }
 
+
+/** Fit selected nodes when there is a selection, otherwise fit the whole board. */
+export function fitViewportForSelection(
+  nodes: readonly MediaCanvasNode[],
+  selectedIds: readonly string[],
+  width: number,
+  height: number,
+): MediaCanvasViewport {
+  const selected = nodes.filter((node) => selectedIds.includes(node.id));
+  return fitViewport(selected.length ? selected : nodes, width, height);
+}
+
 /** Place a new node near the viewport centre without stacking exactly on top. */
 export function placementPoint(
   nodes: readonly MediaCanvasNode[],

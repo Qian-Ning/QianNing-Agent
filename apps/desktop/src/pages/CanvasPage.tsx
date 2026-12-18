@@ -9,7 +9,7 @@ import { CanvasPreviewDialog } from "../features/canvas/CanvasPreviewDialog";
 import { CanvasLibraryPanel } from "../features/canvas/CanvasLibraryPanel";
 import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
 import { buildCanvasGenerationRequest, canvasModelOptions } from "../features/canvas/canvas-generation";
-import { addNodeSelection, fitViewport, moveNodeOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
+import { addNodeSelection, fitViewportForSelection, moveNodeOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
 import { useCanvasGeneration } from "../features/canvas/useCanvasGeneration";
 import { useCanvasNodeActions } from "../features/canvas/useCanvasNodeActions";
 import { useCanvasShortcuts } from "../features/canvas/useCanvasShortcuts";
@@ -82,10 +82,7 @@ export function CanvasPage() {
 
   const fit = () => {
     if (!document) return;
-    workspace.applyOps(
-      [{ type: "set_viewport", viewport: fitViewport(document.nodes, boardSize.width, boardSize.height) }],
-      false,
-    );
+    workspace.applyOps([{ type: "set_viewport", viewport: fitViewportForSelection(document.nodes, selectedIds, boardSize.width, boardSize.height) }], false);
   };
 
   const zoomBy = (factor: number) => {
@@ -124,6 +121,7 @@ export function CanvasPage() {
     paste: actions.paste,
     duplicate: actions.duplicate,
     remove: actions.remove,
+    fit,
   });
 
   if (workspace.loading) {
