@@ -1,7 +1,7 @@
 import { type Dispatch, type SetStateAction, useCallback, useRef } from "react";
-import type { MediaCanvasDocument, MediaCanvasNode, MediaCanvasOp } from "@pi-desktop/shared";
+import type { MediaCanvasDocument, MediaCanvasEdge, MediaCanvasNode, MediaCanvasOp } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
-import { cloneCanvasNode, deriveDraftFromImage, primaryOutputOf } from "./canvas-helpers";
+import { cloneCanvasEdges, cloneCanvasNode, deriveDraftFromImage, primaryOutputOf } from "./canvas-helpers";
 
 /** Copy/duplicate/delete and the output file actions for a canvas node. */
 export function useCanvasNodeActions({
@@ -17,18 +17,27 @@ export function useCanvasNodeActions({
   setError: (message: string | null) => void;
   setSelectedIds: Dispatch<SetStateAction<string[]>>;
 }) {
-  const clipboard = useRef<MediaCanvasNode[]>([]);
+  const clipboard = useRef<{ nodes: MediaCanvasNode[]; edges: MediaCanvasEdge[] }>({
+    nodes: [],
+    edges: [],
+  });
   const pasteCount = useRef(0);
 
   const duplicate = useCallback(
     (nodeIds: string | string[]) => {
       const ids = Array.isArray(nodeIds) ? nodeIds : [nodeIds];
       const now = new Date().toISOString();
-      const copies = (document?.nodes ?? [])
-        .filter((entry) => ids.includes(entry.id))
-        .map((entry) => cloneCanvasNode(entry, crypto.randomUUID(), now));
-      if (!copies.length) return;
-      const applied = applyOps(copies.map((node) => ({ type: "add_node", node })));
+      const sources = (document?.nodes ?? []).filter((entry) => ids.includes(entry.id));
+      if (!sources.length) return;
+      const idMap = new Map(sources.map((entry) => [entry.id, crypto.randomUUID()]));
+      const copies = sources.map((entry) =>
+        cloneCanvasNode(entry, idMap.get(entry.id) as string, now),
+      );
+      const edges = cloneCanvasEdges(document?.edges ?? [], idMap);
+      const applied = applyOps([
+        ...copies.map((node) => ({ type: "add_node" as const, node })),
+        ...edges.map((edge) => ({ type: "add_edge" as const, edge })),
+      ]);
       if (applied) setSelectedIds(copies.map((node) => node.id));
     },
     [applyOps, document, setSelectedIds],
@@ -39,21 +48,31 @@ export function useCanvasNodeActions({
       const ids = Array.isArray(nodeIds) ? nodeIds : [nodeIds];
       const nodes = (document?.nodes ?? []).filter((entry) => ids.includes(entry.id));
       if (!nodes.length) return;
-      clipboard.current = nodes;
+      const edges = (document?.edges ?? []).filter(
+        (edge) => ids.includes(edge.from) && ids.includes(edge.to),
+      );
+      clipboard.current = { nodes, edges };
       pasteCount.current = 0;
     },
     [document],
   );
 
   const paste = useCallback(() => {
-    if (!document || !clipboard.current.length) return;
+    if (!document || !clipboard.current.nodes.length) return;
     pasteCount.current += 1;
     const now = new Date().toISOString();
     const offset = 40 * pasteCount.current;
-    const copies = clipboard.current.map((node) =>
-      cloneCanvasNode(node, crypto.randomUUID(), now, offset),
+    const idMap = new Map(
+      clipboard.current.nodes.map((node) => [node.id, crypto.randomUUID()]),
     );
-    const applied = applyOps(copies.map((node) => ({ type: "add_node", node })));
+    const copies = clipboard.current.nodes.map((node) =>
+      cloneCanvasNode(node, idMap.get(node.id) as string, now, offset),
+    );
+    const edges = cloneCanvasEdges(clipboard.current.edges, idMap);
+    const applied = applyOps([
+      ...copies.map((node) => ({ type: "add_node" as const, node })),
+      ...edges.map((edge) => ({ type: "add_edge" as const, edge })),
+    ]);
     if (applied) setSelectedIds(copies.map((node) => node.id));
   }, [applyOps, document, setSelectedIds]);
 

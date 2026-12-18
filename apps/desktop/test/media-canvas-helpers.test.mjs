@@ -120,6 +120,7 @@ test("canvas nodes become the same workbench request as the generation page", as
     );
     const {
       addNodeSelection,
+      cloneCanvasEdges,
       cloneCanvasNode,
       deriveDraftFromImage,
       draftNode,
@@ -218,6 +219,25 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.notEqual(cloned.outputs[0], source.outputs[0]);
     assert.equal(primaryOutputOf(cloned).id, source.primaryOutputId);
     source.generationId = undefined;
+
+    const copiedEdges = cloneCanvasEdges(
+      [
+        { id: "e1", from: "source", to: "target", role: "reference" },
+        { id: "e2", from: "source", to: "outside", role: "reference" },
+      ],
+      new Map([[
+        "source",
+        "copy-source",
+      ], [
+        "target",
+        "copy-target",
+      ]]),
+    );
+    assert.equal(copiedEdges.length, 1);
+    assert.equal(copiedEdges[0].from, "copy-source");
+    assert.equal(copiedEdges[0].to, "copy-target");
+    assert.equal(copiedEdges[0].role, "reference");
+    assert.notEqual(copiedEdges[0].id, "e1");
 
     const refDraft = deriveDraftFromImage(source, "image", "2026-12-15T02:00:00.000Z");
     assert.equal(refDraft.node.type, "image");
