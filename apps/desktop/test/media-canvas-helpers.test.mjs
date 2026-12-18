@@ -244,3 +244,42 @@ test("canvas history moves snapshots backward and forward and clears redo on a n
     await server.close();
   }
 });
+
+test("canvas size controls map saved sizes back to ratio and resolution presets", async () => {
+  const server = await createServer({
+    root: fileURLToPath(new URL("..", import.meta.url)),
+    configFile: false,
+    server: { middlewareMode: true, hmr: false, ws: false },
+    esbuild: { jsx: "automatic" },
+    appType: "custom",
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { CUSTOM_SIZE, DEFAULT_SIZE, parseCanvasSize, sizeForSelection, withCanvasSize } =
+      await server.ssrLoadModule("/src/features/canvas/canvas-size.ts");
+    const empty = parseCanvasSize("image", "");
+    assert.equal(empty.ratioId, DEFAULT_SIZE);
+    assert.equal(sizeForSelection("image", empty), "");
+
+    const square = parseCanvasSize("image", "1024x1024");
+    assert.equal(square.ratioId, "1:1");
+    assert.equal(square.resolution, 1024);
+    assert.equal(sizeForSelection("image", square), "1024x1024");
+
+    const video = parseCanvasSize("video", "1280x720");
+    assert.equal(video.ratioId, "16:9");
+    assert.equal(video.resolution, 720);
+    assert.equal(sizeForSelection("video", video), "1280x720");
+
+    const custom = parseCanvasSize("image", "1000x1000");
+    assert.equal(custom.ratioId, CUSTOM_SIZE);
+    assert.equal(custom.custom, "1000x1000");
+    assert.equal(sizeForSelection("image", custom), "1000x1000");
+    assert.equal(sizeForSelection("image", { ...custom, custom: "nope" }), null);
+
+    assert.deepEqual(withCanvasSize({ count: 2, size: "1024x1024" }, ""), { count: 2 });
+    assert.deepEqual(withCanvasSize({ count: 2 }, "512x512"), { count: 2, size: "512x512" });
+  } finally {
+    await server.close();
+  }
+});
