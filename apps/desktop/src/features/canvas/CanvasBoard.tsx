@@ -5,8 +5,9 @@ import type {
   MediaCanvasNode,
   MediaCanvasViewport,
 } from "@pi-desktop/shared";
-import { nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, textDropTarget } from "./canvas-helpers";
+import { type CanvasGuide, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, snapDragMoves, textDropTarget } from "./canvas-helpers";
 import { CanvasContextMenu } from "./CanvasContextMenu";
+import { CanvasGuides } from "./CanvasGuides";
 import { CanvasNodeView } from "./CanvasNodeView";
 
 type Props = {
@@ -97,6 +98,7 @@ export function CanvasBoard({
   const [connectFrom, setConnectFrom] = useState<string | null>(null);
   const [menu, setMenu] = useState<{ x: number; y: number; nodeId: string; ids: string[] } | null>(null);
   const [marquee, setMarquee] = useState<Marquee | null>(null);
+  const [guides, setGuides] = useState<CanvasGuide[]>([]);
   viewportRef.current = document.viewport;
   onViewportRef.current = onViewportChange;
 
@@ -157,6 +159,7 @@ export function CanvasBoard({
       }
       setMarquee(null);
     }
+    setGuides([]);
     dragPreviewRef.current = [];
     setDragPreview([]);
   };
@@ -185,13 +188,11 @@ export function CanvasBoard({
       );
       return;
     }
-    const next = gesture.items.map((item) => ({
-      id: item.id,
-      x: item.originX + (event.clientX - gesture.startX) / k,
-      y: item.originY + (event.clientY - gesture.startY) / k,
-    }));
-    dragPreviewRef.current = next;
-    setDragPreview(next);
+    const raw = gesture.items.map((item) => ({ id: item.id, x: item.originX + (event.clientX - gesture.startX) / k, y: item.originY + (event.clientY - gesture.startY) / k }));
+    const snapped = snapDragMoves(document.nodes, gesture.items, raw, 8 / k);
+    dragPreviewRef.current = snapped.moves;
+    setDragPreview(snapped.moves);
+    setGuides(snapped.guides);
   };
 
   const startPan = (event: PointerEvent<HTMLDivElement>) => {
@@ -340,6 +341,8 @@ export function CanvasBoard({
           />
         ) : null}
       </div>
+
+      <CanvasGuides guides={guides} viewport={document.viewport} />
 
       {menu ? (
         <CanvasContextMenu

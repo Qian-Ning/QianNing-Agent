@@ -134,6 +134,8 @@ test("canvas nodes become the same workbench request as the generation page", as
       primaryOutputOf,
       rectFromPoints,
       recoverInterruptedNodes,
+      snapDragMoves,
+      snapNodePosition,
       textDropTarget,
       toggleNodeSelection,
     } = await server.ssrLoadModule("/src/features/canvas/canvas-helpers.ts");
@@ -243,6 +245,24 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.equal(textDropTarget([source, note], note, { x: 100, y: 100 }), "source");
     assert.equal(textDropTarget([source, note], note, { x: 1000, y: 1000 }), null);
     assert.equal(textDropTarget([source, note], source, { x: 100, y: 100 }), null);
+
+    const snapBase = { id: "snap-a", x: 0, y: 0, width: 100, height: 100 };
+    const snapMove = { id: "snap-b", x: 200, y: 0, width: 100, height: 100 };
+    const snapped = snapNodePosition(snapMove, { x: 103, y: 4 }, [snapBase], 8);
+    assert.equal(snapped.x, 100);
+    assert.equal(snapped.y, 0);
+    assert.deepEqual(snapped.guides, [
+      { axis: "x", value: 100 },
+      { axis: "y", value: 0 },
+    ]);
+    assert.equal(snapNodePosition(snapMove, { x: 150, y: 4 }, [snapBase], 4).x, 150);
+    assert.deepEqual(
+      snapDragMoves([snapBase, snapMove], [{ id: "snap-a" }, { id: "snap-b" }], [
+        { id: "snap-a", x: 103, y: 4 },
+        { id: "snap-b", x: 103, y: 4 },
+      ], 8).guides,
+      [],
+    );
 
     const refDraft = deriveDraftFromImage(source, "image", "2026-12-15T02:00:00.000Z");
     assert.equal(refDraft.node.type, "image");
