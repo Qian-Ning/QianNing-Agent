@@ -127,6 +127,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       draftNode,
       draftNodeAt,
       duplicateCanvasDocument,
+      edgeRolesFor,
       filterCanvasProjects,
       fitViewport,
       fitViewportForSelection,
@@ -321,6 +322,15 @@ test("canvas nodes become the same workbench request as the generation page", as
       [0, 150, 300],
     );
     assert.deepEqual(alignNodeOps(alignBase, ["a"], "left"), []);
+
+    const img = { id: "i", type: "image" };
+    const img2 = { id: "i2", type: "image" };
+    const vid = { id: "v", type: "video" };
+    assert.deepEqual(edgeRolesFor(img, img2), ["reference"]);
+    assert.deepEqual(edgeRolesFor(img, vid), ["first-frame", "last-frame"]);
+    assert.deepEqual(edgeRolesFor(vid, img), []);
+    assert.deepEqual(edgeRolesFor({ id: "t", type: "text" }, img), []);
+    assert.deepEqual(edgeRolesFor(img, img), []);
 
     const refDraft = deriveDraftFromImage(source, "image", "2026-12-15T02:00:00.000Z");
     assert.equal(refDraft.node.type, "image");

@@ -1,5 +1,5 @@
 import { type Dispatch, type SetStateAction, useCallback, useRef } from "react";
-import type { MediaCanvasDocument, MediaCanvasEdge, MediaCanvasNode, MediaCanvasOp } from "@pi-desktop/shared";
+import type { MediaCanvasDocument, MediaCanvasEdge, MediaCanvasEdgeRole, MediaCanvasNode, MediaCanvasOp } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
 import { type CanvasAlignMode, alignNodeOps, cloneCanvasEdges, cloneCanvasNode, deriveDraftFromImage, primaryOutputOf } from "./canvas-helpers";
 
@@ -152,6 +152,20 @@ export function useCanvasNodeActions({
     [applyOps, document],
   );
 
+  const setEdgeRole = useCallback(
+    (edgeId: string, role: MediaCanvasEdgeRole) => {
+      applyOps([{ type: "set_edge_role", id: edgeId, role }]);
+    },
+    [applyOps],
+  );
+
+  const removeEdge = useCallback(
+    (edgeId: string) => {
+      applyOps([{ type: "remove_edge", id: edgeId }]);
+    },
+    [applyOps],
+  );
+
   const pathFor = (nodeId: string): string | undefined => {
     const node = document?.nodes.find((entry) => entry.id === nodeId);
     return node ? primaryOutputOf(node)?.path : undefined;
@@ -185,5 +199,5 @@ export function useCanvasNodeActions({
     [activeSessionId, document, setError],
   );
 
-  return { duplicate, copy, paste, remove, derive, applyTextPrompt, align, setPrimary, savePrimary, revealPrimary };
+  return { duplicate, copy, paste, remove, derive, applyTextPrompt, align, setPrimary, setEdgeRole, removeEdge, savePrimary, revealPrimary };
 }

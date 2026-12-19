@@ -117,6 +117,18 @@ export function edgeRoleFor(
   return hasFirst ? "last-frame" : "first-frame";
 }
 
+
+/** Roles that are structurally valid between two nodes, ignoring other edges. */
+export function edgeRolesFor(
+  from: MediaCanvasNode | undefined,
+  to: MediaCanvasNode | undefined,
+): MediaCanvasEdgeRole[] {
+  if (!from || !to || from.id === to.id) return [];
+  if (from.type === "image" && to.type === "image") return ["reference"];
+  if (from.type === "image" && to.type === "video") return ["first-frame", "last-frame"];
+  return [];
+}
+
 export function screenToWorld(point: CanvasPoint, viewport: MediaCanvasViewport): CanvasPoint {
   return { x: (point.x - viewport.x) / viewport.k, y: (point.y - viewport.y) / viewport.k };
 }
