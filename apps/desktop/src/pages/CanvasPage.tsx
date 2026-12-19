@@ -141,6 +141,7 @@ export function CanvasPage() {
         onDismissError={() => workspace.setError(null)}
         onCreate={(title) => void workspace.createCanvas(title)}
         onOpen={(id) => void workspace.openCanvas(id)}
+        onDuplicate={(id, title) => void workspace.duplicateCanvas(id, title)}
         onDelete={(id) => void workspace.deleteCanvas(id)}
         onOpenWorkbench={() => setPage("workbench")}
       />

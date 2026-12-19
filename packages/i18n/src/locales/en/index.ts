@@ -4016,6 +4016,7 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "dismiss": "Dismiss",
     "connectInput": "Input port",
     "connectOutput": "Output port",
+    "copyTitle": "{{title}} (copy)",
     "focus": "Focus",
     "previousOutput": "Previous output",
     "nextOutput": "Next output",

@@ -479,3 +479,24 @@ export function alignNodeOps(
   if (mode === "left" || mode === "top") return alignEdgeOps(nodes, ids, mode);
   return distributeOps(nodes, ids, mode === "distribute-h" ? "h" : "v");
 }
+/** Copy a saved canvas into a freshly created target document. */
+export function duplicateCanvasDocument(
+  source: MediaCanvasDocument,
+  target: MediaCanvasDocument,
+): MediaCanvasDocument {
+  return {
+    ...source,
+    id: target.id,
+    title: target.title,
+    revision: target.revision,
+    createdAt: target.createdAt,
+    updatedAt: target.updatedAt,
+    nodes: source.nodes.map((node) => ({
+      ...node,
+      params: { ...node.params },
+      outputs: node.outputs.map((output) => ({ ...output })),
+      ...(node.error ? { error: { ...node.error } } : {}),
+    })),
+    edges: source.edges.map((edge) => ({ ...edge })),
+  };
+}

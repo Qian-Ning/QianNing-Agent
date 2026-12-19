@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "copyTitle": "{{title}} (copie)",
     "focus": "Centrer",
     "previousOutput": "Sortie précédente",
     "nextOutput": "Sortie suivante",

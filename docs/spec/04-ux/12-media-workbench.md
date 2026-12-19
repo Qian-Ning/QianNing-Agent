@@ -108,7 +108,7 @@ All copy is translated in the nine shipped locales and the page uses design-syst
 
 The sidebar footer exposes **Canvas** (`canvas`, icon `IconCanvas`) as the media destination. **Workbench** remains available for the single-run compose form, reached from the canvas project view or the editor topbar. Canvas nodes can reference existing library results and can run generation themselves through the same workbench service.
 
-- The canvas list supports create, open, delete, and rename (the title field in the editor). Deleting a canvas removes only its saved document; library files are never touched.
+- The canvas list supports create, open, duplicate, delete, and rename (the title field in the editor). Duplicating saves a fresh copy of the nodes, edges, viewport, and title with a copy suffix; the original and library files stay untouched. Deleting a canvas removes only its saved document; library files are never touched.
 - The editor is an infinite board with pan, wheel zoom, fit-to-nodes, and a dot grid. Fit centres the selected nodes when there is a selection and the whole board otherwise; `F` does the same. A node is a library render reference; no binary data is stored in the canvas document.
 - The library drawer lists succeeded renders, searchable by prompt or model. Clicking an entry adds it at the viewport centre; dragging it onto the board drops it at the pointer.
 - Nodes can be selected and moved. The inspector edits the node prompt and can remove the node.

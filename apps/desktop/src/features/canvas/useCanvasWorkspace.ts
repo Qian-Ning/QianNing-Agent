@@ -11,6 +11,7 @@ import {
 import type { MediaLibraryEntry } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
 import { draftNodeAt, edgeRoleFor, nodeFromLibrary, nodeSizeFor, placementPoint, recoverInterruptedNodes, screenToWorld } from "./canvas-helpers";
+import { duplicateCanvasProject } from "./canvas-project-actions";
 import { useCanvasHistory } from "./useCanvasHistory";
 
 type BoardSize = { width: number; height: number };
@@ -104,11 +105,7 @@ export function useCanvasWorkspace() {
     const generation = generationRef.current;
     const changesAtStart = changesRef.current;
     try {
-      const result = await api.saveMediaCanvas({
-        id: target.id,
-        baseRevision: target.revision,
-        document: target,
-      });
+      const result = await api.saveMediaCanvas({ id: target.id, baseRevision: target.revision, document: target });
       if (generation !== generationRef.current) return;
       if (result.conflict) {
         savedChangesRef.current = changesRef.current;
@@ -186,10 +183,7 @@ export function useCanvasWorkspace() {
       const current = documentRef.current;
       if (!current) return null;
       const size = nodeSizeFor(entry);
-      const center = screenToWorld(
-        { x: board.width / 2, y: board.height / 2 },
-        current.viewport,
-      );
+      const center = screenToWorld({ x: board.width / 2, y: board.height / 2 }, current.viewport);
       const position = placementPoint(current.nodes, center, size.width, size.height);
       const node = nodeFromLibrary(entry, position, new Date().toISOString());
       const next = applyOps([{ type: "add_node", node }]);
@@ -201,11 +195,7 @@ export function useCanvasWorkspace() {
   const addLibraryEntryAt = useCallback(
     (entry: MediaLibraryEntry, point: { x: number; y: number }): string | null => {
       const size = nodeSizeFor(entry);
-      const node = nodeFromLibrary(
-        entry,
-        { x: point.x - size.width / 2, y: point.y - size.height / 2 },
-        new Date().toISOString(),
-      );
+      const node = nodeFromLibrary(entry, { x: point.x - size.width / 2, y: point.y - size.height / 2 }, new Date().toISOString());
       const next = applyOps([{ type: "add_node", node }]);
       return next ? node.id : null;
     },
@@ -297,6 +287,15 @@ export function useCanvasWorkspace() {
     setDocument(null);
   }, [clearSaveTimer, setDocument]);
 
+  const duplicateCanvas = useCallback(async (id: string, title: string) => {
+    try {
+      const summary = await duplicateCanvasProject(id, title);
+      setCanvases((list) => [summary, ...list]);
+    } catch (caught) {
+      setError(messageOf(caught));
+    }
+  }, []);
+
   const deleteCanvas = useCallback(
     async (id: string) => {
       try {
@@ -355,6 +354,7 @@ export function useCanvasWorkspace() {
     refreshLibrary,
     connectNodes,
     createCanvas,
+    duplicateCanvas,
     openCanvas,
     closeCanvas,
     deleteCanvas,
