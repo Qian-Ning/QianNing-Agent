@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "alignCenterH": "Centrar horizontalmente",
+    "alignCenterV": "Centrar verticalmente",
     "queueWaiting": "{{count}} en cola",
     "queuePause": "Pausar cola",
     "queueResume": "Reanudar cola",

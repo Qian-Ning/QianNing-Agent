@@ -3963,6 +3963,8 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "alignCenterH": "水平置中",
+    "alignCenterV": "垂直置中",
     "queueWaiting": "{{count}} 個節點排隊中",
     "queuePause": "暫停佇列",
     "queueResume": "繼續佇列",

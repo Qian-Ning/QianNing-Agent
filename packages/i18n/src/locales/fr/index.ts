@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "alignCenterH": "Centrer horizontalement",
+    "alignCenterV": "Centrer verticalement",
     "queueWaiting": "{{count}} en file",
     "queuePause": "Mettre la file en pause",
     "queueResume": "Reprendre la file",
