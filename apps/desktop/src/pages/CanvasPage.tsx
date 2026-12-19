@@ -225,7 +225,7 @@ export function CanvasPage() {
         <div className="canvas-stage">
           <CanvasBoard
             document={document}
-            selectedNodeIds={selectedIds}
+            selectedNodeIds={selectedIds} queuedNodeIds={generation.queuedIds}
             onSelectNode={selectNode}
             onMoveNodes={(moves) => workspace.applyOps(moveNodeOps(moves))}
             onApplyTextPrompt={actions.applyTextPrompt}

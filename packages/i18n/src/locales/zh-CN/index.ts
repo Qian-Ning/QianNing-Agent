@@ -3965,6 +3965,7 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "queued": "排队中",
     "connections": "连线",
     "edgeRoleReference": "参考",
     "edgeRoleFirst": "首帧",

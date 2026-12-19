@@ -8,6 +8,7 @@ export function CanvasNodeView({
   node,
   position,
   selected,
+  queued,
   connectFrom,
   onPointerDown,
   onSelect,
@@ -20,6 +21,7 @@ export function CanvasNodeView({
   node: MediaCanvasNode;
   position: { x: number; y: number };
   selected: boolean;
+  queued: boolean;
   connectFrom: string | null;
   onPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
   onSelect: (additive: boolean) => void;
@@ -30,6 +32,7 @@ export function CanvasNodeView({
   onToggleOutput: () => void;
 }) {
   const { t } = useTranslation();
+  const showQueued = queued && node.status !== "running";
   return (
     <div
       className={`canvas-node ${selected ? "is-selected" : ""} canvas-node-${node.type}`}
@@ -66,8 +69,8 @@ export function CanvasNodeView({
           {node.title?.trim() ? <strong className="canvas-node-title">{node.title.trim()}</strong> : null}
         </div>
         {node.type === "text" ? null : (
-          <span className={`canvas-node-status canvas-node-status-${node.status}`}>
-            {node.status}
+          <span className={`canvas-node-status canvas-node-status-${showQueued ? "queued" : node.status}`}>
+            {showQueued ? t("canvas.queued") : node.status}
           </span>
         )}
       </div>

@@ -4010,6 +4010,7 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "dismiss": "닫기",
     "connectInput": "입력 포트",
     "connectOutput": "출력 포트",
+    "queued": "대기 중",
     "connections": "연결",
     "edgeRoleReference": "참조",
     "edgeRoleFirst": "첫 프레임",

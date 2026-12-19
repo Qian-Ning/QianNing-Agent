@@ -3933,6 +3933,7 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "queued": "Na fila",
     "connections": "Conexões",
     "edgeRoleReference": "Referência",
     "edgeRoleFirst": "Primeiro quadro",
