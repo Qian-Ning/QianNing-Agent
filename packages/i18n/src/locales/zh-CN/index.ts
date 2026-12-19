@@ -3965,6 +3965,8 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "alignCenterH": "水平居中",
+    "alignCenterV": "垂直居中",
     "queueWaiting": "{{count}} 个节点排队中",
     "queuePause": "暂停队列",
     "queueResume": "继续队列",

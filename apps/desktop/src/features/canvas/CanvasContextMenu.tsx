@@ -69,8 +69,14 @@ export function CanvasContextMenu({
           <button type="button" role="menuitem" onClick={() => { onAlign("left"); onClose(); }}>
             {t("canvas.alignLeft")}
           </button>
+          <button type="button" role="menuitem" onClick={() => { onAlign("center-h"); onClose(); }}>
+            {t("canvas.alignCenterH")}
+          </button>
           <button type="button" role="menuitem" onClick={() => { onAlign("top"); onClose(); }}>
             {t("canvas.alignTop")}
+          </button>
+          <button type="button" role="menuitem" onClick={() => { onAlign("center-v"); onClose(); }}>
+            {t("canvas.alignCenterV")}
           </button>
           <button type="button" role="menuitem" onClick={() => { onAlign("distribute-h"); onClose(); }}>
             {t("canvas.distributeH")}

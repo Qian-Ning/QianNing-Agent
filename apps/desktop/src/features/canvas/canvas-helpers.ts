@@ -433,7 +433,7 @@ export function snapDragMoves(
     guides: snapped.guides,
   };
 }
-export type CanvasAlignMode = "left" | "top" | "distribute-h" | "distribute-v";
+export type CanvasAlignMode = "left" | "center-h" | "top" | "center-v" | "distribute-h" | "distribute-v";
 
 function alignEdgeOps(
   nodes: readonly MediaCanvasNode[],
@@ -484,11 +484,42 @@ function distributeOps(
   });
 }
 
+function alignCenterOps(
+  nodes: readonly MediaCanvasNode[],
+  ids: readonly string[],
+  axis: "h" | "v",
+): MediaCanvasOp[] {
+  const selected = nodes.filter((node) => ids.includes(node.id));
+  if (selected.length < 2) return [];
+  const horizontal = axis === "h";
+  const start = Math.min(...selected.map((node) => (horizontal ? node.x : node.y)));
+  const end = Math.max(
+    ...selected.map((node) => (horizontal ? node.x + node.width : node.y + node.height)),
+  );
+  const center = (start + end) / 2;
+  return selected.flatMap((node) => {
+    const position = Math.round(center - (horizontal ? node.width : node.height) / 2);
+    const current = horizontal ? node.x : node.y;
+    if (current === position) return [];
+    return [
+      {
+        type: "move_node" as const,
+        id: node.id,
+        x: horizontal ? position : node.x,
+        y: horizontal ? node.y : position,
+      },
+    ];
+  });
+}
+
 export function alignNodeOps(
   nodes: readonly MediaCanvasNode[],
   ids: readonly string[],
   mode: CanvasAlignMode,
 ): MediaCanvasOp[] {
+  if (mode === "center-h" || mode === "center-v") {
+    return alignCenterOps(nodes, ids, mode === "center-h" ? "h" : "v");
+  }
   if (mode === "left" || mode === "top") return alignEdgeOps(nodes, ids, mode);
   return distributeOps(nodes, ids, mode === "distribute-h" ? "h" : "v");
 }

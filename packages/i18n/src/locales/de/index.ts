@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "alignCenterH": "Horizontal zentrieren",
+    "alignCenterV": "Vertikal zentrieren",
     "queueWaiting": "{{count}} in Warteschlange",
     "queuePause": "Warteschlange pausieren",
     "queueResume": "Warteschlange fortsetzen",

@@ -321,6 +321,14 @@ test("canvas nodes become the same workbench request as the generation page", as
       alignNodeOps(alignBase, ["a", "b", "c"], "distribute-v").map((op) => op.y),
       [0, 150, 300],
     );
+    assert.deepEqual(
+      alignNodeOps(alignBase, ["a", "b", "c"], "center-h").map((op) => op.x),
+      [200, 200, 200],
+    );
+    assert.deepEqual(
+      alignNodeOps(alignBase, ["a", "b", "c"], "center-v").map((op) => op.y),
+      [150, 150, 150],
+    );
     assert.deepEqual(alignNodeOps(alignBase, ["a"], "left"), []);
 
     const img = { id: "i", type: "image" };
