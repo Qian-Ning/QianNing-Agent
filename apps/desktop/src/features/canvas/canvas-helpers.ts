@@ -16,6 +16,7 @@ import {
   type MediaCanvasNodeType,
   type MediaCanvasOp,
   type MediaCanvasOutput,
+  type MediaCanvasParams,
   type MediaCanvasSummary,
   type MediaCanvasViewport,
 } from "@pi-desktop/shared";
@@ -559,4 +560,10 @@ export function filterCanvasProjects(
         ? a.title.localeCompare(b.title)
         : b.updatedAt.localeCompare(a.updatedAt),
     );
+}
+export function cloneCanvasParams(params: MediaCanvasParams): MediaCanvasParams {
+  return {
+    ...params,
+    ...(params.frameFields ? { frameFields: { ...params.frameFields } } : {}),
+  };
 }

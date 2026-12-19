@@ -1,7 +1,7 @@
-import { type Dispatch, type SetStateAction, useCallback, useRef } from "react";
-import type { MediaCanvasDocument, MediaCanvasEdge, MediaCanvasEdgeRole, MediaCanvasNode, MediaCanvasOp } from "@pi-desktop/shared";
+import { type Dispatch, type SetStateAction, useCallback, useRef, useState } from "react";
+import type { MediaCanvasDocument, MediaCanvasEdge, MediaCanvasEdgeRole, MediaCanvasNode, MediaCanvasOp, MediaCanvasParams } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
-import { type CanvasAlignMode, alignNodeOps, cloneCanvasEdges, cloneCanvasNode, deriveDraftFromImage, primaryOutputOf } from "./canvas-helpers";
+import { type CanvasAlignMode, alignNodeOps, cloneCanvasEdges, cloneCanvasNode, cloneCanvasParams, deriveDraftFromImage, primaryOutputOf } from "./canvas-helpers";
 
 /** Copy/duplicate/delete and the output file actions for a canvas node. */
 export function useCanvasNodeActions({
@@ -22,6 +22,8 @@ export function useCanvasNodeActions({
     edges: [],
   });
   const pasteCount = useRef(0);
+  const paramsClipboard = useRef<{ model?: MediaCanvasNode["model"]; params: MediaCanvasParams } | null>(null);
+  const [hasParams, setHasParams] = useState(false);
 
   const duplicate = useCallback(
     (nodeIds: string | string[]) => {
@@ -166,6 +168,36 @@ export function useCanvasNodeActions({
     [applyOps],
   );
 
+  const copyParams = useCallback(
+    (nodeId: string) => {
+      const node = document?.nodes.find((entry) => entry.id === nodeId);
+      if (!node || node.type === "text") return;
+      paramsClipboard.current = { model: node.model ?? null, params: cloneCanvasParams(node.params) };
+      setHasParams(true);
+    },
+    [document],
+  );
+
+  const pasteParams = useCallback(
+    (nodeIds: string | string[]) => {
+      const clip = paramsClipboard.current;
+      if (!clip) return;
+      const ids = Array.isArray(nodeIds) ? nodeIds : [nodeIds];
+      const targets = (document?.nodes ?? []).filter(
+        (node) => ids.includes(node.id) && node.type !== "text",
+      );
+      if (!targets.length) return;
+      applyOps(
+        targets.map((node) => ({
+          type: "update_node" as const,
+          id: node.id,
+          patch: { model: clip.model ?? null, params: cloneCanvasParams(clip.params) },
+        })),
+      );
+    },
+    [applyOps, document],
+  );
+
   const pathFor = (nodeId: string): string | undefined => {
     const node = document?.nodes.find((entry) => entry.id === nodeId);
     return node ? primaryOutputOf(node)?.path : undefined;
@@ -199,5 +231,5 @@ export function useCanvasNodeActions({
     [activeSessionId, document, setError],
   );
 
-  return { duplicate, copy, paste, remove, derive, applyTextPrompt, align, setPrimary, setEdgeRole, removeEdge, savePrimary, revealPrimary };
+  return { duplicate, copy, paste, remove, derive, applyTextPrompt, align, setPrimary, setEdgeRole, removeEdge, hasParams, copyParams, pasteParams, savePrimary, revealPrimary };
 }

@@ -3965,6 +3965,8 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "copyParams": "复制参数",
+    "pasteParams": "粘贴参数",
     "alignCenterH": "水平居中",
     "alignCenterV": "垂直居中",
     "queueWaiting": "{{count}} 个节点排队中",

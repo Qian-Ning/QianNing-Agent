@@ -3933,6 +3933,8 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "copyParams": "Copiar configurações",
+    "pasteParams": "Colar configurações",
     "alignCenterH": "Centralizar horizontalmente",
     "alignCenterV": "Centralizar verticalmente",
     "queueWaiting": "{{count}} na fila",
