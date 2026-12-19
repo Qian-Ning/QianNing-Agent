@@ -3963,6 +3963,7 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "queued": "排隊中",
     "connections": "連線",
     "edgeRoleReference": "參考",
     "edgeRoleFirst": "首幀",

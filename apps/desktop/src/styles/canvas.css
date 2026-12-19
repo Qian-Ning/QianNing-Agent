@@ -543,6 +543,11 @@
   font-size: var(--text-xs);
 }
 
+
+.canvas-node-status-queued {
+  color: var(--ds-accent);
+}
+
 .canvas-node-status-succeeded {
   color: var(--ds-accent);
 }

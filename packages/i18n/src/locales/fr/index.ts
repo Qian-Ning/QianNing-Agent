@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "queued": "En file",
     "connections": "Connexions",
     "edgeRoleReference": "Référence",
     "edgeRoleFirst": "Première image",

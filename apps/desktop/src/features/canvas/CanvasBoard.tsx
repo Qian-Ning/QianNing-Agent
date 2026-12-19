@@ -16,7 +16,7 @@ import { CanvasNodeView } from "./CanvasNodeView";
 
 type Props = {
   document: MediaCanvasDocument;
-  selectedNodeIds: string[];
+  selectedNodeIds: string[]; queuedNodeIds: string[];
   onSelectNode: (id: string | null, additive?: boolean) => void;
   onMoveNodes: (moves: { id: string; x: number; y: number }[]) => void;
   onApplyTextPrompt: (textId: string, targetId: string) => void;
@@ -83,7 +83,7 @@ function createTextAt(
 
 export function CanvasBoard({
   document,
-  selectedNodeIds,
+  selectedNodeIds, queuedNodeIds,
   onSelectNode,
   onMoveNodes,
   onApplyTextPrompt,
@@ -304,7 +304,7 @@ export function CanvasBoard({
             key={node.id}
             node={node}
             position={positions.get(node.id) ?? node}
-            selected={selectedNodeIds.includes(node.id)}
+            selected={selectedNodeIds.includes(node.id)} queued={queuedNodeIds.includes(node.id)}
             connectFrom={connectFrom}
             onPointerDown={(event) => startNodeDrag(event, node)}
             onSelect={(additive) => {

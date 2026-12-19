@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "queued": "In Warteschlange",
     "connections": "Verbindungen",
     "edgeRoleReference": "Referenz",
     "edgeRoleFirst": "Erstes Bild",

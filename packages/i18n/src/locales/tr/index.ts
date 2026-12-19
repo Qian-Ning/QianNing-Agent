@@ -4000,6 +4000,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "queued": "Sırada",
     "connections": "Bağlantılar",
     "edgeRoleReference": "Referans",
     "edgeRoleFirst": "İlk kare",

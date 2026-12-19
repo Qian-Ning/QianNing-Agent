@@ -66,6 +66,7 @@ export function useCanvasGeneration({
   const [active, setActive] = useState<ActiveGeneration | null>(null);
   const activeRef = useRef<ActiveGeneration | null>(null);
   const queueStopRef = useRef(false);
+  const [queuedIds, setQueuedIds] = useState<string[]>([]);
 
   useEffect(
     () =>
@@ -157,21 +158,29 @@ export function useCanvasGeneration({
     async (jobs: readonly CanvasQueueJob[]) => {
       if (activeRef.current || !jobs.length) return false;
       queueStopRef.current = false;
-      for (const job of jobs) {
-        if (queueStopRef.current) break;
-        await start(job.nodeId, job.request);
+      const ids = jobs.map((job) => job.nodeId);
+      setQueuedIds(ids);
+      try {
+        for (const [index, job] of jobs.entries()) {
+          if (queueStopRef.current) break;
+          await start(job.nodeId, job.request);
+          setQueuedIds(ids.slice(index + 1));
+        }
+        return !queueStopRef.current;
+      } finally {
+        setQueuedIds([]);
       }
-      return !queueStopRef.current;
     },
     [start],
   );
 
   const cancel = useCallback(async () => {
     queueStopRef.current = true;
+    setQueuedIds([]);
     const generationId = activeRef.current?.generationId;
     if (generationId) await api.workbenchCancel(generationId);
   }, []);
 
-  return { active, start, startQueue, cancel };
+  return { active, queuedIds, start, startQueue, cancel };
 }
 
