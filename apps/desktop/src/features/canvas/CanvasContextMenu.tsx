@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import type { CanvasAlignMode } from "./canvas-helpers";
 
 /** Context menu for a node, positioned in board coordinates. */
 export function CanvasContextMenu({
@@ -11,6 +12,7 @@ export function CanvasContextMenu({
   onSave,
   onReveal,
   onDelete,
+  onAlign,
   onClose,
 }: {
   x: number;
@@ -22,6 +24,7 @@ export function CanvasContextMenu({
   onSave: () => void;
   onReveal: () => void;
   onDelete: () => void;
+  onAlign: (mode: CanvasAlignMode) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -47,6 +50,23 @@ export function CanvasContextMenu({
       <button type="button" role="menuitem" onClick={() => { onDelete(); onClose(); }}>
         {selectedCount > 1 ? t("canvas.removeSelected", { count: selectedCount }) : t("canvas.removeNode")}
       </button>
+      {selectedCount > 1 ? (
+        <>
+          <div className="canvas-context-menu-divider" />
+          <button type="button" role="menuitem" onClick={() => { onAlign("left"); onClose(); }}>
+            {t("canvas.alignLeft")}
+          </button>
+          <button type="button" role="menuitem" onClick={() => { onAlign("top"); onClose(); }}>
+            {t("canvas.alignTop")}
+          </button>
+          <button type="button" role="menuitem" onClick={() => { onAlign("distribute-h"); onClose(); }}>
+            {t("canvas.distributeH")}
+          </button>
+          <button type="button" role="menuitem" onClick={() => { onAlign("distribute-v"); onClose(); }}>
+            {t("canvas.distributeV")}
+          </button>
+        </>
+      ) : null}
     </div>
   );
 }

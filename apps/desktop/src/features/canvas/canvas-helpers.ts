@@ -14,6 +14,7 @@ import {
   type MediaCanvasEdgeRole,
   type MediaCanvasNode,
   type MediaCanvasNodeType,
+  type MediaCanvasOp,
   type MediaCanvasOutput,
   type MediaCanvasViewport,
 } from "@pi-desktop/shared";
@@ -415,4 +416,63 @@ export function snapDragMoves(
     moves: [{ id: node.id, x: snapped.x, y: snapped.y }],
     guides: snapped.guides,
   };
+}
+export type CanvasAlignMode = "left" | "top" | "distribute-h" | "distribute-v";
+
+function alignEdgeOps(
+  nodes: readonly MediaCanvasNode[],
+  ids: readonly string[],
+  axis: "left" | "top",
+): MediaCanvasOp[] {
+  const selected = nodes.filter((node) => ids.includes(node.id));
+  if (selected.length < 2) return [];
+  const key = axis === "left" ? "x" : "y";
+  const target = Math.min(...selected.map((node) => node[key]));
+  return selected
+    .filter((node) => node[key] !== target)
+    .map((node) => ({
+      type: "move_node" as const,
+      id: node.id,
+      x: axis === "left" ? target : node.x,
+      y: axis === "left" ? node.y : target,
+    }));
+}
+
+function distributeOps(
+  nodes: readonly MediaCanvasNode[],
+  ids: readonly string[],
+  axis: "h" | "v",
+): MediaCanvasOp[] {
+  const selected = nodes.filter((node) => ids.includes(node.id));
+  if (selected.length < 3) return [];
+  const horizontal = axis === "h";
+  const sorted = [...selected].sort((a, b) =>
+    horizontal ? a.x - b.x || a.y - b.y : a.y - b.y || a.x - b.x,
+  );
+  const size = (node: MediaCanvasNode) => (horizontal ? node.width : node.height);
+  const start = Math.min(...sorted.map((node) => (horizontal ? node.x : node.y)));
+  const end = Math.max(
+    ...sorted.map((node) => (horizontal ? node.x + node.width : node.y + node.height)),
+  );
+  const gap = (end - start - sorted.reduce((sum, node) => sum + size(node), 0)) / (sorted.length - 1);
+  let cursor = start;
+  return sorted.map((node) => {
+    const position = cursor;
+    cursor += size(node) + gap;
+    return {
+      type: "move_node" as const,
+      id: node.id,
+      x: horizontal ? position : node.x,
+      y: horizontal ? node.y : position,
+    };
+  });
+}
+
+export function alignNodeOps(
+  nodes: readonly MediaCanvasNode[],
+  ids: readonly string[],
+  mode: CanvasAlignMode,
+): MediaCanvasOp[] {
+  if (mode === "left" || mode === "top") return alignEdgeOps(nodes, ids, mode);
+  return distributeOps(nodes, ids, mode === "distribute-h" ? "h" : "v");
 }

@@ -909,6 +909,13 @@
   box-shadow: var(--ds-shadow-dialog);
 }
 
+
+.canvas-context-menu-divider {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--ds-border-subtle);
+}
+
 .canvas-context-menu button {
   padding: 7px 9px;
   border: 0;
