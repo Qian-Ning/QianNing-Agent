@@ -12,6 +12,7 @@ export function CanvasNodeView({
   onPointerDown,
   onSelect,
   onPreview,
+  onEdit,
   onContextMenu,
   onConnectInput,
   onToggleOutput,
@@ -23,6 +24,7 @@ export function CanvasNodeView({
   onPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
   onSelect: (additive: boolean) => void;
   onPreview: () => void;
+  onEdit: () => void;
   onContextMenu: (event: MouseEvent<HTMLDivElement>) => void;
   onConnectInput: () => void;
   onToggleOutput: () => void;
@@ -44,7 +46,8 @@ export function CanvasNodeView({
       }}
       onDoubleClick={(event) => {
         event.stopPropagation();
-        if (node.type !== "text") onPreview();
+        if (node.type === "text") onEdit();
+        else onPreview();
       }}
       onContextMenu={onContextMenu}
     >
