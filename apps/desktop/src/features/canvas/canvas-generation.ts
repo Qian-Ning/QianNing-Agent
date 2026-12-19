@@ -144,3 +144,21 @@ export function canvasModelOptions(
   }
   return options.sort((left, right) => Number(right.isCandidate) - Number(left.isCandidate));
 }
+export type CanvasQueueJob = { nodeId: string; request: MediaWorkbenchRequest };
+
+/** Build one workbench request per buildable selected node, in selection order. */
+export function buildCanvasQueue(
+  document: MediaCanvasDocument,
+  nodeIds: readonly string[],
+  sessionId: string,
+): CanvasQueueJob[] {
+  const byId = new Map(document.nodes.map((node) => [node.id, node]));
+  const jobs: CanvasQueueJob[] = [];
+  for (const id of nodeIds) {
+    const node = byId.get(id);
+    if (!node || node.type === "text") continue;
+    const plan = buildCanvasGenerationRequest(document, node, sessionId);
+    if (plan.request) jobs.push({ nodeId: node.id, request: plan.request });
+  }
+  return jobs;
+}

@@ -3933,6 +3933,7 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "generateQueue": "Gerar selecionados em ordem",
     "searchProjects": "Pesquisar telas",
     "sortUpdated": "Atualizados recentemente",
     "sortTitle": "Título A–Z",

@@ -3963,6 +3963,7 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "generateQueue": "依序產生選取節點",
     "searchProjects": "搜尋畫布",
     "sortUpdated": "最近更新",
     "sortTitle": "標題 A–Z",

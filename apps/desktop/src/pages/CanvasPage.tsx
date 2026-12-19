@@ -8,9 +8,10 @@ import { CanvasInspector } from "../features/canvas/CanvasInspector";
 import { CanvasPreviewDialog } from "../features/canvas/CanvasPreviewDialog";
 import { CanvasLibraryPanel } from "../features/canvas/CanvasLibraryPanel";
 import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
-import { buildCanvasGenerationRequest, canvasModelOptions } from "../features/canvas/canvas-generation";
+import { canvasModelOptions } from "../features/canvas/canvas-generation";
 import { addNodeSelection, fitViewportForSelection, moveNodeOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
 import { useCanvasGeneration } from "../features/canvas/useCanvasGeneration";
+import { useCanvasGenerate } from "../features/canvas/useCanvasGenerate";
 import { useCanvasNodeActions } from "../features/canvas/useCanvasNodeActions";
 import { useCanvasShortcuts } from "../features/canvas/useCanvasShortcuts";
 import { useCanvasWorkspace } from "../features/canvas/useCanvasWorkspace";
@@ -101,15 +102,16 @@ export function CanvasPage() {
     );
   };
 
-  const generate = () => {
-    if (!document || !selectedNode || selectedNode.type === "text") return;
-    const plan = buildCanvasGenerationRequest(document, selectedNode, activeSessionId);
-    if (!plan.request) {
-      workspace.setError(t("canvas.promptRequired"));
-      return;
-    }
-    void generation.start(selectedNode.id, plan.request);
-  };
+  const { generate, generateQueue } = useCanvasGenerate({
+    document,
+    selectedNode,
+    selectedIds,
+    activeSessionId,
+    start: generation.start,
+    startQueue: generation.startQueue,
+    setError: workspace.setError,
+    promptRequired: t("canvas.promptRequired"),
+  });
 
   useCanvasShortcuts({
     selectedNode,
@@ -235,6 +237,7 @@ export function CanvasPage() {
             onCopyNode={actions.copy}
             onDeleteNode={actions.remove} onAlignNodes={actions.align}
             onFocusNodes={(ids) => { if (document) workspace.applyOps([{ type: "set_viewport", viewport: fitViewportForSelection(document.nodes, ids, boardSize.width, boardSize.height) }], false); }}
+            onGenerateQueue={generateQueue}
             onSelectNodes={(ids) => setSelectedIds((current) => addNodeSelection(current, ids))}
             onSavePrimary={(id) => void actions.savePrimary(id)}
             onRevealPrimary={(id) => void actions.revealPrimary(id)}

@@ -7,6 +7,7 @@ export function CanvasContextMenu({
   y,
   hasPath,
   onFocus,
+  onGenerateQueue,
   selectedCount,
   onDuplicate,
   onCopy,
@@ -20,6 +21,7 @@ export function CanvasContextMenu({
   y: number;
   hasPath: boolean;
   onFocus: () => void;
+  onGenerateQueue: () => void;
   selectedCount: number;
   onDuplicate: () => void;
   onCopy: () => void;
@@ -40,6 +42,11 @@ export function CanvasContextMenu({
       <button type="button" role="menuitem" onClick={() => { onFocus(); onClose(); }}>
         {t("canvas.focus")}
       </button>
+      {selectedCount > 1 ? (
+        <button type="button" role="menuitem" onClick={() => { onGenerateQueue(); onClose(); }}>
+          {t("canvas.generateQueue")}
+        </button>
+      ) : null}
       <div className="canvas-context-menu-divider" />
       <button type="button" role="menuitem" onClick={() => { onDuplicate(); onClose(); }}>
         {t("canvas.duplicate")}

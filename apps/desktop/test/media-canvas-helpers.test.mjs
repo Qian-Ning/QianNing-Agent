@@ -115,7 +115,7 @@ test("canvas nodes become the same workbench request as the generation page", as
     optimizeDeps: { noDiscovery: true, include: [] },
   });
   try {
-    const { buildCanvasGenerationRequest, canvasModelOptions } = await server.ssrLoadModule(
+    const { buildCanvasGenerationRequest, buildCanvasQueue, canvasModelOptions } = await server.ssrLoadModule(
       "/src/features/canvas/canvas-generation.ts",
     );
     const {
@@ -191,6 +191,14 @@ test("canvas nodes become the same workbench request as the generation page", as
         },
       ],
     });
+
+    const queue = buildCanvasQueue(
+      { ...document, nodes: [...document.nodes, note, { ...target, id: "target-2" }] },
+      ["target-2", "note", "target"],
+      "session-1",
+    );
+    assert.deepEqual(queue.map((job) => job.nodeId), ["target-2", "target"]);
+    assert.equal(queue[0].request.sessionId, "session-1");
 
     const first = { ...source, id: "first" };
     const last = { ...source, id: "last" };
