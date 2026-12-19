@@ -16,6 +16,7 @@ import {
   type MediaCanvasNodeType,
   type MediaCanvasOp,
   type MediaCanvasOutput,
+  type MediaCanvasSummary,
   type MediaCanvasViewport,
 } from "@pi-desktop/shared";
 import type { MediaLibraryEntry } from "@pi-desktop/shared";
@@ -499,4 +500,20 @@ export function duplicateCanvasDocument(
     })),
     edges: source.edges.map((edge) => ({ ...edge })),
   };
+}
+export type CanvasProjectSort = "updated" | "title";
+
+export function filterCanvasProjects(
+  canvases: readonly MediaCanvasSummary[],
+  query: string,
+  sort: CanvasProjectSort,
+): MediaCanvasSummary[] {
+  const needle = query.trim().toLocaleLowerCase();
+  return [...canvases]
+    .filter((canvas) => !needle || canvas.title.toLocaleLowerCase().includes(needle))
+    .sort((a, b) =>
+      sort === "title"
+        ? a.title.localeCompare(b.title)
+        : b.updatedAt.localeCompare(a.updatedAt),
+    );
 }
