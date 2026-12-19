@@ -28,8 +28,7 @@ type Props = {
   onAlignNodes: (ids: string[], mode: CanvasAlignMode) => void;
   onFocusNodes: (ids: string[]) => void;
   onGenerateQueue: (ids: string[]) => void;
-  onSetEdgeRole: (edgeId: string, role: MediaCanvasEdgeRole) => void;
-  onRemoveEdge: (edgeId: string) => void;
+  onSetEdgeRole: (edgeId: string, role: MediaCanvasEdgeRole) => void; onRemoveEdge: (edgeId: string) => void; canPasteParams: boolean; onCopyParams: (nodeId: string) => void; onPasteParams: (ids: string[]) => void;
   onSelectNodes: (ids: string[], additive: boolean) => void;
   onSavePrimary: (id: string) => void;
   onRevealPrimary: (id: string) => void;
@@ -92,7 +91,7 @@ export function CanvasBoard({
   onDuplicateNode,
   onCopyNode,
   onDeleteNode,
-  onAlignNodes, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes,
+  onAlignNodes, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams,
   onSavePrimary,
   onRevealPrimary,
   onPreviewNode, onEditTextNode, onCreateTextNode, onDropLibrary,
@@ -353,7 +352,7 @@ export function CanvasBoard({
         <CanvasContextMenu
           x={menu.x}
           y={menu.y}
-          hasPath={Boolean(menuPath)} onFocus={() => onFocusNodes(menu.ids)} onGenerateQueue={() => onGenerateQueue(menu.ids)}
+          hasPath={Boolean(menuPath)} onFocus={() => onFocusNodes(menu.ids)} onGenerateQueue={() => onGenerateQueue(menu.ids)} canCopyParams={Boolean(menuNode && menuNode.type !== "text")} canPasteParams={canPasteParams} onCopyParams={() => onCopyParams(menu.nodeId)} onPasteParams={() => onPasteParams(menu.ids)}
           selectedCount={menu.ids.length}
           onDuplicate={() => onDuplicateNode(menu.ids)}
           onCopy={() => onCopyNode(menu.ids)}

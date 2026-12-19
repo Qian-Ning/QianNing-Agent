@@ -123,6 +123,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       alignNodeOps,
       cloneCanvasEdges,
       cloneCanvasNode,
+      cloneCanvasParams,
       deriveDraftFromImage,
       draftNode,
       draftNodeAt,
@@ -170,6 +171,12 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.equal(duplicated.nodes.length, 1);
     assert.notEqual(duplicated.nodes[0], source);
     assert.equal(duplicated.nodes[0].id, source.id);
+
+    const paramsSource = { count: 2, durationSeconds: 5, frameFields: { first: "image", last: "tail" } };
+    const paramsCopy = cloneCanvasParams(paramsSource);
+    assert.deepEqual(paramsCopy, paramsSource);
+    assert.notEqual(paramsCopy, paramsSource);
+    assert.notEqual(paramsCopy.frameFields, paramsSource.frameFields);
 
     const target = draftNode("image", { x: 400, y: 0 }, "2026-12-15T00:00:00.000Z");
     target.id = "target";

@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "copyParams": "Copier les réglages",
+    "pasteParams": "Coller les réglages",
     "alignCenterH": "Centrer horizontalement",
     "alignCenterV": "Centrer verticalement",
     "queueWaiting": "{{count}} en file",

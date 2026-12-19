@@ -3963,6 +3963,8 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "copyParams": "複製參數",
+    "pasteParams": "貼上參數",
     "alignCenterH": "水平置中",
     "alignCenterV": "垂直置中",
     "queueWaiting": "{{count}} 個節點排隊中",

@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "copyParams": "Einstellungen kopieren",
+    "pasteParams": "Einstellungen einfügen",
     "alignCenterH": "Horizontal zentrieren",
     "alignCenterV": "Vertikal zentrieren",
     "queueWaiting": "{{count}} in Warteschlange",

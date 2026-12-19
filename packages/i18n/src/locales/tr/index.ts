@@ -4000,6 +4000,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "copyParams": "Ayarları kopyala",
+    "pasteParams": "Ayarları yapıştır",
     "alignCenterH": "Yatay ortala",
     "alignCenterV": "Dikey ortala",
     "queueWaiting": "{{count}} sırada",
