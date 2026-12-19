@@ -4000,6 +4000,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "copyTitle": "{{title}} (kopya)",
     "focus": "Odakla",
     "previousOutput": "Önceki çıktı",
     "nextOutput": "Sonraki çıktı",

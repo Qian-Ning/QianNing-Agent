@@ -126,6 +126,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       deriveDraftFromImage,
       draftNode,
       draftNodeAt,
+      duplicateCanvasDocument,
       fitViewport,
       fitViewportForSelection,
       missingLibraryOutputs,
@@ -156,6 +157,18 @@ test("canvas nodes become the same workbench request as the generation page", as
     const placedNote = draftNodeAt(document, "text", { width: 1000, height: 800 }, "2026-12-15T00:00:00.000Z", { x: 300, y: 200 });
     assert.equal(placedNote.x, 160);
     assert.equal(placedNote.y, 120);
+    const dupTarget = createMediaCanvasDocument({ id: "copy-1", title: "Copy", now: "2026-12-15T00:00:00.000Z" });
+    const duplicated = duplicateCanvasDocument(
+      { ...document, nodes: [source], revision: 1 },
+      { ...dupTarget, revision: 3 },
+    );
+    assert.equal(duplicated.id, "copy-1");
+    assert.equal(duplicated.title, "Copy");
+    assert.equal(duplicated.revision, 3);
+    assert.equal(duplicated.nodes.length, 1);
+    assert.notEqual(duplicated.nodes[0], source);
+    assert.equal(duplicated.nodes[0].id, source.id);
+
     const target = draftNode("image", { x: 400, y: 0 }, "2026-12-15T00:00:00.000Z");
     target.id = "target";
     target.prompt = "  a quiet room, morning light  ";

@@ -179,6 +179,13 @@
 }
 
 
+
+.canvas-project-duplicate {
+  width: auto;
+  padding: 0 8px;
+  font-size: var(--text-xs);
+}
+
 .canvas-projects-empty,
 .canvas-loading {
   display: flex;

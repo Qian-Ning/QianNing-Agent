@@ -8,6 +8,7 @@ type Props = {
   onDismissError: () => void;
   onCreate: (title: string) => void;
   onOpen: (id: string) => void;
+  onDuplicate: (id: string, title: string) => void;
   onDelete: (id: string) => void;
   onOpenWorkbench: () => void;
 };
@@ -18,6 +19,7 @@ export function CanvasProjectsView({
   onDismissError,
   onCreate,
   onOpen,
+  onDuplicate,
   onDelete,
   onOpenWorkbench,
 }: Props) {
@@ -71,6 +73,13 @@ export function CanvasProjectsView({
                 <strong>{canvas.title}</strong>
                 <span>{t("canvas.nodeCount", { count: canvas.nodeCount })}</span>
                 <time dateTime={canvas.updatedAt}>{new Date(canvas.updatedAt).toLocaleString()}</time>
+              </button>
+              <button
+                type="button"
+                className="canvas-project-delete canvas-project-duplicate"
+                onClick={() => onDuplicate(canvas.id, t("canvas.copyTitle", { title: canvas.title }))}
+              >
+                {t("canvas.duplicate")}
               </button>
               <button
                 type="button"
