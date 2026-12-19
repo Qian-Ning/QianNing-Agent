@@ -350,3 +350,69 @@ export function textDropTarget(
   );
   return target?.id ?? null;
 }
+export type CanvasGuide = { axis: "x" | "y"; value: number };
+
+type SnapMatch = { delta: number; value: number };
+
+function nearestLine(candidates: number[], lines: number[], threshold: number): SnapMatch | null {
+  let best: SnapMatch | null = null;
+  for (const candidate of candidates) {
+    for (const line of lines) {
+      const delta = line - candidate;
+      if (Math.abs(delta) > threshold) continue;
+      if (!best || Math.abs(delta) < Math.abs(best.delta)) best = { delta, value: line };
+    }
+  }
+  return best;
+}
+
+/** Snap one moved node's edges or centres to nearby nodes. */
+export function snapNodePosition(
+  node: MediaCanvasNode,
+  position: CanvasPoint,
+  others: readonly MediaCanvasNode[],
+  threshold: number,
+): { x: number; y: number; guides: CanvasGuide[] } {
+  const xLines = others.flatMap((other) => [other.x, other.x + other.width / 2, other.x + other.width]);
+  const yLines = others.flatMap((other) => [other.y, other.y + other.height / 2, other.y + other.height]);
+  const xMatch = nearestLine(
+    [position.x, position.x + node.width / 2, position.x + node.width],
+    xLines,
+    threshold,
+  );
+  const yMatch = nearestLine(
+    [position.y, position.y + node.height / 2, position.y + node.height],
+    yLines,
+    threshold,
+  );
+  const guides: CanvasGuide[] = [];
+  if (xMatch) guides.push({ axis: "x", value: xMatch.value });
+  if (yMatch) guides.push({ axis: "y", value: yMatch.value });
+  return {
+    x: position.x + (xMatch?.delta ?? 0),
+    y: position.y + (yMatch?.delta ?? 0),
+    guides,
+  };
+}
+
+export function snapDragMoves(
+  nodes: readonly MediaCanvasNode[],
+  items: readonly { id: string }[],
+  moves: readonly { id: string; x: number; y: number }[],
+  threshold: number,
+): { moves: { id: string; x: number; y: number }[]; guides: CanvasGuide[] } {
+  const item = items.length === 1 ? items[0] : undefined;
+  const raw = moves.length === 1 ? moves[0] : undefined;
+  const node = item ? nodes.find((entry) => entry.id === item.id) : undefined;
+  if (!item || !raw || !node) return { moves: [...moves], guides: [] };
+  const snapped = snapNodePosition(
+    node,
+    raw,
+    nodes.filter((entry) => entry.id !== node.id),
+    threshold,
+  );
+  return {
+    moves: [{ id: node.id, x: snapped.x, y: snapped.y }],
+    guides: snapped.guides,
+  };
+}
