@@ -8,6 +8,7 @@ import { CanvasInspector } from "../features/canvas/CanvasInspector";
 import { CanvasPreviewDialog } from "../features/canvas/CanvasPreviewDialog";
 import { CanvasLibraryPanel } from "../features/canvas/CanvasLibraryPanel";
 import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
+import { CanvasQueueBar } from "../features/canvas/CanvasQueueBar";
 import { canvasModelOptions } from "../features/canvas/canvas-generation";
 import { addNodeSelection, fitViewportForSelection, moveNodeOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
 import { useCanvasGeneration } from "../features/canvas/useCanvasGeneration";
@@ -218,6 +219,8 @@ export function CanvasPage() {
           </button>
         </div>
       ) : null}
+
+      <CanvasQueueBar active={generation.queueActive} paused={generation.paused} waiting={generation.queuedIds.length} onPause={generation.pauseQueue} onResume={generation.resumeQueue} onCancel={() => void generation.cancel()} />
 
       <div className="canvas-workspace">
         <CanvasLibraryPanel library={workspace.library} onAdd={addEntry} />
