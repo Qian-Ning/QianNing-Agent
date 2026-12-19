@@ -6,6 +6,7 @@ type ShortcutContext = {
   selectedNodeId: string | null;
   selectedIds: string[];
   clearSelection: () => void;
+  selectAll: () => void;
   generate: () => void;
   fit: () => void;
   undo: () => void;
@@ -32,6 +33,19 @@ function handleHistory(
   event.preventDefault();
   if (key === "y" || event.shiftKey) context.redo();
   else context.undo();
+  return true;
+}
+
+function handleSelectAll(
+  event: KeyboardEvent,
+  key: string,
+  mod: boolean,
+  typing: boolean,
+  context: ShortcutContext,
+): boolean {
+  if (!mod || key !== "a" || typing) return false;
+  event.preventDefault();
+  context.selectAll();
   return true;
 }
 
@@ -97,6 +111,7 @@ export function useCanvasShortcuts(context: ShortcutContext) {
       const mod = event.metaKey || event.ctrlKey;
       const key = event.key.toLowerCase();
       if (handleHistory(event, key, mod, typing, context)) return;
+      if (handleSelectAll(event, key, mod, typing, context)) return;
       if (handleClipboard(event, key, mod, typing, context)) return;
       handleNodeKey(event, mod, typing, context);
     };

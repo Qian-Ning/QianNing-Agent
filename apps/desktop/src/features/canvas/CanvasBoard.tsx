@@ -22,6 +22,7 @@ type Props = {
   onCopyNode: (ids: string | string[]) => void;
   onDeleteNode: (ids: string | string[]) => void;
   onAlignNodes: (ids: string[], mode: CanvasAlignMode) => void;
+  onFocusNodes: (ids: string[]) => void;
   onSelectNodes: (ids: string[], additive: boolean) => void;
   onSavePrimary: (id: string) => void;
   onRevealPrimary: (id: string) => void;
@@ -82,7 +83,7 @@ export function CanvasBoard({
   onDuplicateNode,
   onCopyNode,
   onDeleteNode,
-  onAlignNodes,
+  onAlignNodes, onFocusNodes,
   onSelectNodes,
   onSavePrimary,
   onRevealPrimary,
@@ -349,7 +350,7 @@ export function CanvasBoard({
         <CanvasContextMenu
           x={menu.x}
           y={menu.y}
-          hasPath={Boolean(menuPath)}
+          hasPath={Boolean(menuPath)} onFocus={() => onFocusNodes(menu.ids)}
           selectedCount={menu.ids.length}
           onDuplicate={() => onDuplicateNode(menu.ids)}
           onCopy={() => onCopyNode(menu.ids)}

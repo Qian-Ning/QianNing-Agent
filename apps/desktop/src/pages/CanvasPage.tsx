@@ -114,6 +114,7 @@ export function CanvasPage() {
     selectedNodeId,
     selectedIds,
     clearSelection: () => setSelectedIds([]),
+    selectAll: () => setSelectedIds(document?.nodes.map((node) => node.id) ?? []),
     generate,
     undo: workspace.undo,
     redo: workspace.redo,
@@ -230,6 +231,7 @@ export function CanvasPage() {
             onDuplicateNode={actions.duplicate}
             onCopyNode={actions.copy}
             onDeleteNode={actions.remove} onAlignNodes={actions.align}
+            onFocusNodes={(ids) => { if (document) workspace.applyOps([{ type: "set_viewport", viewport: fitViewportForSelection(document.nodes, ids, boardSize.width, boardSize.height) }], false); }}
             onSelectNodes={(ids) => setSelectedIds((current) => addNodeSelection(current, ids))}
             onSavePrimary={(id) => void actions.savePrimary(id)}
             onRevealPrimary={(id) => void actions.revealPrimary(id)}
