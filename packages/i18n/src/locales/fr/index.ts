@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "previousOutput": "Sortie précédente",
+    "nextOutput": "Sortie suivante",
     "alignLeft": "Aligner à gauche",
     "alignTop": "Aligner en haut",
     "distributeH": "Répartir horizontalement",

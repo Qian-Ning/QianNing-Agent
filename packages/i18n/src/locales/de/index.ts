@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "previousOutput": "Vorherige Ausgabe",
+    "nextOutput": "Nächste Ausgabe",
     "alignLeft": "Linksbündig",
     "alignTop": "Oben bündig",
     "distributeH": "Horizontal verteilen",

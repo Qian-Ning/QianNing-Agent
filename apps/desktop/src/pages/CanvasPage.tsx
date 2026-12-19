@@ -270,22 +270,7 @@ export function CanvasPage() {
             onPatch={(patch: MediaCanvasNodePatch) =>
               workspace.applyOps([{ type: "update_node", id: selectedNode.id, patch }], false)
             }
-            onSelectPrimary={(outputId) =>
-              workspace.applyOps(
-                [
-                  {
-                    type: "set_outputs",
-                    id: selectedNode.id,
-                    outputs: selectedNode.outputs,
-                    status: selectedNode.status,
-                    primaryOutputId: outputId,
-                    ...(selectedNode.generationId ? { generationId: selectedNode.generationId } : {}),
-                    ...(selectedNode.error ? { error: selectedNode.error } : {}),
-                  },
-                ],
-                false,
-              )
-            }
+            onSelectPrimary={(outputId) => actions.setPrimary(selectedNode.id, outputId)}
             onGenerate={generate}
             onCancel={() => void generation.cancel()}
             onSavePrimary={() => void actions.savePrimary(selectedNode.id)}
@@ -310,6 +295,7 @@ export function CanvasPage() {
             actions.derive(previewNode.id, type);
             setPreviewNodeId(null);
           }}
+          onSelectPrimary={(outputId) => actions.setPrimary(previewNode.id, outputId)}
         />
       ) : null}
     </div>
