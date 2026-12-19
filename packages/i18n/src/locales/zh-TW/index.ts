@@ -3963,6 +3963,7 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "nodeTitle": "節點標題",
     "copyTitle": "{{title}}（副本）",
     "focus": "聚焦",
     "previousOutput": "上一個輸出",

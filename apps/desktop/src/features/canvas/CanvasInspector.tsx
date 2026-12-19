@@ -13,6 +13,7 @@ import { CanvasOutputStrip } from "./CanvasOutputStrip";
 import { CanvasFrameFields } from "./CanvasFrameFields";
 import { CanvasSizeControls } from "./CanvasSizeControls";
 import { CanvasFileActions } from "./CanvasFileActions";
+import { CanvasTitleField } from "./CanvasTitleField";
 import { withCanvasSize } from "./canvas-size";
 import { CanvasMediaPreview } from "./CanvasMediaPreview";
 import { missingLibraryOutputs } from "./canvas-helpers";
@@ -81,6 +82,7 @@ export function CanvasInspector({
             ×
           </button>
         </div>
+        <CanvasTitleField title={node.title} onChange={(title) => onPatch({ title })} />
         <label className="canvas-field">
           <span>{t("canvas.prompt")}</span>
           <textarea
@@ -124,6 +126,8 @@ export function CanvasInspector({
           {t("canvas.notInLibrary", { count: missingLibrary.length })}
         </p>
       ) : null}
+
+      <CanvasTitleField title={node.title} onChange={(title) => onPatch({ title })} />
 
       <div className="canvas-field">
         <span>{t("canvas.model")}</span>

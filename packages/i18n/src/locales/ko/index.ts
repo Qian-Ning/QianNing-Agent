@@ -4010,6 +4010,7 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "dismiss": "닫기",
     "connectInput": "입력 포트",
     "connectOutput": "출력 포트",
+    "nodeTitle": "노드 제목",
     "copyTitle": "{{title}} (사본)",
     "focus": "포커스",
     "previousOutput": "이전 출력",

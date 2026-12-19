@@ -494,6 +494,23 @@
   font-weight: var(--font-weight-medium);
 }
 
+
+.canvas-node-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.canvas-node-title {
+  overflow: hidden;
+  color: var(--ds-text-primary);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .canvas-node-status {
   color: var(--ds-text-faint);
   font-size: var(--text-xs);

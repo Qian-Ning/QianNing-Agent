@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "nodeTitle": "Título del nodo",
     "copyTitle": "{{title}} (copia)",
     "focus": "Enfocar",
     "previousOutput": "Salida anterior",

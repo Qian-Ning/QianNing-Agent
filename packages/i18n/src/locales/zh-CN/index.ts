@@ -3965,6 +3965,7 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "nodeTitle": "节点标题",
     "copyTitle": "{{title}}（副本）",
     "focus": "聚焦",
     "previousOutput": "上一个输出",
