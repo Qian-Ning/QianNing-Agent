@@ -125,6 +125,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       cloneCanvasNode,
       deriveDraftFromImage,
       draftNode,
+      draftNodeAt,
       fitViewport,
       fitViewportForSelection,
       missingLibraryOutputs,
@@ -152,6 +153,9 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.equal(note.width, 280);
     assert.equal(note.height, 160);
     assert.deepEqual(note.outputs, []);
+    const placedNote = draftNodeAt(document, "text", { width: 1000, height: 800 }, "2026-12-15T00:00:00.000Z", { x: 300, y: 200 });
+    assert.equal(placedNote.x, 160);
+    assert.equal(placedNote.y, 120);
     const target = draftNode("image", { x: 400, y: 0 }, "2026-12-15T00:00:00.000Z");
     target.id = "target";
     target.prompt = "  a quiet room, morning light  ";

@@ -197,10 +197,13 @@ export function draftNodeAt(
   type: MediaCanvasNodeType,
   board: { width: number; height: number },
   now: string,
+  point?: CanvasPoint,
 ): MediaCanvasNode {
   const size = nodeSizeForType(type);
-  const center = screenToWorld({ x: board.width / 2, y: board.height / 2 }, document.viewport);
-  const position = placementPoint(document.nodes, center, size.width, size.height);
+  const center = point ?? screenToWorld({ x: board.width / 2, y: board.height / 2 }, document.viewport);
+  const position = point
+    ? { x: point.x - size.width / 2, y: point.y - size.height / 2 }
+    : placementPoint(document.nodes, center, size.width, size.height);
   return draftNode(type, position, now);
 }
 /** Candidate preview URLs, small copy first, with blanks removed. */

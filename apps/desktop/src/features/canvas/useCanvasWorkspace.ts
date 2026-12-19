@@ -213,10 +213,10 @@ export function useCanvasWorkspace() {
   );
 
   const addDraftNode = useCallback(
-    (type: MediaCanvasNodeType, board: BoardSize): string | null => {
+    (type: MediaCanvasNodeType, board: BoardSize, point?: { x: number; y: number }): string | null => {
       const current = documentRef.current;
       if (!current) return null;
-      const node = draftNodeAt(current, type, board, new Date().toISOString());
+      const node = draftNodeAt(current, type, board, new Date().toISOString(), point);
       return applyOps([{ type: "add_node", node }]) ? node.id : null;
     },
     [applyOps],
