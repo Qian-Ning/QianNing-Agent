@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   MAX_GENERATED_IMAGES,
@@ -25,6 +26,7 @@ type Props = {
   generating: boolean;
   busy: boolean;
   cancelReady: boolean;
+  focusPromptToken: number;
   onModelChange: (choice: MediaWorkbenchModelChoice | null) => void;
   onPatch: (patch: MediaCanvasNodePatch) => void;
   onGenerate: () => void;
@@ -55,6 +57,7 @@ export function CanvasInspector({
   generating,
   busy,
   cancelReady,
+  focusPromptToken,
   onModelChange,
   onPatch,
   onGenerate,
@@ -66,6 +69,11 @@ export function CanvasInspector({
   onClose,
 }: Props) {
   const { t } = useTranslation();
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  useEffect(() => {
+    if (node.type !== "text" || focusPromptToken === 0) return;
+    textareaRef.current?.focus();
+  }, [node.id, node.type, focusPromptToken]);
   const missingLibrary = missingLibraryOutputs(node, libraryIds);
   const count = node.params.count ?? 1;
   const maxCount = node.type === "image" ? MAX_GENERATED_IMAGES : MAX_GENERATED_VIDEOS;
@@ -86,6 +94,7 @@ export function CanvasInspector({
         <label className="canvas-field">
           <span>{t("canvas.prompt")}</span>
           <textarea
+            ref={textareaRef}
             value={node.prompt}
             rows={12}
             placeholder={t("canvas.textPlaceholder")}
