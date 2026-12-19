@@ -5,7 +5,7 @@ import type {
   MediaCanvasNode,
   MediaCanvasViewport,
 } from "@pi-desktop/shared";
-import { type CanvasGuide, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, snapDragMoves, textDropTarget } from "./canvas-helpers";
+import { type CanvasAlignMode, type CanvasGuide, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, snapDragMoves, textDropTarget } from "./canvas-helpers";
 import { CanvasContextMenu } from "./CanvasContextMenu";
 import { CanvasGuides } from "./CanvasGuides";
 import { CanvasNodeView } from "./CanvasNodeView";
@@ -21,6 +21,7 @@ type Props = {
   onDuplicateNode: (ids: string | string[]) => void;
   onCopyNode: (ids: string | string[]) => void;
   onDeleteNode: (ids: string | string[]) => void;
+  onAlignNodes: (ids: string[], mode: CanvasAlignMode) => void;
   onSelectNodes: (ids: string[], additive: boolean) => void;
   onSavePrimary: (id: string) => void;
   onRevealPrimary: (id: string) => void;
@@ -81,6 +82,7 @@ export function CanvasBoard({
   onDuplicateNode,
   onCopyNode,
   onDeleteNode,
+  onAlignNodes,
   onSelectNodes,
   onSavePrimary,
   onRevealPrimary,
@@ -248,8 +250,7 @@ export function CanvasBoard({
   const positions = new Map<string, { x: number; y: number }>();
   for (const node of document.nodes) positions.set(node.id, nodePosition(node, dragPreview));
 
-  const menuNode = menu ? document.nodes.find((entry) => entry.id === menu.nodeId) : undefined;
-  const menuPath = menuNode ? primaryOutputOf(menuNode)?.path : undefined;
+  const menuNode = menu ? document.nodes.find((entry) => entry.id === menu.nodeId) : undefined; const menuPath = menuNode ? primaryOutputOf(menuNode)?.path : undefined;
 
   const drop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
@@ -355,6 +356,7 @@ export function CanvasBoard({
           onSave={() => onSavePrimary(menu.nodeId)}
           onReveal={() => onRevealPrimary(menu.nodeId)}
           onDelete={() => onDeleteNode(menu.ids)}
+          onAlign={(mode) => onAlignNodes(menu.ids, mode)}
           onClose={() => setMenu(null)}
         />
       ) : null}

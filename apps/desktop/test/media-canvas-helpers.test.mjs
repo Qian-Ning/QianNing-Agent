@@ -120,6 +120,7 @@ test("canvas nodes become the same workbench request as the generation page", as
     );
     const {
       addNodeSelection,
+      alignNodeOps,
       cloneCanvasEdges,
       cloneCanvasNode,
       deriveDraftFromImage,
@@ -263,6 +264,29 @@ test("canvas nodes become the same workbench request as the generation page", as
       ], 8).guides,
       [],
     );
+
+    const alignBase = [
+      { id: "a", x: 0, y: 0, width: 100, height: 100 },
+      { id: "b", x: 150, y: 100, width: 100, height: 100 },
+      { id: "c", x: 400, y: 300, width: 100, height: 100 },
+    ];
+    assert.deepEqual(alignNodeOps(alignBase, ["a", "b", "c"], "left"), [
+      { type: "move_node", id: "b", x: 0, y: 100 },
+      { type: "move_node", id: "c", x: 0, y: 300 },
+    ]);
+    assert.deepEqual(alignNodeOps(alignBase, ["a", "b", "c"], "top"), [
+      { type: "move_node", id: "b", x: 150, y: 0 },
+      { type: "move_node", id: "c", x: 400, y: 0 },
+    ]);
+    assert.deepEqual(
+      alignNodeOps(alignBase, ["a", "b", "c"], "distribute-h").map((op) => op.x),
+      [0, 200, 400],
+    );
+    assert.deepEqual(
+      alignNodeOps(alignBase, ["a", "b", "c"], "distribute-v").map((op) => op.y),
+      [0, 150, 300],
+    );
+    assert.deepEqual(alignNodeOps(alignBase, ["a"], "left"), []);
 
     const refDraft = deriveDraftFromImage(source, "image", "2026-12-15T02:00:00.000Z");
     assert.equal(refDraft.node.type, "image");

@@ -1,7 +1,7 @@
 import { type Dispatch, type SetStateAction, useCallback, useRef } from "react";
 import type { MediaCanvasDocument, MediaCanvasEdge, MediaCanvasNode, MediaCanvasOp } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
-import { cloneCanvasEdges, cloneCanvasNode, deriveDraftFromImage, primaryOutputOf } from "./canvas-helpers";
+import { type CanvasAlignMode, alignNodeOps, cloneCanvasEdges, cloneCanvasNode, deriveDraftFromImage, primaryOutputOf } from "./canvas-helpers";
 
 /** Copy/duplicate/delete and the output file actions for a canvas node. */
 export function useCanvasNodeActions({
@@ -122,6 +122,14 @@ export function useCanvasNodeActions({
     [applyOps, document],
   );
 
+  const align = useCallback(
+    (ids: string[], mode: CanvasAlignMode) => {
+      const ops = alignNodeOps(document?.nodes ?? [], ids, mode);
+      if (ops.length) applyOps(ops);
+    },
+    [applyOps, document],
+  );
+
   const pathFor = (nodeId: string): string | undefined => {
     const node = document?.nodes.find((entry) => entry.id === nodeId);
     return node ? primaryOutputOf(node)?.path : undefined;
@@ -155,5 +163,5 @@ export function useCanvasNodeActions({
     [activeSessionId, document, setError],
   );
 
-  return { duplicate, copy, paste, remove, derive, applyTextPrompt, savePrimary, revealPrimary };
+  return { duplicate, copy, paste, remove, derive, applyTextPrompt, align, savePrimary, revealPrimary };
 }

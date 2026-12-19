@@ -229,7 +229,7 @@ export function CanvasPage() {
             onConnect={workspace.connectNodes}
             onDuplicateNode={actions.duplicate}
             onCopyNode={actions.copy}
-            onDeleteNode={actions.remove}
+            onDeleteNode={actions.remove} onAlignNodes={actions.align}
             onSelectNodes={(ids) => setSelectedIds((current) => addNodeSelection(current, ids))}
             onSavePrimary={(id) => void actions.savePrimary(id)}
             onRevealPrimary={(id) => void actions.revealPrimary(id)}
