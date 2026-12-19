@@ -1,4 +1,4 @@
-import { type DragEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { type DragEvent, type MouseEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   MediaCanvasDocument,
@@ -27,6 +27,7 @@ type Props = {
   onSavePrimary: (id: string) => void;
   onRevealPrimary: (id: string) => void;
   onPreviewNode: (id: string) => void;
+  onCreateTextNode: (point: { x: number; y: number }) => void;
   onDropLibrary: (entryId: string, point: { x: number; y: number }) => void;
   onBoardSize: (size: { width: number; height: number }) => void;
 };
@@ -72,6 +73,17 @@ function commitNodeMoves(
   else onMoveNodes(moves);
 }
 
+
+function createTextAt(
+  event: MouseEvent<HTMLDivElement>,
+  onCreateTextNode: (point: { x: number; y: number }) => void,
+  viewport: MediaCanvasViewport,
+) {
+  if (event.target instanceof Element && event.target.closest(".canvas-node, .canvas-context-menu")) return;
+  const rect = event.currentTarget.getBoundingClientRect();
+  onCreateTextNode(screenToWorld({ x: event.clientX - rect.left, y: event.clientY - rect.top }, viewport));
+}
+
 export function CanvasBoard({
   document,
   selectedNodeIds,
@@ -87,8 +99,7 @@ export function CanvasBoard({
   onSelectNodes,
   onSavePrimary,
   onRevealPrimary,
-  onPreviewNode,
-  onDropLibrary,
+  onPreviewNode, onCreateTextNode, onDropLibrary,
   onBoardSize,
 }: Props) {
   const { t } = useTranslation();
@@ -269,6 +280,7 @@ export function CanvasBoard({
     <div
       ref={rootRef}
       className="canvas-board"
+      onDoubleClick={(event) => createTextAt(event, onCreateTextNode, document.viewport)}
       onPointerDown={startPan}
       onPointerMove={handlePointerMove}
       onPointerUp={finishGesture}
