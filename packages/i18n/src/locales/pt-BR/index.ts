@@ -3933,6 +3933,7 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "focus": "Focar",
     "previousOutput": "Saída anterior",
     "nextOutput": "Próxima saída",
     "alignLeft": "Alinhar à esquerda",

@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "focus": "Enfocar",
     "previousOutput": "Salida anterior",
     "nextOutput": "Salida siguiente",
     "alignLeft": "Alinear a la izquierda",
