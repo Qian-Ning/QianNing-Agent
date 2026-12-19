@@ -66,7 +66,12 @@ export function useCanvasGeneration({
   const [active, setActive] = useState<ActiveGeneration | null>(null);
   const activeRef = useRef<ActiveGeneration | null>(null);
   const queueStopRef = useRef(false);
+  const queueActiveRef = useRef(false);
+  const pausedRef = useRef(false);
+  const resumeRef = useRef<(() => void) | null>(null);
   const [queuedIds, setQueuedIds] = useState<string[]>([]);
+  const [queueActive, setQueueActive] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   useEffect(
     () =>
@@ -154,33 +159,83 @@ export function useCanvasGeneration({
     [applyOps, refreshLibrary],
   );
 
+  const waitForResume = useCallback(async () => {
+    if (!pausedRef.current) return;
+    await new Promise<void>((resolve) => {
+      resumeRef.current = resolve;
+    });
+  }, []);
+
   const startQueue = useCallback(
     async (jobs: readonly CanvasQueueJob[]) => {
-      if (activeRef.current || !jobs.length) return false;
+      if (activeRef.current || queueActiveRef.current || !jobs.length) return false;
       queueStopRef.current = false;
+      pausedRef.current = false;
+      setPaused(false);
+      queueActiveRef.current = true;
+      setQueueActive(true);
       const ids = jobs.map((job) => job.nodeId);
       setQueuedIds(ids);
       try {
         for (const [index, job] of jobs.entries()) {
+          if (queueStopRef.current) break;
+          await waitForResume();
           if (queueStopRef.current) break;
           await start(job.nodeId, job.request);
           setQueuedIds(ids.slice(index + 1));
         }
         return !queueStopRef.current;
       } finally {
+        queueActiveRef.current = false;
+        setQueueActive(false);
+        pausedRef.current = false;
+        setPaused(false);
+        const resolve = resumeRef.current;
+        resumeRef.current = null;
+        resolve?.();
         setQueuedIds([]);
       }
     },
-    [start],
+    [start, waitForResume],
   );
+
+  const pauseQueue = useCallback(() => {
+    if (!queueActiveRef.current) return;
+    pausedRef.current = true;
+    setPaused(true);
+  }, []);
+
+  const resumeQueue = useCallback(() => {
+    if (!queueActiveRef.current) return;
+    pausedRef.current = false;
+    setPaused(false);
+    const resolve = resumeRef.current;
+    resumeRef.current = null;
+    resolve?.();
+  }, []);
 
   const cancel = useCallback(async () => {
     queueStopRef.current = true;
+    pausedRef.current = false;
+    setPaused(false);
+    const resolve = resumeRef.current;
+    resumeRef.current = null;
+    resolve?.();
     setQueuedIds([]);
     const generationId = activeRef.current?.generationId;
     if (generationId) await api.workbenchCancel(generationId);
   }, []);
 
-  return { active, queuedIds, start, startQueue, cancel };
+  return {
+    active,
+    queuedIds,
+    queueActive,
+    paused,
+    start,
+    startQueue,
+    pauseQueue,
+    resumeQueue,
+    cancel,
+  };
 }
 
