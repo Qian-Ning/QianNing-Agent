@@ -3963,6 +3963,8 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "previousOutput": "上一個輸出",
+    "nextOutput": "下一個輸出",
     "alignLeft": "靠左對齊",
     "alignTop": "靠上對齊",
     "distributeH": "水平等距",

@@ -1011,6 +1011,16 @@
   min-height: 180px;
 }
 
+
+.canvas-preview-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--ds-text-secondary);
+  font-size: var(--text-sm);
+}
+
 .canvas-preview-prompt {
   max-height: 80px;
   margin: 0;

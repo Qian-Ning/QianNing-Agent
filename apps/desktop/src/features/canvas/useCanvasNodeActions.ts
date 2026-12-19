@@ -130,6 +130,28 @@ export function useCanvasNodeActions({
     [applyOps, document],
   );
 
+  const setPrimary = useCallback(
+    (nodeId: string, outputId: string) => {
+      const node = document?.nodes.find((entry) => entry.id === nodeId);
+      if (!node || !node.outputs.some((output) => output.id === outputId)) return;
+      applyOps(
+        [
+          {
+            type: "set_outputs",
+            id: nodeId,
+            outputs: node.outputs,
+            status: node.status,
+            primaryOutputId: outputId,
+            ...(node.generationId ? { generationId: node.generationId } : {}),
+            ...(node.error ? { error: node.error } : {}),
+          },
+        ],
+        false,
+      );
+    },
+    [applyOps, document],
+  );
+
   const pathFor = (nodeId: string): string | undefined => {
     const node = document?.nodes.find((entry) => entry.id === nodeId);
     return node ? primaryOutputOf(node)?.path : undefined;
@@ -163,5 +185,5 @@ export function useCanvasNodeActions({
     [activeSessionId, document, setError],
   );
 
-  return { duplicate, copy, paste, remove, derive, applyTextPrompt, align, savePrimary, revealPrimary };
+  return { duplicate, copy, paste, remove, derive, applyTextPrompt, align, setPrimary, savePrimary, revealPrimary };
 }

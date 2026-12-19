@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { MediaCanvasNode } from "@pi-desktop/shared";
 import { CanvasFileActions } from "./CanvasFileActions";
@@ -12,6 +12,7 @@ export function CanvasPreviewDialog({
   onSave,
   onReveal,
   onDerive,
+  onSelectPrimary,
 }: {
   node: MediaCanvasNode;
   onClose: () => void;
@@ -19,8 +20,17 @@ export function CanvasPreviewDialog({
   onSave: () => void;
   onReveal: () => void;
   onDerive: (type: "image" | "video") => void;
+  onSelectPrimary: (outputId: string) => void;
 }) {
   const { t } = useTranslation();
+  const primaryIndex = Math.max(0, node.outputs.findIndex((output) => output.id === node.primaryOutputId));
+  const [outputIndex, setOutputIndex] = useState(primaryIndex);
+  const shownIndex = node.outputs.length ? Math.min(outputIndex, node.outputs.length - 1) : 0;
+  const shownOutput = node.outputs[shownIndex];
+  const previewNode =
+    shownOutput && shownOutput.id !== node.primaryOutputId
+      ? { ...node, primaryOutputId: shownOutput.id }
+      : node;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
@@ -30,6 +40,16 @@ export function CanvasPreviewDialog({
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [onClose]);
+  useEffect(() => {
+    setOutputIndex(primaryIndex);
+  }, [node.id, primaryIndex]);
+  const step = (delta: number) => {
+    const count = node.outputs.length;
+    const output = node.outputs[(shownIndex + delta + count) % count];
+    if (!output) return;
+    setOutputIndex((shownIndex + delta + count) % count);
+    onSelectPrimary(output.id);
+  };
 
   return (
     <div
@@ -62,8 +82,19 @@ export function CanvasPreviewDialog({
           </button>
         </header>
         <div className="canvas-preview-media">
-          <CanvasMediaPreview node={node} controls />
+          <CanvasMediaPreview node={previewNode} controls />
         </div>
+        {node.outputs.length > 1 ? (
+          <div className="canvas-preview-pager">
+            <button type="button" className="canvas-icon-button" onClick={() => step(-1)} aria-label={t("canvas.previousOutput")}>
+              ‹
+            </button>
+            <span>{shownIndex + 1} / {node.outputs.length}</span>
+            <button type="button" className="canvas-icon-button" onClick={() => step(1)} aria-label={t("canvas.nextOutput")}>
+              ›
+            </button>
+          </div>
+        ) : null}
         {node.prompt ? <p className="canvas-preview-prompt">{node.prompt}</p> : null}
         <footer className="canvas-preview-actions">
           {node.type === "image" && node.outputs.length ? (
@@ -87,7 +118,7 @@ export function CanvasPreviewDialog({
           <button type="button" className="canvas-ghost-button" onClick={onEdit}>
             {t("canvas.editNode")}
           </button>
-          <CanvasFileActions node={node} onSave={onSave} onReveal={onReveal} />
+          <CanvasFileActions node={previewNode} onSave={onSave} onReveal={onReveal} />
           <button type="button" className="canvas-ghost-button" onClick={onClose}>
             {t("canvas.close")}
           </button>
