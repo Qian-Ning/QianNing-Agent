@@ -467,6 +467,14 @@
   stroke-linecap: round;
 }
 
+.canvas-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
 .canvas-edge-reference {
   stroke: var(--ds-accent);
 }
@@ -1145,6 +1153,10 @@
   }
   .canvas-context-menu button:hover:not(:disabled) {
     background: var(--ds-bg-hover);
+  }
+
+  .canvas-edge-hit:hover {
+    stroke: color-mix(in srgb, var(--ds-accent) 18%, transparent);
   }
 
 }

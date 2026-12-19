@@ -2,11 +2,15 @@ import { type DragEvent, type MouseEvent, type PointerEvent, useEffect, useRef, 
 import { useTranslation } from "react-i18next";
 import type {
   MediaCanvasDocument,
+  MediaCanvasEdge,
+  MediaCanvasEdgeRole,
   MediaCanvasNode,
   MediaCanvasViewport,
 } from "@pi-desktop/shared";
-import { type CanvasAlignMode, type CanvasGuide, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, snapDragMoves, textDropTarget } from "./canvas-helpers";
+import { type CanvasAlignMode, type CanvasGuide, edgeRolesFor, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, snapDragMoves, textDropTarget } from "./canvas-helpers";
 import { CanvasContextMenu } from "./CanvasContextMenu";
+import { CanvasEdgeMenu } from "./CanvasEdgeMenu";
+import { CanvasEdges } from "./CanvasEdges";
 import { CanvasGuides } from "./CanvasGuides";
 import { CanvasNodeView } from "./CanvasNodeView";
 
@@ -24,6 +28,8 @@ type Props = {
   onAlignNodes: (ids: string[], mode: CanvasAlignMode) => void;
   onFocusNodes: (ids: string[]) => void;
   onGenerateQueue: (ids: string[]) => void;
+  onSetEdgeRole: (edgeId: string, role: MediaCanvasEdgeRole) => void;
+  onRemoveEdge: (edgeId: string) => void;
   onSelectNodes: (ids: string[], additive: boolean) => void;
   onSavePrimary: (id: string) => void;
   onRevealPrimary: (id: string) => void;
@@ -49,17 +55,6 @@ type Gesture =
 function nodePosition(node: MediaCanvasNode, preview: NodeMove[]) {
   const moved = preview.find((item) => item.id === node.id);
   return moved ? { x: moved.x, y: moved.y } : { x: node.x, y: node.y };
-}
-
-function edgePath(from: MediaCanvasNode, to: MediaCanvasNode, positions: Map<string, { x: number; y: number }>) {
-  const fromPos = positions.get(from.id) ?? from;
-  const toPos = positions.get(to.id) ?? to;
-  const x1 = fromPos.x + from.width;
-  const y1 = fromPos.y + from.height / 2;
-  const x2 = toPos.x;
-  const y2 = toPos.y + to.height / 2;
-  const bend = Math.max(48, Math.min(220, Math.abs(x2 - x1) * 0.5));
-  return `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
 }
 
 function commitNodeMoves(
@@ -97,7 +92,7 @@ export function CanvasBoard({
   onDuplicateNode,
   onCopyNode,
   onDeleteNode,
-  onAlignNodes, onFocusNodes, onGenerateQueue, onSelectNodes,
+  onAlignNodes, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes,
   onSavePrimary,
   onRevealPrimary,
   onPreviewNode, onEditTextNode, onCreateTextNode, onDropLibrary,
@@ -114,6 +109,7 @@ export function CanvasBoard({
   const [menu, setMenu] = useState<{ x: number; y: number; nodeId: string; ids: string[] } | null>(null);
   const [marquee, setMarquee] = useState<Marquee | null>(null);
   const [guides, setGuides] = useState<CanvasGuide[]>([]);
+  const [edgeMenu, setEdgeMenu] = useState<{ x: number; y: number; edgeId: string } | null>(null);
   viewportRef.current = document.viewport;
   onViewportRef.current = onViewportChange;
 
@@ -212,6 +208,7 @@ export function CanvasBoard({
 
   const startPan = (event: PointerEvent<HTMLDivElement>) => {
     if (menu) setMenu(null);
+    if (edgeMenu) setEdgeMenu(null);
     if (event.button !== 0) return;
     if (event.target instanceof Element && event.target.closest(".canvas-node")) return;
     if (event.shiftKey) {
@@ -244,6 +241,7 @@ export function CanvasBoard({
 
   const startNodeDrag = (event: PointerEvent<HTMLDivElement>, node: MediaCanvasNode) => {
     if (menu) setMenu(null);
+    if (edgeMenu) setEdgeMenu(null);
     if (event.button !== 0) return;
     if (event.shiftKey || event.metaKey || event.ctrlKey) return;
     event.stopPropagation();
@@ -277,6 +275,10 @@ export function CanvasBoard({
     onDropLibrary(entryId, world);
   };
 
+  const openEdgeMenu = (edge: MediaCanvasEdge, clientX: number, clientY: number) => { const rect = rootRef.current?.getBoundingClientRect(); setMenu(null); setEdgeMenu({ x: clientX - (rect?.left ?? 0), y: clientY - (rect?.top ?? 0), edgeId: edge.id }); };
+  const edgeMenuEdge = edgeMenu ? document.edges.find((edge) => edge.id === edgeMenu.edgeId) : undefined;
+  const edgeMenuRoles = edgeMenuEdge ? edgeRolesFor(document.nodes.find((node) => node.id === edgeMenuEdge.from), document.nodes.find((node) => node.id === edgeMenuEdge.to)) : [];
+
   return (
     <div
       ref={rootRef}
@@ -295,20 +297,7 @@ export function CanvasBoard({
           transform: `translate(${document.viewport.x}px, ${document.viewport.y}px) scale(${document.viewport.k})`,
         }}
       >
-        <svg className="canvas-edges" aria-hidden>
-          {document.edges.map((edge) => {
-            const from = document.nodes.find((node) => node.id === edge.from);
-            const to = document.nodes.find((node) => node.id === edge.to);
-            if (!from || !to) return null;
-            return (
-              <path
-                key={edge.id}
-                d={edgePath(from, to, positions)}
-                className={`canvas-edge canvas-edge-${edge.role}`}
-              />
-            );
-          })}
-        </svg>
+        <CanvasEdges document={document} positions={positions} onOpenMenu={openEdgeMenu} />
 
         {document.nodes.map((node) => (
           <CanvasNodeView
@@ -375,6 +364,8 @@ export function CanvasBoard({
           onClose={() => setMenu(null)}
         />
       ) : null}
+
+      {edgeMenu && edgeMenuEdge ? (<CanvasEdgeMenu x={edgeMenu.x} y={edgeMenu.y} currentRole={edgeMenuEdge.role} roles={edgeMenuRoles} onSelectRole={(role) => onSetEdgeRole(edgeMenuEdge.id, role)} onDelete={() => onRemoveEdge(edgeMenuEdge.id)} onClose={() => setEdgeMenu(null)} />) : null}
 
       {!document.nodes.length ? (
         <div className="canvas-board-empty">
