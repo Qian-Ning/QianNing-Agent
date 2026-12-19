@@ -127,6 +127,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       draftNode,
       draftNodeAt,
       duplicateCanvasDocument,
+      filterCanvasProjects,
       fitViewport,
       fitViewportForSelection,
       missingLibraryOutputs,
@@ -281,6 +282,14 @@ test("canvas nodes become the same workbench request as the generation page", as
       ], 8).guides,
       [],
     );
+
+    const projects = [
+      { id: "p1", title: "Zeta", nodeCount: 0, createdAt: "2026-01-01", updatedAt: "2026-01-01", revision: 1 },
+      { id: "p2", title: "alpha", nodeCount: 0, createdAt: "2026-02-01", updatedAt: "2026-02-01", revision: 1 },
+    ];
+    assert.deepEqual(filterCanvasProjects(projects, "", "updated").map((item) => item.id), ["p2", "p1"]);
+    assert.deepEqual(filterCanvasProjects(projects, "ALP", "title").map((item) => item.id), ["p2"]);
+    assert.deepEqual(filterCanvasProjects(projects, "missing", "updated"), []);
 
     const alignBase = [
       { id: "a", x: 0, y: 0, width: 100, height: 100 },

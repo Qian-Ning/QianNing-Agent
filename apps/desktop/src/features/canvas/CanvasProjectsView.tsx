@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { MediaCanvasSummary } from "@pi-desktop/shared";
+import { Select } from "../../components/ui";
+import { type CanvasProjectSort, filterCanvasProjects } from "./canvas-helpers";
 
 type Props = {
   canvases: MediaCanvasSummary[];
@@ -25,6 +27,9 @@ export function CanvasProjectsView({
 }: Props) {
   const { t } = useTranslation();
   const [newTitle, setNewTitle] = useState("");
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<CanvasProjectSort>("updated");
+  const visible = filterCanvasProjects(canvases, query, sort);
   const create = () => {
     onCreate(newTitle.trim() || t("canvas.untitled"));
     setNewTitle("");
@@ -66,8 +71,28 @@ export function CanvasProjectsView({
       </div>
 
       {canvases.length ? (
+        <div className="canvas-projects-tools">
+          <input
+            className="canvas-search"
+            value={query}
+            placeholder={t("canvas.searchProjects")}
+            aria-label={t("canvas.searchProjects")}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <Select
+            value={sort}
+            onChange={(event) => setSort(event.target.value as CanvasProjectSort)}
+          >
+            <option value="updated">{t("canvas.sortUpdated")}</option>
+            <option value="title">{t("canvas.sortTitle")}</option>
+          </Select>
+        </div>
+      ) : null}
+
+      {canvases.length ? (
+        visible.length ? (
         <div className="canvas-projects-grid">
-          {canvases.map((canvas) => (
+          {visible.map((canvas) => (
             <article key={canvas.id} className="canvas-project-card">
               <button type="button" className="canvas-project-open" onClick={() => onOpen(canvas.id)}>
                 <strong>{canvas.title}</strong>
@@ -94,6 +119,11 @@ export function CanvasProjectsView({
             </article>
           ))}
         </div>
+        ) : (
+          <div className="canvas-projects-empty">
+            <strong>{t("canvas.noMatches")}</strong>
+          </div>
+        )
       ) : (
         <div className="canvas-projects-empty">
           <strong>{t("canvas.emptyProjects")}</strong>

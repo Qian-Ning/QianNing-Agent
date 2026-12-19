@@ -127,6 +127,25 @@
   gap: 12px;
 }
 
+
+.canvas-projects-tools {
+  display: flex;
+  gap: 8px;
+  max-width: 520px;
+  margin-bottom: 14px;
+}
+
+.canvas-projects-tools .canvas-search {
+  flex: 1;
+  min-width: 0;
+  height: var(--ds-field-height);
+  padding: 0 12px;
+}
+
+.canvas-projects-tools select {
+  width: auto;
+}
+
 .canvas-project-card {
   position: relative;
   display: flex;
