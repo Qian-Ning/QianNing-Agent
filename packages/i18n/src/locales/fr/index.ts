@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "generateQueue": "Générer la sélection dans l’ordre",
     "searchProjects": "Rechercher des canevas",
     "sortUpdated": "Mis à jour récemment",
     "sortTitle": "Titre A–Z",

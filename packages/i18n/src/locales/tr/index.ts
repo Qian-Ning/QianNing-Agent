@@ -4000,6 +4000,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "generateQueue": "Seçilenleri sırayla oluştur",
     "searchProjects": "Tuval ara",
     "sortUpdated": "Son güncellenen",
     "sortTitle": "Başlık A–Z",

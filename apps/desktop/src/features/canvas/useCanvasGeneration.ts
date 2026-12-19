@@ -10,6 +10,7 @@ import type {
 } from "@pi-desktop/shared";
 import { useAppStore } from "../../stores/app-store";
 import { api } from "../../lib/api";
+import type { CanvasQueueJob } from "./canvas-generation";
 
 type ActiveGeneration = { nodeId: string; generationId: string; sessionId: string };
 
@@ -64,6 +65,7 @@ export function useCanvasGeneration({
   const sessionId = useAppStore((state) => state.activeSessionId) ?? "";
   const [active, setActive] = useState<ActiveGeneration | null>(null);
   const activeRef = useRef<ActiveGeneration | null>(null);
+  const queueStopRef = useRef(false);
 
   useEffect(
     () =>
@@ -151,11 +153,25 @@ export function useCanvasGeneration({
     [applyOps, refreshLibrary],
   );
 
+  const startQueue = useCallback(
+    async (jobs: readonly CanvasQueueJob[]) => {
+      if (activeRef.current || !jobs.length) return false;
+      queueStopRef.current = false;
+      for (const job of jobs) {
+        if (queueStopRef.current) break;
+        await start(job.nodeId, job.request);
+      }
+      return !queueStopRef.current;
+    },
+    [start],
+  );
+
   const cancel = useCallback(async () => {
+    queueStopRef.current = true;
     const generationId = activeRef.current?.generationId;
     if (generationId) await api.workbenchCancel(generationId);
   }, []);
 
-  return { active, start, cancel };
+  return { active, start, startQueue, cancel };
 }
 

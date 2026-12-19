@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "generateQueue": "Generar seleccionados en orden",
     "searchProjects": "Buscar lienzos",
     "sortUpdated": "Actualizados recientemente",
     "sortTitle": "Título A–Z",

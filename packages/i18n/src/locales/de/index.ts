@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "generateQueue": "Ausgewählte nacheinander generieren",
     "searchProjects": "Leinwände suchen",
     "sortUpdated": "Zuletzt aktualisiert",
     "sortTitle": "Titel A–Z",

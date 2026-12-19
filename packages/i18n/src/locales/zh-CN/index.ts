@@ -3965,6 +3965,7 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "generateQueue": "按顺序生成选中节点",
     "searchProjects": "搜索画布",
     "sortUpdated": "最近更新",
     "sortTitle": "标题 A–Z",
