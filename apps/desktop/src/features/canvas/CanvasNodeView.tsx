@@ -49,16 +49,19 @@ export function CanvasNodeView({
       onContextMenu={onContextMenu}
     >
       <div className="canvas-node-head">
-        <span className="canvas-node-kind">
-          {t(
-            node.type === "image"
-              ? "canvas.kindImage"
-              : node.type === "video"
-                ? "canvas.kindVideo"
-                : "canvas.kindText",
-          )}
-          {node.outputs.length > 1 ? ` · ${node.outputs.length}` : ""}
-        </span>
+        <div className="canvas-node-title-wrap">
+          <span className="canvas-node-kind">
+            {t(
+              node.type === "image"
+                ? "canvas.kindImage"
+                : node.type === "video"
+                  ? "canvas.kindVideo"
+                  : "canvas.kindText",
+            )}
+            {node.outputs.length > 1 ? ` · ${node.outputs.length}` : ""}
+          </span>
+          {node.title?.trim() ? <strong className="canvas-node-title">{node.title.trim()}</strong> : null}
+        </div>
         {node.type === "text" ? null : (
           <span className={`canvas-node-status canvas-node-status-${node.status}`}>
             {node.status}

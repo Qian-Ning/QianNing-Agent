@@ -70,7 +70,7 @@ export function CanvasPreviewDialog({
             <span className="canvas-node-kind">
               {node.type === "video" ? t("canvas.kindVideo") : t("canvas.kindImage")}
             </span>
-            <strong>{node.title}</strong>
+            <strong>{node.title?.trim() || node.id.slice(0, 8)}</strong>
           </div>
           <button
             type="button"
