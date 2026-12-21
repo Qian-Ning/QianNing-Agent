@@ -12,6 +12,7 @@ type Props = {
   onOpen: (id: string) => void;
   onDuplicate: (id: string, title: string) => void;
   onDelete: (id: string) => void;
+  onImport: () => void;
   onOpenWorkbench: () => void;
 };
 
@@ -23,6 +24,7 @@ export function CanvasProjectsView({
   onOpen,
   onDuplicate,
   onDelete,
+  onImport,
   onOpenWorkbench,
 }: Props) {
   const { t } = useTranslation();
@@ -41,9 +43,14 @@ export function CanvasProjectsView({
           <h1>{t("canvas.title")}</h1>
           <p>{t("canvas.subtitle")}</p>
         </div>
-        <button type="button" className="canvas-ghost-button" onClick={onOpenWorkbench}>
-          {t("canvas.openWorkbench")}
-        </button>
+        <div className="canvas-projects-actions">
+          <button type="button" className="canvas-ghost-button" onClick={onImport}>
+            {t("canvas.importJson")}
+          </button>
+          <button type="button" className="canvas-ghost-button" onClick={onOpenWorkbench}>
+            {t("canvas.openWorkbench")}
+          </button>
+        </div>
       </header>
 
       {error ? (

@@ -18,6 +18,7 @@ export const MAX_MEDIA_CANVAS_OUTPUTS = 20;
 export const MAX_MEDIA_CANVAS_REFERENCES = 4;
 export const MEDIA_CANVAS_MIN_ZOOM = 0.05;
 export const MEDIA_CANVAS_MAX_ZOOM = 5;
+export const MAX_MEDIA_CANVAS_FILE_BYTES = 5 * 1024 * 1024;
 
 export const MEDIA_CANVAS_NODE_TYPES = ["image", "video", "text"] as const;
 export type MediaCanvasNodeType = (typeof MEDIA_CANVAS_NODE_TYPES)[number];
@@ -118,6 +119,18 @@ export type MediaCanvasSaveResult = {
 };
 export type MediaCanvasRenameInput = { id: string; title: string };
 export type MediaCanvasDeleteResult = { ok: true };
+export type MediaCanvasExportRequest = { fileName: string; json: string };
+export type MediaCanvasFileResult = {
+  ok: boolean;
+  /** True when the user dismissed the file dialog. */
+  cancelled?: boolean;
+  /** The JSON file written or read. */
+  path?: string;
+};
+export type MediaCanvasImportResult = MediaCanvasFileResult & {
+  /** The parsed document; the renderer validates and re-homes it. */
+  document?: unknown;
+};
 
 export type MediaCanvasNodePatch = Partial<Pick<
   MediaCanvasNode,

@@ -3933,6 +3933,8 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "importJson": "Importar JSON",
+    "exportJson": "Exportar JSON",
     "exportSelected": "Exportar seleção",
     "copyParams": "Copiar configurações",
     "pasteParams": "Colar configurações",

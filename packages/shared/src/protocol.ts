@@ -112,6 +112,8 @@ export const IPC = {
     mediaCanvasSave: "pi-desktop/mediaCanvas/save",
     mediaCanvasRename: "pi-desktop/mediaCanvas/rename",
     mediaCanvasDelete: "pi-desktop/mediaCanvas/delete",
+    mediaCanvasExport: "pi-desktop/mediaCanvas/export",
+    mediaCanvasImport: "pi-desktop/mediaCanvas/import",
     voiceStart: "pi-desktop/voice/start",
     voiceStop: "pi-desktop/voice/stop",
     voiceCancel: "pi-desktop/voice/cancel",

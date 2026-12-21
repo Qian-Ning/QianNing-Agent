@@ -1,6 +1,11 @@
-import { isMediaCanvasDocument, mediaCanvasSummary, type MediaCanvasSummary } from "@pi-desktop/shared";
+import {
+  isMediaCanvasDocument,
+  mediaCanvasSummary,
+  type MediaCanvasDocument,
+  type MediaCanvasSummary,
+} from "@pi-desktop/shared";
 import { api } from "../../lib/api";
-import { duplicateCanvasDocument } from "./canvas-helpers";
+import { duplicateCanvasDocument, recoverInterruptedNodes } from "./canvas-helpers";
 
 /** Copy one saved canvas into a new project, cleaning up the empty target on failure. */
 export async function duplicateCanvasProject(
@@ -20,6 +25,31 @@ export async function duplicateCanvasProject(
       document: copy,
     });
     return mediaCanvasSummary(saved.canvas);
+  } catch (caught) {
+    try {
+      await api.deleteMediaCanvas(created.canvas.id);
+    } catch {
+      /* keep the original error */
+    }
+    throw caught;
+  }
+}
+
+/** Import a validated external canvas document as a new project. */
+export async function importCanvasProject(
+  source: unknown,
+): Promise<{ summary: MediaCanvasSummary; canvas: MediaCanvasDocument }> {
+  if (!isMediaCanvasDocument(source)) throw new Error("MEDIA_CANVAS_INVALID");
+  const created = await api.createMediaCanvas(source.title);
+  try {
+    const rehomed = duplicateCanvasDocument(source, created.canvas);
+    const recovered = recoverInterruptedNodes(rehomed) ?? rehomed;
+    const saved = await api.saveMediaCanvas({
+      id: created.canvas.id,
+      baseRevision: created.canvas.revision,
+      document: recovered,
+    });
+    return { summary: mediaCanvasSummary(saved.canvas), canvas: saved.canvas };
   } catch (caught) {
     try {
       await api.deleteMediaCanvas(created.canvas.id);

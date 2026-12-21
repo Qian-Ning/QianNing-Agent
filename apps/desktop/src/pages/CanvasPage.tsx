@@ -148,6 +148,7 @@ export function CanvasPage() {
         onOpen={(id) => void workspace.openCanvas(id)}
         onDuplicate={(id, title) => void workspace.duplicateCanvas(id, title)}
         onDelete={(id) => void workspace.deleteCanvas(id)}
+        onImport={() => void workspace.importCanvas()}
         onOpenWorkbench={() => setPage("workbench")}
       />
     );
@@ -192,6 +193,7 @@ export function CanvasPage() {
           <button type="button" className="canvas-ghost-button" onClick={fit}>
             {t("canvas.fit")}
           </button>
+          <button type="button" className="canvas-ghost-button" onClick={() => void workspace.exportCanvas()}>{t("canvas.exportJson")}</button>
           <button type="button" className="canvas-ghost-button" onClick={() => setPage("workbench")}>
             {t("canvas.openWorkbench")}
           </button>
