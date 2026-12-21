@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { MediaCanvasDocument } from "@pi-desktop/shared";
 
@@ -9,10 +9,12 @@ function GroupTitle({
   id,
   title,
   onRename,
+  onGroupPointerDown,
 }: {
   id: string;
   title: string;
   onRename: (id: string, title: string) => void;
+  onGroupPointerDown: (event: PointerEvent<HTMLButtonElement>, groupId: string) => void;
 }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
@@ -46,7 +48,10 @@ function GroupTitle({
       type="button"
       className="canvas-group-title"
       title={t("canvas.renameGroupHint")}
-      onPointerDown={(event) => event.stopPropagation()}
+      onPointerDown={(event) => {
+        event.stopPropagation();
+        onGroupPointerDown(event, id);
+      }}
       onClick={(event) => event.stopPropagation()}
       onDoubleClick={(event) => {
         event.stopPropagation();
@@ -64,10 +69,12 @@ export function CanvasGroups({
   document,
   positions,
   onRenameGroup,
+  onGroupPointerDown,
 }: {
   document: MediaCanvasDocument;
   positions: ReadonlyMap<string, { x: number; y: number }>;
   onRenameGroup: (id: string, title: string) => void;
+  onGroupPointerDown: (event: PointerEvent<HTMLButtonElement>, groupId: string) => void;
 }) {
   const groups = document.groups ?? [];
   if (!groups.length) return null;
@@ -98,7 +105,12 @@ export function CanvasGroups({
               height: maxY - minY + HEADER + PADDING,
             }}
           >
-            <GroupTitle id={group.id} title={group.title} onRename={onRenameGroup} />
+            <GroupTitle
+              id={group.id}
+              title={group.title}
+              onRename={onRenameGroup}
+              onGroupPointerDown={onGroupPointerDown}
+            />
           </div>
         );
       })}

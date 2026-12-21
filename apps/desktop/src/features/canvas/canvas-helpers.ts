@@ -547,6 +547,10 @@ export function duplicateCanvasDocument(
   };
 }
 
+export function groupMemberIds(nodes: readonly MediaCanvasNode[], groupId: string): string[] {
+  return nodes.filter((node) => node.groupId === groupId).map((node) => node.id);
+}
+
 export function selectedGroupIds(
   nodes: readonly MediaCanvasNode[],
   ids: readonly string[],
