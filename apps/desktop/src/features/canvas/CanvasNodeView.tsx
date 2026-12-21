@@ -1,4 +1,4 @@
-import type { MouseEvent, PointerEvent } from "react";
+import { useState, type MouseEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { MediaCanvasNode } from "@pi-desktop/shared";
 import { CanvasMediaPreview } from "./CanvasMediaPreview";
@@ -13,7 +13,7 @@ export function CanvasNodeView({
   onPointerDown,
   onSelect,
   onPreview,
-  onEdit,
+  onPromptChange,
   onContextMenu,
   onConnectInput,
   onToggleOutput,
@@ -26,12 +26,13 @@ export function CanvasNodeView({
   onPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
   onSelect: (additive: boolean) => void;
   onPreview: () => void;
-  onEdit: () => void;
+  onPromptChange: (value: string) => void;
   onContextMenu: (event: MouseEvent<HTMLDivElement>) => void;
   onConnectInput: () => void;
   onToggleOutput: () => void;
 }) {
   const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
   const showQueued = queued && node.status !== "running";
   return (
     <div
@@ -49,7 +50,7 @@ export function CanvasNodeView({
       }}
       onDoubleClick={(event) => {
         event.stopPropagation();
-        if (node.type === "text") onEdit();
+        if (node.type === "text") setEditing(true);
         else onPreview();
       }}
       onContextMenu={onContextMenu}
@@ -75,7 +76,29 @@ export function CanvasNodeView({
         )}
       </div>
       {node.type === "text" ? (
-        <p className="canvas-node-note">{node.prompt.trim() || t("canvas.noPrompt")}</p>
+        editing ? (
+          <textarea
+            className="canvas-node-note canvas-node-note-input"
+            value={node.prompt}
+            aria-label={t("canvas.prompt")}
+            placeholder={t("canvas.textPlaceholder")}
+            autoFocus
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => event.stopPropagation()}
+            onDoubleClick={(event) => event.stopPropagation()}
+            onChange={(event) => onPromptChange(event.target.value)}
+            onBlur={() => setEditing(false)}
+            onKeyDown={(event) => {
+              event.stopPropagation();
+              if (event.key === "Escape" || (event.key === "Enter" && (event.metaKey || event.ctrlKey))) {
+                event.preventDefault();
+                setEditing(false);
+              }
+            }}
+          />
+        ) : (
+          <p className="canvas-node-note">{node.prompt.trim() || t("canvas.noPrompt")}</p>
+        )
       ) : (
         <>
           <div className="canvas-node-media">

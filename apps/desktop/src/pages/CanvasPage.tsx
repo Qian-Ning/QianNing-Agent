@@ -31,7 +31,6 @@ export function CanvasPage() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const selectedNodeId = selectedIds[selectedIds.length - 1] ?? null;
   const [previewNodeId, setPreviewNodeId] = useState<string | null>(null);
-  const [focusPromptToken, setFocusPromptToken] = useState(0);
   const [boardSize, setBoardSize] = useState({ width: 1200, height: 800 });
   const document = workspace.document;
   const actions = useCanvasNodeActions({
@@ -43,7 +42,6 @@ export function CanvasPage() {
   });
 
   const selectNode = (id: string | null, additive = false) => setSelectedIds((current) => toggleNodeSelection(current, id, additive));
-  const editTextNode = (id: string) => { setSelectedIds([id]); setFocusPromptToken((value) => value + 1); };
 
   useEffect(() => {
     setTitleDraft(document?.title ?? "");
@@ -247,7 +245,7 @@ export function CanvasPage() {
             onSavePrimary={(id) => void actions.savePrimary(id)}
             onRevealPrimary={(id) => void actions.revealPrimary(id)}
             onPreviewNode={setPreviewNodeId}
-            onEditTextNode={editTextNode}
+            onPromptChange={(id, value) => workspace.applyOps([{ type: "update_node", id, patch: { prompt: value } }], false)}
             onCreateTextNode={(point) => { const nodeId = workspace.addDraftNode("text", boardSize, point); if (nodeId) setSelectedIds([nodeId]); }}
             onDropLibrary={(entryId, point) => {
               const entry = workspace.library.find((item) => item.id === entryId);
@@ -276,7 +274,6 @@ export function CanvasPage() {
             generating={generation.active?.nodeId === selectedNode.id}
             busy={Boolean(generation.active)}
             cancelReady={Boolean(generation.active?.generationId)}
-            focusPromptToken={focusPromptToken}
             onModelChange={(model) =>
               workspace.applyOps(
                 [{ type: "update_node", id: selectedNode.id, patch: { model } }],
