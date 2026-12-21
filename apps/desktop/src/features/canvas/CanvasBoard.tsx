@@ -30,6 +30,7 @@ type Props = {
   onAutoLayout: () => void;
   onCreateGroup: (ids: string[]) => void;
   onUngroup: (ids: string[]) => void;
+  onRenameGroup: (groupId: string, title: string) => void;
   onFocusNodes: (ids: string[]) => void;
   onGenerateQueue: (ids: string[], stopOnError?: boolean, retryCount?: number) => void;
   onSetEdgeRole: (edgeId: string, role: MediaCanvasEdgeRole) => void; onRemoveEdge: (edgeId: string) => void; canPasteParams: boolean; onCopyParams: (nodeId: string) => void; onPasteParams: (ids: string[]) => void;
@@ -97,7 +98,7 @@ export function CanvasBoard({
   onDuplicateNode,
   onCopyNode,
   onDeleteNode,
-  onAlignNodes, onAutoLayout, onCreateGroup, onUngroup, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
+  onAlignNodes, onAutoLayout, onCreateGroup, onUngroup, onRenameGroup, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
   onSavePrimary,
   onRevealPrimary,
   onPreviewNode, onPromptChange, onResizeNode, onCreateTextNode, onDropLibrary,
@@ -303,7 +304,7 @@ export function CanvasBoard({
           transform: `translate(${document.viewport.x}px, ${document.viewport.y}px) scale(${document.viewport.k})`,
         }}
       >
-        <CanvasGroups document={document} positions={positions} />
+        <CanvasGroups document={document} positions={positions} onRenameGroup={onRenameGroup} />
         <CanvasEdges document={document} positions={positions} onOpenMenu={openEdgeMenu} />
 
         {document.nodes.map((node) => (

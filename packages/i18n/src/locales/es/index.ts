@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "groupTitle": "Título del grupo",
+    "renameGroupHint": "Haz doble clic para renombrar",
     "createGroup": "Crear grupo",
     "ungroup": "Desagrupar",
     "groupDefault": "Grupo {{count}}",

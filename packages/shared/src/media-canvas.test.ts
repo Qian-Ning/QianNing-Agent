@@ -197,6 +197,13 @@ describe("media canvas document", () => {
     expect(grouped.groups).toEqual([{ id: "group-1", title: "Flow" }]);
     expect(grouped.nodes.every((entry) => entry.groupId === "group-1")).toBe(true);
     expect(isMediaCanvasDocument(grouped)).toBe(true);
+    const renamed = applyMediaCanvasOps(grouped, [
+      { type: "rename_group", id: "group-1", title: "  New name  " },
+    ]);
+    expect(renamed.groups).toEqual([{ id: "group-1", title: "New name" }]);
+    expect(() =>
+      applyMediaCanvasOps(grouped, [{ type: "rename_group", id: "missing", title: "x" }]),
+    ).toThrow("MEDIA_CANVAS_GROUP_NOT_FOUND");
     const dissolved = applyMediaCanvasOps(grouped, [{ type: "remove_group", id: "group-1" }]);
     expect(dissolved.groups).toEqual([]);
     expect(dissolved.nodes.every((entry) => entry.groupId === undefined)).toBe(true);

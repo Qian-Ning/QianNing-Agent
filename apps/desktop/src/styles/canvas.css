@@ -720,9 +720,23 @@
   position: absolute;
   top: 10px;
   left: 12px;
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--ds-text-secondary);
+  cursor: text;
   font-size: var(--text-xs);
   font-weight: var(--font-weight-semibold);
+  pointer-events: auto;
+}
+
+.canvas-group-title-input {
+  width: 180px;
+  border: 1px solid var(--ds-accent);
+  border-radius: var(--radius-sm);
+  background: var(--ds-bg-elevated);
+  color: var(--ds-text-primary);
+  outline: none;
 }
 
 .canvas-node-resize {

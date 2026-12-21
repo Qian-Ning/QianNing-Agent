@@ -4000,6 +4000,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "groupTitle": "Grup başlığı",
+    "renameGroupHint": "Yeniden adlandırmak için çift tıklayın",
     "createGroup": "Grup oluştur",
     "ungroup": "Grubu çöz",
     "groupDefault": "Grup {{count}}",
