@@ -11,6 +11,26 @@ function isExistingFile(error: unknown): boolean {
   return (error as { code?: string }).code === "EEXIST";
 }
 
+export type MediaExportSource = {
+  source: string;
+  /** Optional preferred copy name, such as a canvas node title. */
+  name?: string;
+};
+
+function preferredName(source: string, requested?: string): string {
+  const fallback = basename(source);
+  const cleaned = (requested ?? "")
+    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
+    .trim()
+    .slice(0, 80);
+  if (!cleaned) return fallback;
+  const extension = extname(fallback);
+  if (!extension) return cleaned;
+  return cleaned.toLowerCase().endsWith(extension.toLowerCase())
+    ? cleaned
+    : `${cleaned}${extension}`;
+}
+
 /**
  * Copy one render into `directory` without replacing anything already there.
  *
@@ -18,8 +38,8 @@ function isExistingFile(error: unknown): boolean {
  * user-chosen directory is not ours to overwrite, so every attempt uses
  * `COPYFILE_EXCL` rather than checking existence and racing with the copy.
  */
-async function copyWithUniqueName(source: string, directory: string): Promise<string> {
-  const name = basename(source);
+async function copyWithUniqueName(source: string, directory: string, requested?: string): Promise<string> {
+  const name = preferredName(source, requested);
   const extension = extname(name);
   const stem = extension ? name.slice(0, -extension.length) : name;
   for (let attempt = 0; attempt < MAX_NAME_ATTEMPTS; attempt += 1) {
@@ -43,15 +63,17 @@ async function copyWithUniqueName(source: string, directory: string): Promise<st
  * the rest of the batch.
  */
 export async function exportMediaFiles(
-  sources: readonly string[],
+  sources: readonly (MediaExportSource | string)[],
   directory: string,
 ): Promise<{ exported: string[]; failed: number }> {
   await mkdir(directory, { recursive: true });
   const exported: string[] = [];
   let failed = 0;
-  for (const source of sources) {
+  for (const entry of sources) {
+    const source = typeof entry === "string" ? entry : entry.source;
+    const name = typeof entry === "string" ? undefined : entry.name;
     try {
-      exported.push(await copyWithUniqueName(source, directory));
+      exported.push(await copyWithUniqueName(source, directory, name));
     } catch {
       failed += 1;
     }

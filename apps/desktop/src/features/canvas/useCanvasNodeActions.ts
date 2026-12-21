@@ -224,10 +224,11 @@ export function useCanvasNodeActions({
       const items: { sessionId: string; path: string }[] = [];
       for (const node of document?.nodes ?? []) {
         if (!ids.includes(node.id)) continue;
+        const fileName = node.title?.trim();
         for (const path of succeededOutputPaths(node)) {
           if (seen.has(path)) continue;
           seen.add(path);
-          items.push({ sessionId: activeSessionId, path });
+          items.push({ sessionId: activeSessionId, path, ...(fileName ? { fileName } : {}) });
         }
       }
       if (!items.length) return;
