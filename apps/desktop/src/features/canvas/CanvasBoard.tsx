@@ -34,7 +34,7 @@ type Props = {
   onExportOutputs: (ids: string[]) => void;
   onRevealPrimary: (id: string) => void;
   onPreviewNode: (id: string) => void;
-  onEditTextNode: (id: string) => void;
+  onPromptChange: (id: string, value: string) => void;
   onCreateTextNode: (point: { x: number; y: number }) => void;
   onDropLibrary: (entryId: string, point: { x: number; y: number }) => void;
   onBoardSize: (size: { width: number; height: number }) => void;
@@ -95,7 +95,7 @@ export function CanvasBoard({
   onAlignNodes, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
   onSavePrimary,
   onRevealPrimary,
-  onPreviewNode, onEditTextNode, onCreateTextNode, onDropLibrary,
+  onPreviewNode, onPromptChange, onCreateTextNode, onDropLibrary,
   onBoardSize,
 }: Props) {
   const { t } = useTranslation();
@@ -312,7 +312,7 @@ export function CanvasBoard({
               else if (!selectedNodeIds.includes(node.id)) onSelectNode(node.id);
             }}
             onPreview={() => onPreviewNode(node.id)}
-            onEdit={() => onEditTextNode(node.id)}
+            onPromptChange={(value) => onPromptChange(node.id, value)}
             onContextMenu={(event) => {
               event.preventDefault();
               event.stopPropagation();

@@ -632,6 +632,17 @@
   word-break: break-word;
 }
 
+.canvas-node-note-input {
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  border: 1px solid var(--ds-accent);
+  outline: none;
+  color: var(--ds-text-primary);
+  font: inherit;
+  line-height: var(--leading-body);
+}
+
 .canvas-port {
   position: absolute;
   top: 50%;
