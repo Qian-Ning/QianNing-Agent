@@ -9,6 +9,7 @@ export function CanvasPreviewDialog({
   node,
   onClose,
   onEdit,
+  onOpen,
   onSave,
   onReveal,
   onDerive,
@@ -17,6 +18,7 @@ export function CanvasPreviewDialog({
   node: MediaCanvasNode;
   onClose: () => void;
   onEdit: () => void;
+  onOpen: () => void;
   onSave: () => void;
   onReveal: () => void;
   onDerive: (type: "image" | "video") => void;
@@ -118,7 +120,7 @@ export function CanvasPreviewDialog({
           <button type="button" className="canvas-ghost-button" onClick={onEdit}>
             {t("canvas.editNode")}
           </button>
-          <CanvasFileActions node={previewNode} onSave={onSave} onReveal={onReveal} />
+          <CanvasFileActions node={previewNode} onOpen={onOpen} onSave={onSave} onReveal={onReveal} />
           <button type="button" className="canvas-ghost-button" onClick={onClose}>
             {t("canvas.close")}
           </button>

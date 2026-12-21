@@ -289,6 +289,7 @@ export function CanvasPage() {
             onSelectPrimary={(outputId) => actions.setPrimary(selectedNode.id, outputId)}
             onGenerate={generate}
             onCancel={() => void generation.cancel()}
+            onOpenPrimary={() => void actions.openPrimary(selectedNode.id)}
             onSavePrimary={() => void actions.savePrimary(selectedNode.id)}
             onRevealPrimary={() => void actions.revealPrimary(selectedNode.id)}
             onDelete={() => actions.remove(selectedNode.id)}
@@ -305,6 +306,7 @@ export function CanvasPage() {
             setSelectedIds([previewNode.id]);
             setPreviewNodeId(null);
           }}
+          onOpen={() => void actions.openPrimary(previewNode.id)}
           onSave={() => void actions.savePrimary(previewNode.id)}
           onReveal={() => void actions.revealPrimary(previewNode.id)}
           onDerive={(type) => {

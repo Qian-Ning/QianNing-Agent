@@ -752,3 +752,27 @@ test("ipc: batch export copies every confined render into the chosen directory",
   assert.equal(result.exported.length, 1);
   assert.deepEqual(await readFile(result.exported[0]), png);
 });
+
+test("ipc: a confined render opens with the OS default application", async (t) => {
+  const env = await makeEnv(t, { models: ["img-one"] });
+  const { registerWorkbenchIpc } = await import("../electron/main/ipc/workbench-ipc.ts");
+  const { IPC } = await import("@pi-desktop/shared/protocol");
+  const stub = await import("./helpers/electron-stub.mjs");
+  const source = join(env.scratch, "render.png");
+  await writeFile(source, png);
+  const handlers = new Map();
+  registerWorkbenchIpc({
+    registrar: { handle: (channel, fn) => handlers.set(channel, fn) },
+    getMainWindow: () => null,
+    getHost: () => env.host,
+    dataDir: env.dataDir,
+  });
+
+  const open = handlers.get(IPC.invoke.workbenchOpen);
+  assert.ok(open, "the open channel is registered");
+  const result = await open({ sessionId: "session", path: source });
+  assert.equal(result.ok, true);
+  assert.equal(stub.opened.at(-1), source);
+  const refused = await open({ sessionId: "session", path: join(env.dataDir, "outside.png") });
+  assert.equal(refused.ok, false);
+});
