@@ -3965,6 +3965,8 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "generateQueueStopOnError": "按顺序生成，失败即停",
+    "queueStopOnError": "失败时停止",
     "autoLayout": "自动布局",
     "importJson": "导入 JSON",
     "exportJson": "导出 JSON",

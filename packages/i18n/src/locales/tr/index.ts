@@ -4000,6 +4000,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "generateQueueStopOnError": "Seçilenleri üret, hata olursa durdur",
+    "queueStopOnError": "Hata olursa durdur",
     "autoLayout": "Otomatik yerleştir",
     "importJson": "JSON içe aktar",
     "exportJson": "JSON dışa aktar",

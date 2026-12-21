@@ -221,7 +221,7 @@ export function CanvasPage() {
         </div>
       ) : null}
 
-      <CanvasQueueBar active={generation.queueActive} paused={generation.paused} waiting={generation.queuedIds.length} onPause={generation.pauseQueue} onResume={generation.resumeQueue} onCancel={() => void generation.cancel()} />
+      <CanvasQueueBar active={generation.queueActive} paused={generation.paused} waiting={generation.queuedIds.length} stopOnError={generation.stopOnError} onToggleStopOnError={generation.setStopOnError} onPause={generation.pauseQueue} onResume={generation.resumeQueue} onCancel={() => void generation.cancel()} />
 
       <div className="canvas-workspace">
         <CanvasLibraryPanel library={workspace.library} onAdd={addEntry} />

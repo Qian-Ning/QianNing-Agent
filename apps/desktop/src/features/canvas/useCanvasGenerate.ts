@@ -17,7 +17,7 @@ export function useCanvasGenerate({
   selectedIds: readonly string[];
   activeSessionId: string;
   start: (nodeId: string, request: MediaWorkbenchRequest) => Promise<boolean>;
-  startQueue: (jobs: readonly CanvasQueueJob[]) => Promise<boolean>;
+  startQueue: (jobs: readonly CanvasQueueJob[], options?: { stopOnError?: boolean }) => Promise<boolean>;
   setError: (message: string | null) => void;
   promptRequired: string;
 }) {
@@ -30,13 +30,13 @@ export function useCanvasGenerate({
     }
     void start(selectedNode.id, plan.request);
   };
-  const generateQueue = (ids: readonly string[]) => {
+  const generateQueue = (ids: readonly string[], stopOnError = false) => {
     const jobs = document ? buildCanvasQueue(document, ids, activeSessionId) : [];
     if (!jobs.length) {
       setError(promptRequired);
       return;
     }
-    void startQueue(jobs);
+    void startQueue(jobs, { stopOnError });
   };
   return { generate, generateQueue };
 }

@@ -3933,6 +3933,8 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "generateQueueStopOnError": "Gerar seleção e parar em caso de erro",
+    "queueStopOnError": "Parar em caso de erro",
     "autoLayout": "Layout automático",
     "importJson": "Importar JSON",
     "exportJson": "Exportar JSON",
