@@ -7,7 +7,7 @@ import type {
   MediaCanvasNode,
   MediaCanvasViewport,
 } from "@pi-desktop/shared";
-import { type CanvasAlignMode, type CanvasGuide, edgeRolesFor, hasExportableOutput, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, selectedGroupIds, snapDragMoves, textDropTarget } from "./canvas-helpers";
+import { type CanvasAlignMode, type CanvasGuide, edgeRolesFor, groupMemberIds, hasExportableOutput, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, selectedGroupIds, snapDragMoves, textDropTarget } from "./canvas-helpers";
 import { CanvasContextMenu } from "./CanvasContextMenu";
 import { CanvasEdgeMenu } from "./CanvasEdgeMenu";
 import { CanvasEdges } from "./CanvasEdges";
@@ -246,23 +246,17 @@ export function CanvasBoard({
     onSelectNode(null);
   };
 
-  const startNodeDrag = (event: PointerEvent<HTMLDivElement>, node: MediaCanvasNode) => {
+  const startNodeDrag = (event: PointerEvent<HTMLElement>, node: MediaCanvasNode | null, groupId?: string) => {
     if (menu) setMenu(null);
     if (edgeMenu) setEdgeMenu(null);
     if (event.button !== 0) return;
     if (event.shiftKey || event.metaKey || event.ctrlKey) return;
     event.stopPropagation();
-    if (!selectedNodeIds.includes(node.id)) onSelectNode(node.id);
-    const ids = selectedNodeIds.includes(node.id) ? selectedNodeIds : [node.id];
-    gestureRef.current = {
-      kind: "node",
-      startX: event.clientX,
-      startY: event.clientY,
-      items: document.nodes
-        .filter((entry) => ids.includes(entry.id))
-        .map((entry) => ({ id: entry.id, originX: entry.x, originY: entry.y })),
-    };
-    rootRef.current?.setPointerCapture(event.pointerId);
+    if (node && !selectedNodeIds.includes(node.id)) onSelectNode(node.id);
+    const ids = groupId ? groupMemberIds(document.nodes, groupId) : node ? (selectedNodeIds.includes(node.id) ? selectedNodeIds : [node.id]) : [];
+    if (!ids.length) return;
+    gestureRef.current = { kind: "node", startX: event.clientX, startY: event.clientY, items: document.nodes.filter((entry) => ids.includes(entry.id)).map((entry) => ({ id: entry.id, originX: entry.x, originY: entry.y })) };
+    if (!groupId) rootRef.current?.setPointerCapture(event.pointerId);
   };
 
   const positions = new Map<string, { x: number; y: number }>();
@@ -275,11 +269,7 @@ export function CanvasBoard({
     const entryId = event.dataTransfer.getData("application/x-pi-media-library");
     if (!entryId || !rootRef.current) return;
     const rect = rootRef.current.getBoundingClientRect();
-    const world = screenToWorld(
-      { x: event.clientX - rect.left, y: event.clientY - rect.top },
-      document.viewport,
-    );
-    onDropLibrary(entryId, world);
+    onDropLibrary(entryId, screenToWorld({ x: event.clientX - rect.left, y: event.clientY - rect.top }, document.viewport));
   };
 
   const openEdgeMenu = (edge: MediaCanvasEdge, clientX: number, clientY: number) => { const rect = rootRef.current?.getBoundingClientRect(); setMenu(null); setEdgeMenu({ x: clientX - (rect?.left ?? 0), y: clientY - (rect?.top ?? 0), edgeId: edge.id }); };
@@ -304,7 +294,7 @@ export function CanvasBoard({
           transform: `translate(${document.viewport.x}px, ${document.viewport.y}px) scale(${document.viewport.k})`,
         }}
       >
-        <CanvasGroups document={document} positions={positions} onRenameGroup={onRenameGroup} />
+        <CanvasGroups document={document} positions={positions} onRenameGroup={onRenameGroup} onGroupPointerDown={(event, groupId) => startNodeDrag(event, null, groupId)} />
         <CanvasEdges document={document} positions={positions} onOpenMenu={openEdgeMenu} />
 
         {document.nodes.map((node) => (

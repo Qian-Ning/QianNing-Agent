@@ -724,7 +724,7 @@
   border: none;
   background: none;
   color: var(--ds-text-secondary);
-  cursor: text;
+  cursor: grab;
   font-size: var(--text-xs);
   font-weight: var(--font-weight-semibold);
   pointer-events: auto;
