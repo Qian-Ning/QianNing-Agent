@@ -214,7 +214,7 @@ export function registerWorkbenchIpc({
       if (!items.length || items.length > MAX_BATCH_EXPORT) {
         return { ok: false, exported: [], failed: 0 };
       }
-      const sources: string[] = [];
+      const sources: { source: string; name?: string }[] = [];
       const seen = new Set<string>();
       let failed = 0;
       for (const item of items) {
@@ -226,7 +226,8 @@ export function registerWorkbenchIpc({
         }
         if (seen.has(source)) continue;
         seen.add(source);
-        sources.push(source);
+        const name = typeof record?.fileName === "string" ? record.fileName : undefined;
+        sources.push(name ? { source, name } : { source });
       }
       if (!sources.length) return { ok: false, exported: [], failed };
       const window = getMainWindow();

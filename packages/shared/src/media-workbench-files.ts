@@ -22,9 +22,15 @@ export type MediaWorkbenchFileResult = {
   path?: string;
 };
 
+/** One render in a batch export, optionally renamed by the caller. */
+export type MediaWorkbenchBatchFileItem = MediaWorkbenchFileRequest & {
+  /** Preferred copy name; the main process sanitizes it and adds the source extension. */
+  fileName?: string;
+};
+
 /** Several finished renders the user wants copied into one chosen directory. */
 export type MediaWorkbenchBatchFileRequest = {
-  items: MediaWorkbenchFileRequest[];
+  items: MediaWorkbenchBatchFileItem[];
 };
 
 export type MediaWorkbenchBatchFileResult = {
