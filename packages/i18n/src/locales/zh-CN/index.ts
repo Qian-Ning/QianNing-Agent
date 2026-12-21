@@ -3822,6 +3822,7 @@ sklm: {
     hostInstallAgentHint: "使用系统 ssh agent 与 ~/.ssh/config。",
     hostSshPassword: "SSH 密码",
     hostSshPasswordHint: "目标的密码只交给 ssh，不写入目标记录。请在此输入一次以完成安装。",
+    hostPasswordUnsupportedWindows: "Windows 上的 OpenSSH 不支持由桌面端使用密码认证。请编辑这个连接，改用 SSH 密钥或 ssh-agent 后重新安装 Host。",
     showPassword: "显示密码",
     hidePassword: "隐藏密码",
     hostRemove: "移除 Host",

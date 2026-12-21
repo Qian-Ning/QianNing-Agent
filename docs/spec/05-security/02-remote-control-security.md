@@ -175,7 +175,9 @@ password for a host the user paired that way, under these rules:
   `RemoteHostSshMetadata` carry no secret field.
 - A password containing a line break cannot survive the askpass round trip and
   is rejected before any remote command runs. Windows OpenSSH cannot execute
-  the helper and is refused with a remedy instead.
+  the helper and is refused with a remedy instead. The install dialog omits
+  password entry on Windows and shows the key/agent remedy before installation
+  can be attempted.
 - Password mode is exclusive: `PubkeyAuthentication=no` and
   `NumberOfPasswordPrompts=1`. Default identities are not tried, because an
   encrypted local key would consume the single askpass answer as a passphrase.
