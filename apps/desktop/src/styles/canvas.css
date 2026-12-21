@@ -656,6 +656,45 @@
   line-height: var(--leading-body);
 }
 
+.canvas-output-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--ds-bg-inset);
+}
+
+.canvas-output-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ds-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.canvas-output-info-head button {
+  border: none;
+  background: none;
+  color: var(--ds-accent);
+  cursor: pointer;
+  font-size: var(--text-xs);
+}
+
+.canvas-output-path {
+  overflow-wrap: anywhere;
+  color: var(--ds-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.canvas-output-mime {
+  color: var(--ds-text-secondary);
+  font-size: var(--text-xs);
+}
+
 .canvas-size-fields {
   display: grid;
   grid-template-columns: 1fr 1fr;
