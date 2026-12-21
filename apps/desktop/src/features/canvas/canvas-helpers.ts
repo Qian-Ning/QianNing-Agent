@@ -543,7 +543,43 @@ export function duplicateCanvasDocument(
       ...(node.error ? { error: { ...node.error } } : {}),
     })),
     edges: source.edges.map((edge) => ({ ...edge })),
+    groups: (source.groups ?? []).map((group) => ({ ...group })),
   };
+}
+
+export function selectedGroupIds(
+  nodes: readonly MediaCanvasNode[],
+  ids: readonly string[],
+): string[] {
+  const result: string[] = [];
+  for (const node of nodes) {
+    if (!ids.includes(node.id) || !node.groupId || result.includes(node.groupId)) continue;
+    result.push(node.groupId);
+  }
+  return result;
+}
+
+export function createGroupOps(
+  document: MediaCanvasDocument,
+  ids: readonly string[],
+  title: string,
+): MediaCanvasOp[] {
+  const selected = document.nodes.filter((node) => ids.includes(node.id));
+  if (selected.length < 2 || !title.trim()) return [];
+  return [
+    {
+      type: "create_group",
+      group: { id: crypto.randomUUID(), title: title.trim() },
+      nodeIds: selected.map((node) => node.id),
+    },
+  ];
+}
+
+export function removeGroupOps(
+  document: MediaCanvasDocument,
+  ids: readonly string[],
+): MediaCanvasOp[] {
+  return selectedGroupIds(document.nodes, ids).map((id) => ({ type: "remove_group", id }));
 }
 export type CanvasProjectSort = "updated" | "created" | "nodes" | "title";
 

@@ -16,6 +16,7 @@ export const MAX_MEDIA_CANVAS_NODES = 500;
 export const MAX_MEDIA_CANVAS_EDGES = 1000;
 export const MAX_MEDIA_CANVAS_OUTPUTS = 20;
 export const MAX_MEDIA_CANVAS_REFERENCES = 4;
+export const MAX_MEDIA_CANVAS_GROUPS = 100;
 export const MEDIA_CANVAS_MIN_ZOOM = 0.05;
 export const MEDIA_CANVAS_MAX_ZOOM = 5;
 export const MAX_MEDIA_CANVAS_FILE_BYTES = 5 * 1024 * 1024;
@@ -56,6 +57,11 @@ export type MediaCanvasOutput = {
   errorCode?: string;
 };
 
+export type MediaCanvasGroup = {
+  id: string;
+  title: string;
+};
+
 export type MediaCanvasNode = {
   id: string;
   type: MediaCanvasNodeType;
@@ -64,6 +70,7 @@ export type MediaCanvasNode = {
   width: number;
   height: number;
   title?: string;
+  groupId?: string;
   prompt: string;
   model?: MediaWorkbenchModelChoice | null;
   params: MediaCanvasParams;
@@ -90,6 +97,7 @@ export type MediaCanvasDocument = {
   viewport: MediaCanvasViewport;
   nodes: MediaCanvasNode[];
   edges: MediaCanvasEdge[];
+  groups?: MediaCanvasGroup[];
   createdAt: string;
   updatedAt: string;
   revision: number;
@@ -147,6 +155,8 @@ export type MediaCanvasOp =
   | { type: "add_edge"; edge: MediaCanvasEdge }
   | { type: "remove_edge"; id: string }
   | { type: "set_edge_role"; id: string; role: MediaCanvasEdgeRole }
+  | { type: "create_group"; group: MediaCanvasGroup; nodeIds: string[] }
+  | { type: "remove_group"; id: string }
   | { type: "set_viewport"; viewport: MediaCanvasViewport }
   | { type: "set_title"; title: string };
 
@@ -164,6 +174,26 @@ function isNonEmptyString(value: unknown): value is string {
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
+}
+
+function isGroup(value: unknown): value is MediaCanvasGroup {
+  return isRecord(value) && isNonEmptyString(value.id) && isNonEmptyString(value.title);
+}
+
+function hasValidGroups(value: Record<string, unknown>): boolean {
+  const groups = value.groups;
+  if (groups === undefined) return true;
+  if (!Array.isArray(groups) || groups.length > MAX_MEDIA_CANVAS_GROUPS || !groups.every(isGroup)) {
+    return false;
+  }
+  if (new Set(groups.map((group) => group.id)).size !== groups.length) return false;
+  const nodes = Array.isArray(value.nodes) ? value.nodes : [];
+  return !nodes.some(
+    (node) =>
+      isRecord(node) &&
+      typeof node.groupId === "string" &&
+      !groups.some((group) => group.id === node.groupId),
+  );
 }
 
 function isModelChoice(value: unknown): value is MediaWorkbenchModelChoice {
@@ -234,6 +264,7 @@ function isNodeGeometry(value: Record<string, unknown>): boolean {
 
 function isNodeMetadata(value: Record<string, unknown>): boolean {
   if (!isOptionalString(value.title) || !isString(value.prompt)) return false;
+  if (value.groupId !== undefined && !isNonEmptyString(value.groupId)) return false;
   if (value.model !== undefined && value.model !== null && !isModelChoice(value.model)) return false;
   if (value.generationId !== undefined && !isString(value.generationId)) return false;
   return value.error === undefined || isNodeError(value.error);
@@ -271,6 +302,7 @@ export function isMediaCanvasDocument(value: unknown): value is MediaCanvasDocum
   if (!value.edges.every(isEdge) || new Set(value.edges.map((edge) => edge.id)).size !== value.edges.length) return false;
   if (!isString(value.createdAt) || !isString(value.updatedAt)) return false;
   if (!Number.isInteger(value.revision) || (value.revision as number) < 0) return false;
+  if (!hasValidGroups(value)) return false;
   return hasValidEdges(value as unknown as MediaCanvasDocument);
 }
 
@@ -297,6 +329,7 @@ export function createMediaCanvasDocument(input: { id: string; title: string; no
     viewport: { x: 0, y: 0, k: 1 },
     nodes: [],
     edges: [],
+    groups: [],
     createdAt: input.now,
     updatedAt: input.now,
     revision: 0,
@@ -422,6 +455,33 @@ function applyRemoveEdge(document: MediaCanvasDocument, op: OpOf<"remove_edge">)
   document.edges = document.edges.filter((edge) => edge.id !== op.id);
 }
 
+function applyCreateGroup(document: MediaCanvasDocument, op: OpOf<"create_group">): void {
+  if (!isGroup(op.group)) throw new Error("MEDIA_CANVAS_GROUP_INVALID");
+  const groups = document.groups ?? (document.groups = []);
+  if (groups.length >= MAX_MEDIA_CANVAS_GROUPS || groups.some((group) => group.id === op.group.id)) {
+    throw new Error("MEDIA_CANVAS_GROUP_INVALID");
+  }
+  const ids = new Set(op.nodeIds);
+  if (!ids.size || ids.size !== op.nodeIds.length) throw new Error("MEDIA_CANVAS_GROUP_INVALID");
+  const nodes = op.nodeIds.map((id) => document.nodes.find((node) => node.id === id));
+  if (nodes.some((node) => !node)) throw new Error("MEDIA_CANVAS_NODE_NOT_FOUND");
+  groups.push({ id: op.group.id, title: op.group.title.trim() });
+  for (const node of nodes) {
+    if (node) node.groupId = op.group.id;
+  }
+  document.groups = groups.filter((group) => document.nodes.some((node) => node.groupId === group.id));
+}
+
+function applyRemoveGroup(document: MediaCanvasDocument, op: OpOf<"remove_group">): void {
+  if (!document.groups?.some((group) => group.id === op.id)) {
+    throw new Error("MEDIA_CANVAS_GROUP_NOT_FOUND");
+  }
+  document.groups = document.groups.filter((group) => group.id !== op.id);
+  for (const node of document.nodes) {
+    if (node.groupId === op.id) delete node.groupId;
+  }
+}
+
 function applySetEdgeRole(document: MediaCanvasDocument, op: OpOf<"set_edge_role">): void {
   const edge = document.edges.find((entry) => entry.id === op.id);
   if (!edge || !isEdgeRole(op.role)) throw new Error("MEDIA_CANVAS_EDGE_INVALID");
@@ -440,6 +500,8 @@ function applyOp(document: MediaCanvasDocument, op: MediaCanvasOp): void {
     case "add_edge": return applyAddEdge(document, op);
     case "remove_edge": return applyRemoveEdge(document, op);
     case "set_edge_role": return applySetEdgeRole(document, op);
+    case "create_group": return applyCreateGroup(document, op);
+    case "remove_group": return applyRemoveGroup(document, op);
     case "set_viewport": {
       if (!isViewport(op.viewport)) throw new Error("MEDIA_CANVAS_VIEWPORT_INVALID");
       document.viewport = { ...op.viewport };
