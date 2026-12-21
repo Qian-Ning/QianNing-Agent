@@ -13,6 +13,7 @@ import { CanvasOutputStrip } from "./CanvasOutputStrip";
 import { CanvasFrameFields } from "./CanvasFrameFields";
 import { CanvasSizeControls } from "./CanvasSizeControls";
 import { CanvasFileActions } from "./CanvasFileActions";
+import { CanvasOutputInfo } from "./CanvasOutputInfo";
 import { CanvasSizeFields } from "./CanvasSizeFields";
 import { CanvasTitleField } from "./CanvasTitleField";
 import { withCanvasSize } from "./canvas-size";
@@ -253,6 +254,7 @@ export function CanvasInspector({
       ) : null}
 
       <CanvasFileActions node={node} onOpen={onOpenPrimary} onSave={onSavePrimary} onReveal={onRevealPrimary} />
+      <CanvasOutputInfo node={node} />
 
       <button type="button" className="canvas-danger-button" onClick={onDelete}>
         {t("canvas.removeNode")}
