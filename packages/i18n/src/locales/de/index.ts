@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "generateQueueRetry": "Auswahl generieren, einmal wiederholen",
+    "queueRetries": "Wiederholungen",
     "openFile": "Öffnen",
     "nodeWidth": "Breite",
     "nodeHeight": "Höhe",

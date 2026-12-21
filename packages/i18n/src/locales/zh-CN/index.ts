@@ -3965,6 +3965,8 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "generateQueueRetry": "按顺序生成，失败重试 1 次",
+    "queueRetries": "重试次数",
     "openFile": "打开",
     "nodeWidth": "宽度",
     "nodeHeight": "高度",

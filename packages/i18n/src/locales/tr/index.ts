@@ -4000,6 +4000,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "generateQueueRetry": "Seçilenleri üret, bir kez yeniden dene",
+    "queueRetries": "Yeniden deneme",
     "openFile": "Aç",
     "nodeWidth": "Genişlik",
     "nodeHeight": "Yükseklik",

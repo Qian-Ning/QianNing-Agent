@@ -9,6 +9,7 @@ export function CanvasContextMenu({
   onFocus,
   onGenerateQueue,
   onGenerateQueueStopOnError,
+  onGenerateQueueRetry,
   canCopyParams,
   canPasteParams,
   onCopyParams,
@@ -31,6 +32,7 @@ export function CanvasContextMenu({
   onFocus: () => void;
   onGenerateQueue: () => void;
   onGenerateQueueStopOnError: () => void;
+  onGenerateQueueRetry: () => void;
   canCopyParams: boolean;
   canPasteParams: boolean;
   onCopyParams: () => void;

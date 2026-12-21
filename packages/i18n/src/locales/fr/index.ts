@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "generateQueueRetry": "Générer la sélection, réessayer une fois",
+    "queueRetries": "Tentatives",
     "openFile": "Ouvrir",
     "nodeWidth": "Largeur",
     "nodeHeight": "Hauteur",

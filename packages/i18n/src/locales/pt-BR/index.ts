@@ -3933,6 +3933,8 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "generateQueueRetry": "Gerar seleção e tentar novamente uma vez",
+    "queueRetries": "Tentativas",
     "openFile": "Abrir",
     "nodeWidth": "Largura",
     "nodeHeight": "Altura",

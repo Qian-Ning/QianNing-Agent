@@ -3963,6 +3963,8 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "generateQueueRetry": "依序產生，失敗重試 1 次",
+    "queueRetries": "重試次數",
     "openFile": "開啟",
     "nodeWidth": "寬度",
     "nodeHeight": "高度",

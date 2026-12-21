@@ -70,10 +70,12 @@ export function useCanvasGeneration({
   const pausedRef = useRef(false);
   const resumeRef = useRef<(() => void) | null>(null);
   const stopOnErrorRef = useRef(false);
+  const retryCountRef = useRef(0);
   const [queuedIds, setQueuedIds] = useState<string[]>([]);
   const [queueActive, setQueueActive] = useState(false);
   const [paused, setPaused] = useState(false);
   const [stopOnError, setStopOnErrorState] = useState(false);
+  const [retryCount, setRetryCountState] = useState(0);
 
   useEffect(
     () =>
@@ -173,13 +175,23 @@ export function useCanvasGeneration({
     setStopOnErrorState(value);
   }, []);
 
+  const setRetryCount = useCallback((value: number) => {
+    const next = Math.max(0, Math.min(3, Math.round(Number.isFinite(value) ? value : 0)));
+    retryCountRef.current = next;
+    setRetryCountState(next);
+  }, []);
+
   const startQueue = useCallback(
-    async (jobs: readonly CanvasQueueJob[], options?: { stopOnError?: boolean }) => {
+    async (
+      jobs: readonly CanvasQueueJob[],
+      options?: { stopOnError?: boolean; retryCount?: number },
+    ) => {
       if (activeRef.current || queueActiveRef.current || !jobs.length) return false;
       queueStopRef.current = false;
       pausedRef.current = false;
       setPaused(false);
       setStopOnError(options?.stopOnError ?? false);
+      setRetryCount(options?.retryCount ?? 0);
       queueActiveRef.current = true;
       setQueueActive(true);
       const ids = jobs.map((job) => job.nodeId);
@@ -190,7 +202,12 @@ export function useCanvasGeneration({
           if (queueStopRef.current) break;
           await waitForResume();
           if (queueStopRef.current) break;
-          const ok = await start(job.nodeId, job.request);
+          let ok = await start(job.nodeId, job.request);
+          for (let attempt = 0; !ok && attempt < retryCountRef.current && !queueStopRef.current; attempt += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            if (queueStopRef.current) break;
+            ok = await start(job.nodeId, job.request);
+          }
           setQueuedIds(ids.slice(index + 1));
           if (!ok && stopOnErrorRef.current) {
             stoppedOnError = true;
@@ -209,7 +226,7 @@ export function useCanvasGeneration({
         setQueuedIds([]);
       }
     },
-    [setStopOnError, start, waitForResume],
+    [setRetryCount, setStopOnError, start, waitForResume],
   );
 
   const pauseQueue = useCallback(() => {
@@ -246,6 +263,8 @@ export function useCanvasGeneration({
     paused,
     stopOnError,
     setStopOnError,
+    retryCount,
+    setRetryCount,
     start,
     startQueue,
     pauseQueue,
