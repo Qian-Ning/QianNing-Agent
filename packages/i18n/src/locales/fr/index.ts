@@ -3827,7 +3827,6 @@ sklm: {
     "hostInstallAgentHint": "Utilise l'agent ssh du système et ~/.ssh/config.",
     "hostSshPassword": "Mot de passe SSH",
     "hostSshPasswordHint": "Le mot de passe de la cible n'est conservé que pour ssh, pas dans la cible. Saisissez-le une fois ici pour installer.",
-    "hostPasswordUnsupportedWindows": "OpenSSH sous Windows ne peut pas s’authentifier par mot de passe depuis l’application de bureau. Modifiez cette connexion pour utiliser une clé SSH ou ssh-agent, puis réinstallez le Host.",
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
     "hostRemove": "Retirer l'hôte",

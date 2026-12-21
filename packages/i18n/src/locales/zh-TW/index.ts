@@ -3820,7 +3820,6 @@ sklm: {
     hostInstallAgentHint: "使用系統 ssh 代理與 ~/.ssh/config。",
     hostSshPassword: "SSH 密碼",
     hostSshPasswordHint: "目標的密碼只交給 ssh，不會寫入目標記錄。請在此輸入一次以完成安裝。",
-    hostPasswordUnsupportedWindows: "Windows 上的 OpenSSH 不支援由桌面端使用密碼認證。請編輯這個連線，改用 SSH 金鑰或 ssh-agent 後重新安裝 Host。",
     showPassword: "顯示密碼",
     hidePassword: "隱藏密碼",
     hostRemove: "移除 Host",
