@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "nodeWidth": "Breite",
+    "nodeHeight": "Höhe",
     "shortcutsOpen": "Kürzel",
     "shortcutsTitle": "Tastenkürzel",
     "shortcutFit": "Auswahl oder Board einpassen",

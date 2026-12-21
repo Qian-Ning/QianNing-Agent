@@ -3963,6 +3963,8 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "nodeWidth": "寬度",
+    "nodeHeight": "高度",
     "shortcutsOpen": "快速鍵",
     "shortcutsTitle": "鍵盤快速鍵",
     "shortcutFit": "符合選取或全部節點",

@@ -648,6 +648,12 @@
   line-height: var(--leading-body);
 }
 
+.canvas-size-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
 .canvas-node-resize {
   position: absolute;
   right: -5px;

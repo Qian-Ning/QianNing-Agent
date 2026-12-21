@@ -4016,6 +4016,8 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "dismiss": "Dismiss",
     "connectInput": "Input port",
     "connectOutput": "Output port",
+    "nodeWidth": "Width",
+    "nodeHeight": "Height",
     "shortcutsOpen": "Shortcuts",
     "shortcutsTitle": "Keyboard shortcuts",
     "shortcutFit": "Fit selection or board",
