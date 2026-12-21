@@ -11,7 +11,7 @@ import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
 import { CanvasQueueBar } from "../features/canvas/CanvasQueueBar";
 import { CanvasShortcutsHelp } from "../features/canvas/CanvasShortcutsHelp";
 import { canvasModelOptions } from "../features/canvas/canvas-generation";
-import { addNodeSelection, fitViewportForSelection, moveNodeOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
+import { addNodeSelection, fitViewportForSelection, moveNodeOps, textPromptOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
 import { autoLayoutOps } from "../features/canvas/canvas-layout";
 import { useCanvasGeneration } from "../features/canvas/useCanvasGeneration";
 import { useCanvasGenerate } from "../features/canvas/useCanvasGenerate";
@@ -248,7 +248,7 @@ export function CanvasPage() {
             onSavePrimary={(id) => void actions.savePrimary(id)}
             onRevealPrimary={(id) => void actions.revealPrimary(id)}
             onPreviewNode={setPreviewNodeId}
-            onPromptChange={(id, value) => workspace.applyOps([{ type: "update_node", id, patch: { prompt: value } }], false)}
+            onPromptChange={(id, value) => { const node = document.nodes.find((entry) => entry.id === id); if (node) workspace.applyOps(textPromptOps(node, value), false); }}
             onResizeNode={(id, width, height) => workspace.applyOps([{ type: "resize_node", id, width, height }])}
             onCreateTextNode={(point) => { const nodeId = workspace.addDraftNode("text", boardSize, point); if (nodeId) setSelectedIds([nodeId]); }}
             onDropLibrary={(entryId, point) => {
@@ -284,9 +284,7 @@ export function CanvasPage() {
                 false,
               )
             }
-            onPatch={(patch: MediaCanvasNodePatch) =>
-              workspace.applyOps([{ type: "update_node", id: selectedNode.id, patch }], false)
-            }
+            onPatch={(patch: MediaCanvasNodePatch) => workspace.applyOps(selectedNode.type === "text" && typeof patch.prompt === "string" ? textPromptOps(selectedNode, patch.prompt) : [{ type: "update_node", id: selectedNode.id, patch }], false)}
             onSelectPrimary={(outputId) => actions.setPrimary(selectedNode.id, outputId)}
             onGenerate={generate}
             onCancel={() => void generation.cancel()}

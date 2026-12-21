@@ -124,8 +124,10 @@ test("canvas nodes become the same workbench request as the generation page", as
       cloneCanvasEdges,
       cloneCanvasNode,
       cloneCanvasParams,
+      autoGrowTextHeight,
       clampCanvasNodeSize,
       deriveDraftFromImage,
+      textPromptOps,
       succeededOutputPaths,
       draftNode,
       draftNodeAt,
@@ -185,6 +187,13 @@ test("canvas nodes become the same workbench request as the generation page", as
       }),
       ["a.png", "c.png"],
     );
+    assert.equal(autoGrowTextHeight("short", 280, 160), 160);
+    assert.ok(autoGrowTextHeight("line\n".repeat(12), 280, 160) > 160);
+    assert.ok(autoGrowTextHeight("word ".repeat(60), 160, 160) >= autoGrowTextHeight("word ".repeat(60), 800, 160));
+    assert.equal(autoGrowTextHeight("x".repeat(10000), 280, 160), 1600);
+    const textNode = { id: "note", width: 280, height: 160 };
+    assert.equal(textPromptOps(textNode, "hi").length, 1);
+    assert.equal(textPromptOps(textNode, "line\n".repeat(12))[1]?.type, "resize_node");
     assert.deepEqual(clampCanvasNodeSize(10, 99999), { width: 160, height: 1600 });
     assert.deepEqual(clampCanvasNodeSize(480.4, 320.6), { width: 480, height: 321 });
 
