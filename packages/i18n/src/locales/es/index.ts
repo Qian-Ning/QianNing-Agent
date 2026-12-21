@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "autoLayout": "Diseño automático",
     "importJson": "Importar JSON",
     "exportJson": "Exportar JSON",
     "exportSelected": "Exportar selección",

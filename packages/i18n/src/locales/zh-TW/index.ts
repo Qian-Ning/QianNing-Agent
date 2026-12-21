@@ -3963,6 +3963,7 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "autoLayout": "自動排版",
     "importJson": "匯入 JSON",
     "exportJson": "匯出 JSON",
     "exportSelected": "匯出選取素材",

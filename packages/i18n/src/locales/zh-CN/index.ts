@@ -3965,6 +3965,7 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "autoLayout": "自动布局",
     "importJson": "导入 JSON",
     "exportJson": "导出 JSON",
     "exportSelected": "导出选中素材",
