@@ -1,8 +1,13 @@
-import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
+import { useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { MediaCanvasNode } from "@pi-desktop/shared";
 import { CanvasMediaPreview } from "./CanvasMediaPreview";
-import { clampCanvasNodeSize } from "./canvas-helpers";
+import { canvasNodeKeyAction, clampCanvasNodeSize } from "./canvas-helpers";
+
+function nodeAriaLabel(node: MediaCanvasNode): string {
+  const title = node.title?.trim();
+  return title ? `${node.type}: ${title}` : `${node.type} ${node.id.slice(0, 8)}`;
+}
 
 /** One node card on the board; gestures and selection stay with the board. */
 export function CanvasNodeView({
@@ -42,6 +47,15 @@ export function CanvasNodeView({
   const resizeStart = useRef<{ pointerId: number; clientX: number; clientY: number; width: number; height: number } | null>(null);
   const resizeRef = useRef<{ width: number; height: number } | null>(null);
   const showQueued = queued && node.status !== "running";
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget) return;
+    const action = canvasNodeKeyAction(event.key, node.type);
+    if (!action) return;
+    event.preventDefault();
+    if (action === "edit") setEditing(true);
+    else if (action === "preview") onPreview();
+    else onSelect(false);
+  };
   const size = resize ?? { width: node.width, height: node.height };
   const startResize = (event: PointerEvent<HTMLSpanElement>) => {
     event.stopPropagation();
@@ -79,6 +93,10 @@ export function CanvasNodeView({
   return (
     <div
       className={`canvas-node ${selected ? "is-selected" : ""} canvas-node-${node.type}`}
+      role="group"
+      tabIndex={0}
+      aria-label={nodeAriaLabel(node)}
+      onKeyDown={onKeyDown}
       style={{
         left: position.x,
         top: position.y,

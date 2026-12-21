@@ -654,6 +654,11 @@
   gap: 8px;
 }
 
+.canvas-node:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
 .canvas-node-resize {
   position: absolute;
   right: -5px;
