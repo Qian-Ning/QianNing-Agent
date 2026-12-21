@@ -4010,6 +4010,7 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "dismiss": "닫기",
     "connectInput": "입력 포트",
     "connectOutput": "출력 포트",
+    "autoLayout": "자동 배치",
     "importJson": "JSON 가져오기",
     "exportJson": "JSON 내보내기",
     "exportSelected": "선택 항목 내보내기",

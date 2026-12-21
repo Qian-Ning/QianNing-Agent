@@ -26,6 +26,7 @@ type Props = {
   onCopyNode: (ids: string | string[]) => void;
   onDeleteNode: (ids: string | string[]) => void;
   onAlignNodes: (ids: string[], mode: CanvasAlignMode) => void;
+  onAutoLayout: () => void;
   onFocusNodes: (ids: string[]) => void;
   onGenerateQueue: (ids: string[]) => void;
   onSetEdgeRole: (edgeId: string, role: MediaCanvasEdgeRole) => void; onRemoveEdge: (edgeId: string) => void; canPasteParams: boolean; onCopyParams: (nodeId: string) => void; onPasteParams: (ids: string[]) => void;
@@ -93,7 +94,7 @@ export function CanvasBoard({
   onDuplicateNode,
   onCopyNode,
   onDeleteNode,
-  onAlignNodes, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
+  onAlignNodes, onAutoLayout, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
   onSavePrimary,
   onRevealPrimary,
   onPreviewNode, onPromptChange, onResizeNode, onCreateTextNode, onDropLibrary,
@@ -363,6 +364,7 @@ export function CanvasBoard({
           onReveal={() => onRevealPrimary(menu.nodeId)}
           onDelete={() => onDeleteNode(menu.ids)}
           onAlign={(mode) => onAlignNodes(menu.ids, mode)}
+          onAutoLayout={onAutoLayout}
           onClose={() => setMenu(null)}
         />
       ) : null}

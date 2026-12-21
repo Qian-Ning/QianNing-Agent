@@ -21,6 +21,7 @@ export function CanvasContextMenu({
   onReveal,
   onDelete,
   onAlign,
+  onAutoLayout,
   onClose,
 }: {
   x: number;
@@ -41,6 +42,7 @@ export function CanvasContextMenu({
   onReveal: () => void;
   onDelete: () => void;
   onAlign: (mode: CanvasAlignMode) => void;
+  onAutoLayout: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -104,6 +106,9 @@ export function CanvasContextMenu({
           </button>
           <button type="button" role="menuitem" onClick={() => { onAlign("distribute-v"); onClose(); }}>
             {t("canvas.distributeV")}
+          </button>
+          <button type="button" role="menuitem" onClick={() => { onAutoLayout(); onClose(); }}>
+            {t("canvas.autoLayout")}
           </button>
         </>
       ) : null}
