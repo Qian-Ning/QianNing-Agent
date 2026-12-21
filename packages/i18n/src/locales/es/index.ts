@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "generateQueueStopOnError": "Generar selección y detener si falla",
+    "queueStopOnError": "Detener si falla",
     "autoLayout": "Diseño automático",
     "importJson": "Importar JSON",
     "exportJson": "Exportar JSON",

@@ -69,9 +69,11 @@ export function useCanvasGeneration({
   const queueActiveRef = useRef(false);
   const pausedRef = useRef(false);
   const resumeRef = useRef<(() => void) | null>(null);
+  const stopOnErrorRef = useRef(false);
   const [queuedIds, setQueuedIds] = useState<string[]>([]);
   const [queueActive, setQueueActive] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [stopOnError, setStopOnErrorState] = useState(false);
 
   useEffect(
     () =>
@@ -166,25 +168,36 @@ export function useCanvasGeneration({
     });
   }, []);
 
+  const setStopOnError = useCallback((value: boolean) => {
+    stopOnErrorRef.current = value;
+    setStopOnErrorState(value);
+  }, []);
+
   const startQueue = useCallback(
-    async (jobs: readonly CanvasQueueJob[]) => {
+    async (jobs: readonly CanvasQueueJob[], options?: { stopOnError?: boolean }) => {
       if (activeRef.current || queueActiveRef.current || !jobs.length) return false;
       queueStopRef.current = false;
       pausedRef.current = false;
       setPaused(false);
+      setStopOnError(options?.stopOnError ?? false);
       queueActiveRef.current = true;
       setQueueActive(true);
       const ids = jobs.map((job) => job.nodeId);
       setQueuedIds(ids);
+      let stoppedOnError = false;
       try {
         for (const [index, job] of jobs.entries()) {
           if (queueStopRef.current) break;
           await waitForResume();
           if (queueStopRef.current) break;
-          await start(job.nodeId, job.request);
+          const ok = await start(job.nodeId, job.request);
           setQueuedIds(ids.slice(index + 1));
+          if (!ok && stopOnErrorRef.current) {
+            stoppedOnError = true;
+            break;
+          }
         }
-        return !queueStopRef.current;
+        return !queueStopRef.current && !stoppedOnError;
       } finally {
         queueActiveRef.current = false;
         setQueueActive(false);
@@ -196,7 +209,7 @@ export function useCanvasGeneration({
         setQueuedIds([]);
       }
     },
-    [start, waitForResume],
+    [setStopOnError, start, waitForResume],
   );
 
   const pauseQueue = useCallback(() => {
@@ -231,6 +244,8 @@ export function useCanvasGeneration({
     queuedIds,
     queueActive,
     paused,
+    stopOnError,
+    setStopOnError,
     start,
     startQueue,
     pauseQueue,

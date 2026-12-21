@@ -3963,6 +3963,8 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "generateQueueStopOnError": "依序產生，失敗即停",
+    "queueStopOnError": "失敗時停止",
     "autoLayout": "自動排版",
     "importJson": "匯入 JSON",
     "exportJson": "匯出 JSON",

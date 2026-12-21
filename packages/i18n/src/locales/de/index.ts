@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "generateQueueStopOnError": "Auswahl generieren, bei Fehler stoppen",
+    "queueStopOnError": "Bei Fehler stoppen",
     "autoLayout": "Automatisch anordnen",
     "importJson": "JSON importieren",
     "exportJson": "JSON exportieren",
