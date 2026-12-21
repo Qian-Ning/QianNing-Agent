@@ -596,3 +596,32 @@ export function clampCanvasNodeSize(width: number, height: number): { width: num
     height: clamp(height, MIN_CANVAS_NODE_HEIGHT, MAX_CANVAS_NODE_HEIGHT),
   };
 }
+
+const TEXT_CHAR_WIDTH = 14;
+const TEXT_LINE_HEIGHT = 20;
+const TEXT_BASE_HEIGHT = 52;
+const WIDE_CHAR = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\uff00-\uff60\uffe0-\uffe6]/;
+
+/** Height a text note needs for its prompt, never shrinking below `currentHeight`. */
+export function autoGrowTextHeight(prompt: string, width: number, currentHeight: number): number {
+  const usable = Math.max(80, width - 20);
+  const lines = prompt.split("\n").reduce((total, line) => {
+    const units = Array.from(line).reduce((sum, char) => sum + (WIDE_CHAR.test(char) ? 1 : 0.55), 0);
+    return total + Math.max(1, Math.ceil((units * TEXT_CHAR_WIDTH) / usable));
+  }, 0);
+  const needed = Math.min(
+    MAX_CANVAS_NODE_HEIGHT,
+    Math.max(MIN_CANVAS_NODE_HEIGHT, TEXT_BASE_HEIGHT + lines * TEXT_LINE_HEIGHT),
+  );
+  return Math.max(currentHeight, needed);
+}
+
+/** Update a text note's prompt and grow its height if more lines are needed. */
+export function textPromptOps(node: MediaCanvasNode, prompt: string): MediaCanvasOp[] {
+  const ops: MediaCanvasOp[] = [{ type: "update_node", id: node.id, patch: { prompt } }];
+  const height = autoGrowTextHeight(prompt, node.width, node.height);
+  if (height > node.height) {
+    ops.push({ type: "resize_node", id: node.id, width: node.width, height });
+  }
+  return ops;
+}
