@@ -4016,6 +4016,8 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "dismiss": "Dismiss",
     "connectInput": "Input port",
     "connectOutput": "Output port",
+    "generateQueueRetry": "Generate selected, retry once",
+    "queueRetries": "Retries",
     "openFile": "Open",
     "nodeWidth": "Width",
     "nodeHeight": "Height",

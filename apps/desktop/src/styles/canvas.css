@@ -333,6 +333,14 @@
   color: var(--ds-text-secondary);
 }
 
+.canvas-queue-retries {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--ds-text-secondary);
+}
+
 .canvas-queue-actions {
   display: flex;
   gap: 8px;
