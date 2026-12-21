@@ -125,6 +125,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       cloneCanvasNode,
       cloneCanvasParams,
       autoGrowTextHeight,
+      canvasNodeKeyAction,
       clampCanvasNodeSize,
       deriveDraftFromImage,
       textPromptOps,
@@ -187,6 +188,10 @@ test("canvas nodes become the same workbench request as the generation page", as
       }),
       ["a.png", "c.png"],
     );
+    assert.equal(canvasNodeKeyAction("Enter", "image"), "preview");
+    assert.equal(canvasNodeKeyAction("Enter", "text"), "edit");
+    assert.equal(canvasNodeKeyAction(" ", "video"), "select");
+    assert.equal(canvasNodeKeyAction("a", "image"), null);
     assert.equal(autoGrowTextHeight("short", 280, 160), 160);
     assert.ok(autoGrowTextHeight("line\n".repeat(12), 280, 160) > 160);
     assert.ok(autoGrowTextHeight("word ".repeat(60), 160, 160) >= autoGrowTextHeight("word ".repeat(60), 800, 160));

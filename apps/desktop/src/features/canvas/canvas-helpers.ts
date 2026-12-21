@@ -625,3 +625,14 @@ export function textPromptOps(node: MediaCanvasNode, prompt: string): MediaCanva
   }
   return ops;
 }
+
+export type CanvasNodeKeyAction = "edit" | "preview" | "select";
+
+export function canvasNodeKeyAction(
+  key: string,
+  type: MediaCanvasNodeType,
+): CanvasNodeKeyAction | null {
+  if (key === "Enter") return type === "text" ? "edit" : "preview";
+  if (key === " " || key === "Spacebar") return "select";
+  return null;
+}
