@@ -367,4 +367,14 @@ export function registerWorkbenchIpc({
       return { ok: true, path: source };
     },
   );
+
+  handle(
+    IPC.invoke.workbenchOpen,
+    async (input: Record<string, unknown> = {}): Promise<MediaWorkbenchFileResult> => {
+      const source = await resolveRender(input);
+      if (!source) return { ok: false };
+      const error = await shell.openPath(source);
+      return error ? { ok: false } : { ok: true, path: source };
+    },
+  );
 }

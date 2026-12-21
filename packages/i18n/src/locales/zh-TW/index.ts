@@ -3963,6 +3963,7 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "openFile": "開啟",
     "nodeWidth": "寬度",
     "nodeHeight": "高度",
     "shortcutsOpen": "快速鍵",

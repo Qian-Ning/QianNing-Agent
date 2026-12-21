@@ -1396,6 +1396,8 @@ export const api = {
     invoke<MediaWorkbenchBatchFileResult>(IPC.invoke.workbenchExportMany, req),
   workbenchReveal: (req: MediaWorkbenchFileRequest) =>
     invoke<MediaWorkbenchFileResult>(IPC.invoke.workbenchReveal, req),
+  workbenchOpen: (req: MediaWorkbenchFileRequest) =>
+    invoke<MediaWorkbenchFileResult>(IPC.invoke.workbenchOpen, req),
   /** Keep a poster frame the renderer took from a finished clip. */
   workbenchSaveThumbnail: (req: MediaWorkbenchThumbnailRequest) =>
     invoke<MediaWorkbenchFileResult>(IPC.invoke.workbenchSaveThumbnail, req),

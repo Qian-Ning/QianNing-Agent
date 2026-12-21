@@ -242,6 +242,20 @@ export function useCanvasNodeActions({
     [activeSessionId, document, setError],
   );
 
+  const openPrimary = useCallback(
+    async (nodeId: string) => {
+      const path = pathFor(nodeId);
+      if (!path) return;
+      try {
+        const result = await api.workbenchOpen({ sessionId: activeSessionId, path });
+        if (!result.ok) setError("MEDIA_OPEN_FAILED");
+      } catch {
+        setError("MEDIA_OPEN_FAILED");
+      }
+    },
+    [activeSessionId, document, setError],
+  );
+
   const revealPrimary = useCallback(
     async (nodeId: string) => {
       const path = pathFor(nodeId);
@@ -256,5 +270,5 @@ export function useCanvasNodeActions({
     [activeSessionId, document, setError],
   );
 
-  return { duplicate, copy, paste, remove, derive, applyTextPrompt, align, setPrimary, setEdgeRole, removeEdge, hasParams, copyParams, pasteParams, savePrimary, exportOutputs, revealPrimary };
+  return { duplicate, copy, paste, remove, derive, applyTextPrompt, align, setPrimary, setEdgeRole, removeEdge, hasParams, copyParams, pasteParams, savePrimary, exportOutputs, openPrimary, revealPrimary };
 }

@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "openFile": "Öffnen",
     "nodeWidth": "Breite",
     "nodeHeight": "Höhe",
     "shortcutsOpen": "Kürzel",

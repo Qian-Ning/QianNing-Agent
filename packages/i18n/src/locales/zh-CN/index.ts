@@ -3965,6 +3965,7 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "openFile": "打开",
     "nodeWidth": "宽度",
     "nodeHeight": "高度",
     "shortcutsOpen": "快捷键",

@@ -95,6 +95,8 @@ export const IPC = {
     workbenchExportMany: "pi-desktop/workbench/exportMany",
     /** Reveal a finished render in the OS file browser. */
     workbenchReveal: "pi-desktop/workbench/reveal",
+    /** Open a finished render with the OS default application. */
+    workbenchOpen: "pi-desktop/workbench/open",
     /** What the app has rendered before, so history survives a restart. */
     workbenchLibrary: "pi-desktop/workbench/library",
     /** Forget the named library entries; their files go to the OS trash. */

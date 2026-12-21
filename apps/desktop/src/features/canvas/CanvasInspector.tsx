@@ -31,6 +31,7 @@ type Props = {
   onResize: (width: number, height: number) => void;
   onGenerate: () => void;
   onCancel: () => void;
+  onOpenPrimary: () => void;
   onSavePrimary: () => void;
   onRevealPrimary: () => void;
   onSelectPrimary: (outputId: string) => void;
@@ -62,6 +63,7 @@ export function CanvasInspector({
   onResize,
   onGenerate,
   onCancel,
+  onOpenPrimary,
   onSavePrimary,
   onRevealPrimary,
   onSelectPrimary,
@@ -250,7 +252,7 @@ export function CanvasInspector({
         </p>
       ) : null}
 
-      <CanvasFileActions node={node} onSave={onSavePrimary} onReveal={onRevealPrimary} />
+      <CanvasFileActions node={node} onOpen={onOpenPrimary} onSave={onSavePrimary} onReveal={onRevealPrimary} />
 
       <button type="button" className="canvas-danger-button" onClick={onDelete}>
         {t("canvas.removeNode")}
