@@ -4016,6 +4016,8 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "dismiss": "Dismiss",
     "connectInput": "Input port",
     "connectOutput": "Output port",
+    "groupTitle": "Group title",
+    "renameGroupHint": "Double-click to rename",
     "createGroup": "Create group",
     "ungroup": "Ungroup",
     "groupDefault": "Group {{count}}",

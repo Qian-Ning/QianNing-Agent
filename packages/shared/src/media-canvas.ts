@@ -157,6 +157,7 @@ export type MediaCanvasOp =
   | { type: "set_edge_role"; id: string; role: MediaCanvasEdgeRole }
   | { type: "create_group"; group: MediaCanvasGroup; nodeIds: string[] }
   | { type: "remove_group"; id: string }
+  | { type: "rename_group"; id: string; title: string }
   | { type: "set_viewport"; viewport: MediaCanvasViewport }
   | { type: "set_title"; title: string };
 
@@ -472,6 +473,13 @@ function applyCreateGroup(document: MediaCanvasDocument, op: OpOf<"create_group"
   document.groups = groups.filter((group) => document.nodes.some((node) => node.groupId === group.id));
 }
 
+function applyRenameGroup(document: MediaCanvasDocument, op: OpOf<"rename_group">): void {
+  const group = document.groups?.find((entry) => entry.id === op.id);
+  if (!group) throw new Error("MEDIA_CANVAS_GROUP_NOT_FOUND");
+  if (!isNonEmptyString(op.title)) throw new Error("MEDIA_CANVAS_GROUP_INVALID");
+  group.title = op.title.trim();
+}
+
 function applyRemoveGroup(document: MediaCanvasDocument, op: OpOf<"remove_group">): void {
   if (!document.groups?.some((group) => group.id === op.id)) {
     throw new Error("MEDIA_CANVAS_GROUP_NOT_FOUND");
@@ -502,6 +510,7 @@ function applyOp(document: MediaCanvasDocument, op: MediaCanvasOp): void {
     case "set_edge_role": return applySetEdgeRole(document, op);
     case "create_group": return applyCreateGroup(document, op);
     case "remove_group": return applyRemoveGroup(document, op);
+    case "rename_group": return applyRenameGroup(document, op);
     case "set_viewport": {
       if (!isViewport(op.viewport)) throw new Error("MEDIA_CANVAS_VIEWPORT_INVALID");
       document.viewport = { ...op.viewport };

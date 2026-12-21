@@ -4010,6 +4010,8 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "dismiss": "닫기",
     "connectInput": "입력 포트",
     "connectOutput": "출력 포트",
+    "groupTitle": "그룹 제목",
+    "renameGroupHint": "두 번 클릭하여 이름 변경",
     "createGroup": "그룹 만들기",
     "ungroup": "그룹 해제",
     "groupDefault": "그룹 {{count}}",

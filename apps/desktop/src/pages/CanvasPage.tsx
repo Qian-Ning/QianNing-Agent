@@ -241,7 +241,7 @@ export function CanvasPage() {
             onConnect={workspace.connectNodes}
             onDuplicateNode={actions.duplicate}
             onCopyNode={actions.copy}
-            onDeleteNode={actions.remove} onAlignNodes={actions.align} onAutoLayout={() => workspace.applyOps(autoLayoutOps(document.nodes, document.edges))} onCreateGroup={(ids) => workspace.applyOps(createGroupOps(document, ids, t("canvas.groupDefault", { count: (document.groups?.length ?? 0) + 1 })))} onUngroup={(ids) => workspace.applyOps(removeGroupOps(document, ids))}
+            onDeleteNode={actions.remove} onAlignNodes={actions.align} onAutoLayout={() => workspace.applyOps(autoLayoutOps(document.nodes, document.edges))} onCreateGroup={(ids) => workspace.applyOps(createGroupOps(document, ids, t("canvas.groupDefault", { count: (document.groups?.length ?? 0) + 1 })))} onUngroup={(ids) => workspace.applyOps(removeGroupOps(document, ids))} onRenameGroup={(groupId, title) => workspace.applyOps([{ type: "rename_group", id: groupId, title }])}
             onFocusNodes={(ids) => { if (document) workspace.applyOps([{ type: "set_viewport", viewport: fitViewportForSelection(document.nodes, ids, boardSize.width, boardSize.height) }], false); }}
             onGenerateQueue={generateQueue} onSetEdgeRole={actions.setEdgeRole} onRemoveEdge={actions.removeEdge} canPasteParams={actions.hasParams} onCopyParams={actions.copyParams} onPasteParams={actions.pasteParams} onExportOutputs={(ids) => void actions.exportOutputs(ids)}
             onSelectNodes={(ids, additive) => setSelectedIds((current) => (additive ? addNodeSelection(current, ids) : ids))}

@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "groupTitle": "Gruppentitel",
+    "renameGroupHint": "Zum Umbenennen doppelklicken",
     "createGroup": "Gruppe erstellen",
     "ungroup": "Gruppe auflösen",
     "groupDefault": "Gruppe {{count}}",

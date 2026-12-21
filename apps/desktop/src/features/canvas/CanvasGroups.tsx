@@ -1,15 +1,73 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import type { MediaCanvasDocument } from "@pi-desktop/shared";
 
 const PADDING = 24;
 const HEADER = 44;
 
+function GroupTitle({
+  id,
+  title,
+  onRename,
+}: {
+  id: string;
+  title: string;
+  onRename: (id: string, title: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(title);
+  if (editing) {
+    const commit = () => {
+      setEditing(false);
+      const next = draft.trim();
+      if (next && next !== title) onRename(id, next);
+    };
+    return (
+      <input
+        className="canvas-group-title canvas-group-title-input"
+        value={draft}
+        autoFocus
+        aria-label={t("canvas.groupTitle")}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
+        onDoubleClick={(event) => event.stopPropagation()}
+        onChange={(event) => setDraft(event.target.value)}
+        onBlur={commit}
+        onKeyDown={(event) => {
+          event.stopPropagation();
+          if (event.key === "Enter") event.currentTarget.blur();
+        }}
+      />
+    );
+  }
+  return (
+    <button
+      type="button"
+      className="canvas-group-title"
+      title={t("canvas.renameGroupHint")}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => event.stopPropagation()}
+      onDoubleClick={(event) => {
+        event.stopPropagation();
+        setDraft(title);
+        setEditing(true);
+      }}
+    >
+      {title}
+    </button>
+  );
+}
+
 /** Visual frames around grouped nodes; bounds follow live node positions. */
 export function CanvasGroups({
   document,
   positions,
+  onRenameGroup,
 }: {
   document: MediaCanvasDocument;
   positions: ReadonlyMap<string, { x: number; y: number }>;
+  onRenameGroup: (id: string, title: string) => void;
 }) {
   const groups = document.groups ?? [];
   if (!groups.length) return null;
@@ -40,7 +98,7 @@ export function CanvasGroups({
               height: maxY - minY + HEADER + PADDING,
             }}
           >
-            <span className="canvas-group-title">{group.title}</span>
+            <GroupTitle id={group.id} title={group.title} onRename={onRenameGroup} />
           </div>
         );
       })}
