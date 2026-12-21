@@ -4033,6 +4033,7 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "shortcutHistory": "실행 취소 / 다시 실행",
     "shortcutGenerate": "선택한 노드 생성",
     "shortcutDelete": "선택한 노드 삭제",
+    "shortcutNudge": "선택한 노드를 1 px / 10 px 이동",
     "shortcutEscape": "선택 해제",
     "shortcutMarquee": "드래그로 선택 추가 / 바꾸기",
     "shortcutZoomPan": "휠로 확대·축소, 빈 보드 드래그로 이동",

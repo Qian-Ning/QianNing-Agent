@@ -3956,6 +3956,7 @@ export const ptBR = {
     "shortcutHistory": "Desfazer / refazer",
     "shortcutGenerate": "Gerar nó selecionado",
     "shortcutDelete": "Excluir nós selecionados",
+    "shortcutNudge": "Deslocar nós selecionados em 1 px / 10 px",
     "shortcutEscape": "Limpar seleção",
     "shortcutMarquee": "Adicionar / substituir seleção com moldura",
     "shortcutZoomPan": "Zoom com roda; arraste o quadro vazio para mover",

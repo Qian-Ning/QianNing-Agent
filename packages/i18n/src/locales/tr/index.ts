@@ -4023,6 +4023,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "shortcutHistory": "Geri al / yinele",
     "shortcutGenerate": "Seçili düğümü üret",
     "shortcutDelete": "Seçili düğümleri sil",
+    "shortcutNudge": "Seçili düğümleri 1 px / 10 px kaydır",
     "shortcutEscape": "Seçimi temizle",
     "shortcutMarquee": "Çerçeveyle seçime ekle / değiştir",
     "shortcutZoomPan": "Tekerlekle yakınlaştır; boş panoyu sürükleyerek kaydır",

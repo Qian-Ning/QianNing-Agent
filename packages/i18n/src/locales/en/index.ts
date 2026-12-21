@@ -4039,6 +4039,7 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "shortcutHistory": "Undo / redo",
     "shortcutGenerate": "Generate selected node",
     "shortcutDelete": "Delete selected nodes",
+    "shortcutNudge": "Nudge selected nodes by 1 px / 10 px",
     "shortcutEscape": "Clear selection",
     "shortcutMarquee": "Add to / replace selection with marquee",
     "shortcutZoomPan": "Zoom with wheel; pan by dragging empty board",
