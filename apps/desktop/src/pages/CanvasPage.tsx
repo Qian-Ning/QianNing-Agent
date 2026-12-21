@@ -242,7 +242,7 @@ export function CanvasPage() {
             onDeleteNode={actions.remove} onAlignNodes={actions.align} onAutoLayout={() => workspace.applyOps(autoLayoutOps(document.nodes, document.edges))}
             onFocusNodes={(ids) => { if (document) workspace.applyOps([{ type: "set_viewport", viewport: fitViewportForSelection(document.nodes, ids, boardSize.width, boardSize.height) }], false); }}
             onGenerateQueue={generateQueue} onSetEdgeRole={actions.setEdgeRole} onRemoveEdge={actions.removeEdge} canPasteParams={actions.hasParams} onCopyParams={actions.copyParams} onPasteParams={actions.pasteParams} onExportOutputs={(ids) => void actions.exportOutputs(ids)}
-            onSelectNodes={(ids) => setSelectedIds((current) => addNodeSelection(current, ids))}
+            onSelectNodes={(ids, additive) => setSelectedIds((current) => (additive ? addNodeSelection(current, ids) : ids))}
             onSavePrimary={(id) => void actions.savePrimary(id)}
             onRevealPrimary={(id) => void actions.revealPrimary(id)}
             onPreviewNode={setPreviewNodeId}
