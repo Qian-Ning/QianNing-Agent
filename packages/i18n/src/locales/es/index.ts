@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "nodeWidth": "Ancho",
+    "nodeHeight": "Alto",
     "shortcutsOpen": "Atajos",
     "shortcutsTitle": "Atajos de teclado",
     "shortcutFit": "Ajustar selección o tablero",

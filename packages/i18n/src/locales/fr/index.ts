@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "nodeWidth": "Largeur",
+    "nodeHeight": "Hauteur",
     "shortcutsOpen": "Raccourcis",
     "shortcutsTitle": "Raccourcis clavier",
     "shortcutFit": "Ajuster la sélection ou le tableau",

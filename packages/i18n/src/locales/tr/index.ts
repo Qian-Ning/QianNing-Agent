@@ -4000,6 +4000,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "nodeWidth": "Genişlik",
+    "nodeHeight": "Yükseklik",
     "shortcutsOpen": "Kısayollar",
     "shortcutsTitle": "Klavye kısayolları",
     "shortcutFit": "Seçimi veya panoyu sığdır",

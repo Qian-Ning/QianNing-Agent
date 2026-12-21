@@ -3933,6 +3933,8 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "nodeWidth": "Largura",
+    "nodeHeight": "Altura",
     "shortcutsOpen": "Atalhos",
     "shortcutsTitle": "Atalhos de teclado",
     "shortcutFit": "Ajustar seleção ou quadro",

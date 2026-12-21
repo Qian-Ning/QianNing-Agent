@@ -13,6 +13,7 @@ import { CanvasOutputStrip } from "./CanvasOutputStrip";
 import { CanvasFrameFields } from "./CanvasFrameFields";
 import { CanvasSizeControls } from "./CanvasSizeControls";
 import { CanvasFileActions } from "./CanvasFileActions";
+import { CanvasSizeFields } from "./CanvasSizeFields";
 import { CanvasTitleField } from "./CanvasTitleField";
 import { withCanvasSize } from "./canvas-size";
 import { CanvasMediaPreview } from "./CanvasMediaPreview";
@@ -27,6 +28,7 @@ type Props = {
   cancelReady: boolean;
   onModelChange: (choice: MediaWorkbenchModelChoice | null) => void;
   onPatch: (patch: MediaCanvasNodePatch) => void;
+  onResize: (width: number, height: number) => void;
   onGenerate: () => void;
   onCancel: () => void;
   onSavePrimary: () => void;
@@ -57,6 +59,7 @@ export function CanvasInspector({
   cancelReady,
   onModelChange,
   onPatch,
+  onResize,
   onGenerate,
   onCancel,
   onSavePrimary,
@@ -83,6 +86,7 @@ export function CanvasInspector({
           </button>
         </div>
         <CanvasTitleField title={node.title} onChange={(title) => onPatch({ title })} />
+        <CanvasSizeFields width={node.width} height={node.height} onResize={onResize} />
         <label className="canvas-field">
           <span>{t("canvas.prompt")}</span>
           <textarea
@@ -128,6 +132,7 @@ export function CanvasInspector({
       ) : null}
 
       <CanvasTitleField title={node.title} onChange={(title) => onPatch({ title })} />
+        <CanvasSizeFields width={node.width} height={node.height} onResize={onResize} />
 
       <div className="canvas-field">
         <span>{t("canvas.model")}</span>

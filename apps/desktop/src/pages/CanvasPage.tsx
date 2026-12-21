@@ -285,6 +285,7 @@ export function CanvasPage() {
               )
             }
             onPatch={(patch: MediaCanvasNodePatch) => workspace.applyOps(selectedNode.type === "text" && typeof patch.prompt === "string" ? textPromptOps(selectedNode, patch.prompt) : [{ type: "update_node", id: selectedNode.id, patch }], false)}
+            onResize={(width, height) => workspace.applyOps([{ type: "resize_node", id: selectedNode.id, width, height }])}
             onSelectPrimary={(outputId) => actions.setPrimary(selectedNode.id, outputId)}
             onGenerate={generate}
             onCancel={() => void generation.cancel()}
