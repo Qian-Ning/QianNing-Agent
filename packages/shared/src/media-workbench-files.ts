@@ -22,6 +22,23 @@ export type MediaWorkbenchFileResult = {
   path?: string;
 };
 
+/** Several finished renders the user wants copied into one chosen directory. */
+export type MediaWorkbenchBatchFileRequest = {
+  items: MediaWorkbenchFileRequest[];
+};
+
+export type MediaWorkbenchBatchFileResult = {
+  ok: boolean;
+  /** True when the user dismissed the directory picker. */
+  cancelled?: boolean;
+  /** The directory the files were exported into. */
+  directory?: string;
+  /** Absolute paths of the copies that landed. */
+  exported: string[];
+  /** How many resolved renders could not be copied. */
+  failed: number;
+};
+
 /**
  * A poster frame the renderer took from a finished clip.
  *

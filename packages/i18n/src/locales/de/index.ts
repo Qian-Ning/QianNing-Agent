@@ -3970,6 +3970,7 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "exportSelected": "Auswahl exportieren",
     "copyParams": "Einstellungen kopieren",
     "pasteParams": "Einstellungen einfügen",
     "alignCenterH": "Horizontal zentrieren",

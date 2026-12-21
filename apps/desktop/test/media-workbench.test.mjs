@@ -719,3 +719,36 @@ test("library ipc: entries can be removed, cleared and revealed through the real
   assert.equal(opened.ok, true);
   assert.equal(stub.opened.at(-1), join(env.dataDir, "generated"), "the library root is what opens");
 });
+
+test("ipc: batch export copies every confined render into the chosen directory", async (t) => {
+  const env = await makeEnv(t, { models: ["img-one"] });
+  const { registerWorkbenchIpc } = await import("../electron/main/ipc/workbench-ipc.ts");
+  const { IPC } = await import("@pi-desktop/shared/protocol");
+  const stub = await import("./helpers/electron-stub.mjs");
+  const out = await mkdtemp(join(tmpdir(), "workbench-export-"));
+  t.after(() => rm(out, { recursive: true, force: true }));
+  const source = join(env.scratch, "render.png");
+  await writeFile(source, png);
+  stub.dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [out] });
+  t.after(() => {
+    delete stub.dialog.showOpenDialog;
+  });
+
+  const handlers = new Map();
+  registerWorkbenchIpc({
+    registrar: { handle: (channel, fn) => handlers.set(channel, fn) },
+    getMainWindow: () => null,
+    getHost: () => env.host,
+    dataDir: env.dataDir,
+  });
+
+  const exportMany = handlers.get(IPC.invoke.workbenchExportMany);
+  assert.ok(exportMany, "the batch export channel is registered");
+  const result = await exportMany({
+    items: [{ sessionId: "session", path: source }, { sessionId: "session", path: join(env.scratch, "missing.png") }],
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.failed, 1);
+  assert.equal(result.exported.length, 1);
+  assert.deepEqual(await readFile(result.exported[0]), png);
+});

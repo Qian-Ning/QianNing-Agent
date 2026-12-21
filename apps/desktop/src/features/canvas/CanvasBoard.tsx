@@ -7,7 +7,7 @@ import type {
   MediaCanvasNode,
   MediaCanvasViewport,
 } from "@pi-desktop/shared";
-import { type CanvasAlignMode, type CanvasGuide, edgeRolesFor, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, snapDragMoves, textDropTarget } from "./canvas-helpers";
+import { type CanvasAlignMode, type CanvasGuide, edgeRolesFor, hasExportableOutput, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, snapDragMoves, textDropTarget } from "./canvas-helpers";
 import { CanvasContextMenu } from "./CanvasContextMenu";
 import { CanvasEdgeMenu } from "./CanvasEdgeMenu";
 import { CanvasEdges } from "./CanvasEdges";
@@ -31,6 +31,7 @@ type Props = {
   onSetEdgeRole: (edgeId: string, role: MediaCanvasEdgeRole) => void; onRemoveEdge: (edgeId: string) => void; canPasteParams: boolean; onCopyParams: (nodeId: string) => void; onPasteParams: (ids: string[]) => void;
   onSelectNodes: (ids: string[], additive: boolean) => void;
   onSavePrimary: (id: string) => void;
+  onExportOutputs: (ids: string[]) => void;
   onRevealPrimary: (id: string) => void;
   onPreviewNode: (id: string) => void;
   onEditTextNode: (id: string) => void;
@@ -91,7 +92,7 @@ export function CanvasBoard({
   onDuplicateNode,
   onCopyNode,
   onDeleteNode,
-  onAlignNodes, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams,
+  onAlignNodes, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
   onSavePrimary,
   onRevealPrimary,
   onPreviewNode, onEditTextNode, onCreateTextNode, onDropLibrary,
@@ -352,7 +353,7 @@ export function CanvasBoard({
         <CanvasContextMenu
           x={menu.x}
           y={menu.y}
-          hasPath={Boolean(menuPath)} onFocus={() => onFocusNodes(menu.ids)} onGenerateQueue={() => onGenerateQueue(menu.ids)} canCopyParams={Boolean(menuNode && menuNode.type !== "text")} canPasteParams={canPasteParams} onCopyParams={() => onCopyParams(menu.nodeId)} onPasteParams={() => onPasteParams(menu.ids)}
+          hasPath={Boolean(menuPath)} onFocus={() => onFocusNodes(menu.ids)} onGenerateQueue={() => onGenerateQueue(menu.ids)} canCopyParams={Boolean(menuNode && menuNode.type !== "text")} canPasteParams={canPasteParams} onCopyParams={() => onCopyParams(menu.nodeId)} onPasteParams={() => onPasteParams(menu.ids)} canExport={hasExportableOutput(document.nodes, menu.ids)} onExport={() => onExportOutputs(menu.ids)}
           selectedCount={menu.ids.length}
           onDuplicate={() => onDuplicateNode(menu.ids)}
           onCopy={() => onCopyNode(menu.ids)}

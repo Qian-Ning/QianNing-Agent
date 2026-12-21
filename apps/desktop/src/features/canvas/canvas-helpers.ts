@@ -567,3 +567,9 @@ export function cloneCanvasParams(params: MediaCanvasParams): MediaCanvasParams 
     ...(params.frameFields ? { frameFields: { ...params.frameFields } } : {}),
   };
 }
+export function hasExportableOutput(
+  nodes: readonly MediaCanvasNode[],
+  ids: readonly string[],
+): boolean {
+  return nodes.some((node) => ids.includes(node.id) && Boolean(primaryOutputOf(node)?.path));
+}

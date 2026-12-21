@@ -12,6 +12,8 @@ export function CanvasContextMenu({
   canPasteParams,
   onCopyParams,
   onPasteParams,
+  canExport,
+  onExport,
   selectedCount,
   onDuplicate,
   onCopy,
@@ -30,6 +32,8 @@ export function CanvasContextMenu({
   canPasteParams: boolean;
   onCopyParams: () => void;
   onPasteParams: () => void;
+  canExport: boolean;
+  onExport: () => void;
   selectedCount: number;
   onDuplicate: () => void;
   onCopy: () => void;
@@ -67,6 +71,9 @@ export function CanvasContextMenu({
       </button>
       <button type="button" role="menuitem" disabled={!canPasteParams} onClick={() => { onPasteParams(); onClose(); }}>
         {t("canvas.pasteParams")}
+      </button>
+      <button type="button" role="menuitem" disabled={!canExport} onClick={() => { onExport(); onClose(); }}>
+        {t("canvas.exportSelected")}
       </button>
       <button type="button" role="menuitem" disabled={!hasPath || selectedCount > 1} onClick={() => { onSave(); onClose(); }}>
         {t("canvas.saveAs")}

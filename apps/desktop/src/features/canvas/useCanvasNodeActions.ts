@@ -217,6 +217,29 @@ export function useCanvasNodeActions({
     [activeSessionId, document, setError],
   );
 
+  const exportOutputs = useCallback(
+    async (nodeIds: string | string[]) => {
+      const ids = Array.isArray(nodeIds) ? nodeIds : [nodeIds];
+      const seen = new Set<string>();
+      const items: { sessionId: string; path: string }[] = [];
+      for (const node of document?.nodes ?? []) {
+        if (!ids.includes(node.id)) continue;
+        const path = primaryOutputOf(node)?.path;
+        if (!path || seen.has(path)) continue;
+        seen.add(path);
+        items.push({ sessionId: activeSessionId, path });
+      }
+      if (!items.length) return;
+      try {
+        const result = await api.workbenchExportMany({ items });
+        if (!result.ok && !result.cancelled) setError("MEDIA_SAVE_FAILED");
+      } catch {
+        setError("MEDIA_SAVE_FAILED");
+      }
+    },
+    [activeSessionId, document, setError],
+  );
+
   const revealPrimary = useCallback(
     async (nodeId: string) => {
       const path = pathFor(nodeId);
@@ -231,5 +254,5 @@ export function useCanvasNodeActions({
     [activeSessionId, document, setError],
   );
 
-  return { duplicate, copy, paste, remove, derive, applyTextPrompt, align, setPrimary, setEdgeRole, removeEdge, hasParams, copyParams, pasteParams, savePrimary, revealPrimary };
+  return { duplicate, copy, paste, remove, derive, applyTextPrompt, align, setPrimary, setEdgeRole, removeEdge, hasParams, copyParams, pasteParams, savePrimary, exportOutputs, revealPrimary };
 }

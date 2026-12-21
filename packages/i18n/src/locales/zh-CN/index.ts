@@ -3965,6 +3965,7 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "exportSelected": "导出选中素材",
     "copyParams": "复制参数",
     "pasteParams": "粘贴参数",
     "alignCenterH": "水平居中",

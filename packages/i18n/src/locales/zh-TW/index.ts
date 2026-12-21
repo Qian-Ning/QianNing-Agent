@@ -3963,6 +3963,7 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "exportSelected": "匯出選取素材",
     "copyParams": "複製參數",
     "pasteParams": "貼上參數",
     "alignCenterH": "水平置中",

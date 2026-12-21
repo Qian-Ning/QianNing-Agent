@@ -1,10 +1,11 @@
 import { copyFile, mkdir, stat, writeFile } from "node:fs/promises";
 import { basename, dirname } from "node:path";
-import { dialog, shell, type BrowserWindow } from "electron";
+import { dialog, shell, type BrowserWindow, type OpenDialogOptions } from "electron";
 import {
   IPC,
   MEDIA_WORKBENCH_CAPABILITIES,
   VIDEO_FRAME_FIELD_PATTERN,
+  type MediaWorkbenchBatchFileResult,
   type MediaWorkbenchCapability,
   type MediaWorkbenchFileResult,
   type MediaWorkbenchModelChoice,
@@ -16,6 +17,7 @@ import type { HostProcess } from "../host-process";
 import { decodeThumbnailDataUrl, libraryRelativePath, mediaAssetUrlForFile } from "../media-asset";
 import { writeRenderThumbnail } from "../media-thumbnail";
 import { createMediaWorkbenchService, resolveGeneratedFile } from "../services/media-workbench-service";
+import { exportMediaFiles, MAX_BATCH_EXPORT } from "../services/media-export";
 import {
   clearLibrary,
   mediaLibraryDir,
@@ -202,6 +204,51 @@ export function registerWorkbenchIpc({
         return { ok: false };
       }
       return { ok: true, path: picked.filePath };
+    },
+  );
+
+  handle(
+    IPC.invoke.workbenchExportMany,
+    async (input: Record<string, unknown> = {}): Promise<MediaWorkbenchBatchFileResult> => {
+      const items = Array.isArray(input.items) ? input.items : [];
+      if (!items.length || items.length > MAX_BATCH_EXPORT) {
+        return { ok: false, exported: [], failed: 0 };
+      }
+      const sources: string[] = [];
+      const seen = new Set<string>();
+      let failed = 0;
+      for (const item of items) {
+        const record = recordOf(item);
+        const source = record ? await resolveRender(record) : null;
+        if (!source) {
+          failed += 1;
+          continue;
+        }
+        if (seen.has(source)) continue;
+        seen.add(source);
+        sources.push(source);
+      }
+      if (!sources.length) return { ok: false, exported: [], failed };
+      const window = getMainWindow();
+      const options: OpenDialogOptions = { properties: ["openDirectory", "createDirectory"] };
+      const picked = window
+        ? await dialog.showOpenDialog(window, options)
+        : await dialog.showOpenDialog(options);
+      const directory = picked.filePaths?.[0];
+      if (picked.canceled || !directory) {
+        return { ok: false, cancelled: true, exported: [], failed };
+      }
+      try {
+        const result = await exportMediaFiles(sources, directory);
+        return {
+          ok: result.failed === 0 && failed === 0,
+          directory,
+          exported: result.exported,
+          failed: failed + result.failed,
+        };
+      } catch {
+        return { ok: false, directory, exported: [], failed: failed + sources.length };
+      }
     },
   );
 
