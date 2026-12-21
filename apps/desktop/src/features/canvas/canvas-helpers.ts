@@ -300,6 +300,19 @@ export function moveNodeOps(moves: readonly { id: string; x: number; y: number }
     y: move.y,
   }));
 }
+export function nudgeNodeOps(
+  nodes: readonly MediaCanvasNode[],
+  ids: readonly string[],
+  dx: number,
+  dy: number,
+) {
+  return moveNodeOps(
+    nodes
+      .filter((node) => ids.includes(node.id))
+      .map((node) => ({ id: node.id, x: node.x + dx, y: node.y + dy })),
+  );
+}
+
 export type CanvasRect = { x: number; y: number; width: number; height: number };
 
 export function rectFromPoints(a: CanvasPoint, b: CanvasPoint): CanvasRect {

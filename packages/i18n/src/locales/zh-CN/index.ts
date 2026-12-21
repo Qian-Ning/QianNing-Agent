@@ -3988,6 +3988,7 @@ sklm: {
     "shortcutHistory": "撤销 / 重做",
     "shortcutGenerate": "生成选中节点",
     "shortcutDelete": "删除选中节点",
+    "shortcutNudge": "微移选中节点 1 px / 10 px",
     "shortcutEscape": "清空选择",
     "shortcutMarquee": "框选追加 / 替换选择",
     "shortcutZoomPan": "滚轮缩放；拖动空白处平移画布",

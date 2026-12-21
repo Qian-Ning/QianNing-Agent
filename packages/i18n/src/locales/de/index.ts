@@ -3993,6 +3993,7 @@ sklm: {
     "shortcutHistory": "Rückgängig / Wiederholen",
     "shortcutGenerate": "Ausgewählten Knoten generieren",
     "shortcutDelete": "Ausgewählte Knoten löschen",
+    "shortcutNudge": "Ausgewählte Knoten um 1 px / 10 px verschieben",
     "shortcutEscape": "Auswahl aufheben",
     "shortcutMarquee": "Auswahl per Rahmen hinzufügen / ersetzen",
     "shortcutZoomPan": "Mit Rad zoomen; leeres Board ziehen zum Verschieben",

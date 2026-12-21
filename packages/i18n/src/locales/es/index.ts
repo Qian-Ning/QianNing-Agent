@@ -3993,6 +3993,7 @@ sklm: {
     "shortcutHistory": "Deshacer / rehacer",
     "shortcutGenerate": "Generar nodo seleccionado",
     "shortcutDelete": "Eliminar nodos seleccionados",
+    "shortcutNudge": "Desplazar nodos seleccionados 1 px / 10 px",
     "shortcutEscape": "Borrar selección",
     "shortcutMarquee": "Añadir / reemplazar selección con marco",
     "shortcutZoomPan": "Zoom con rueda; arrastrar tablero vacío para desplazar",

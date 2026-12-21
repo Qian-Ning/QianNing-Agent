@@ -15,11 +15,19 @@ type ShortcutContext = {
   paste: () => void;
   duplicate: (ids: string | string[]) => void;
   remove: (ids: string | string[]) => void;
+  nudge: (dx: number, dy: number) => void;
+};
+
+const ARROW_DIRECTIONS: Readonly<Record<string, readonly [number, number]>> = {
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
 };
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
-  return target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable;
+  return target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable;
 }
 
 function handleHistory(
@@ -98,6 +106,13 @@ function handleNodeKey(
   if ((event.key === "Delete" || event.key === "Backspace") && !typing && context.selectedIds.length) {
     event.preventDefault();
     context.remove(context.selectedIds);
+    return true;
+  }
+  const direction = ARROW_DIRECTIONS[event.key];
+  if (direction && !typing && !mod && !event.altKey && context.selectedIds.length) {
+    event.preventDefault();
+    const step = event.shiftKey ? 10 : 1;
+    context.nudge(direction[0] * step, direction[1] * step);
     return true;
   }
   return false;

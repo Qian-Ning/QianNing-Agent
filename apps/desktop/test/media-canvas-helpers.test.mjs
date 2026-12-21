@@ -130,6 +130,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       createGroupOps,
       deriveDraftFromImage,
       groupMemberIds,
+      nudgeNodeOps,
       removeGroupOps,
       selectedGroupIds,
       textPromptOps,
@@ -192,6 +193,10 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.deepEqual(selectedGroupIds(groupedDoc.nodes, [source.id]), ["group-1"]);
     assert.deepEqual(groupMemberIds(groupedDoc.nodes, "group-1"), [source.id, "note-2"]);
     assert.deepEqual(groupMemberIds(groupedDoc.nodes, "missing"), []);
+    assert.deepEqual(nudgeNodeOps([source, note], [source.id], 5, -2), [
+      { type: "move_node", id: source.id, x: source.x + 5, y: source.y - 2 },
+    ]);
+
     const createOps = createGroupOps(groupedDoc, [source.id, "note-2"], "New group");
     assert.equal(createOps.length, 1);
     assert.equal(createOps[0].type, "create_group");

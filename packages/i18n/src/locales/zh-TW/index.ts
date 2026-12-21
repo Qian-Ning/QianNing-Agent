@@ -3986,6 +3986,7 @@ sklm: {
     "shortcutHistory": "復原 / 重做",
     "shortcutGenerate": "產生選取節點",
     "shortcutDelete": "刪除選取節點",
+    "shortcutNudge": "微移選取節點 1 px / 10 px",
     "shortcutEscape": "清除選取",
     "shortcutMarquee": "框選追加 / 取代選取",
     "shortcutZoomPan": "滾輪縮放；拖曳空白處平移畫布",

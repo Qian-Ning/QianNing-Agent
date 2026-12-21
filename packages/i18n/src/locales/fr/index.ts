@@ -3993,6 +3993,7 @@ sklm: {
     "shortcutHistory": "Annuler / rétablir",
     "shortcutGenerate": "Générer le nœud sélectionné",
     "shortcutDelete": "Supprimer les nœuds sélectionnés",
+    "shortcutNudge": "Décaler les nœuds sélectionnés de 1 px / 10 px",
     "shortcutEscape": "Effacer la sélection",
     "shortcutMarquee": "Ajouter / remplacer la sélection par cadre",
     "shortcutZoomPan": "Molette pour zoomer ; glisser le tableau vide pour déplacer",

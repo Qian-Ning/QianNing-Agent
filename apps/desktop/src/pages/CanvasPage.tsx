@@ -11,7 +11,7 @@ import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
 import { CanvasQueueBar } from "../features/canvas/CanvasQueueBar";
 import { CanvasShortcutsHelp } from "../features/canvas/CanvasShortcutsHelp";
 import { canvasModelOptions } from "../features/canvas/canvas-generation";
-import { addNodeSelection, createGroupOps, fitViewportForSelection, moveNodeOps, removeGroupOps, textPromptOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
+import { addNodeSelection, createGroupOps, fitViewportForSelection, moveNodeOps, nudgeNodeOps, removeGroupOps, textPromptOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
 import { autoLayoutOps } from "../features/canvas/canvas-layout";
 import { useCanvasGeneration } from "../features/canvas/useCanvasGeneration";
 import { useCanvasGenerate } from "../features/canvas/useCanvasGenerate";
@@ -32,8 +32,7 @@ export function CanvasPage() {
   const [titleDraft, setTitleDraft] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const selectedNodeId = selectedIds[selectedIds.length - 1] ?? null;
-  const [previewNodeId, setPreviewNodeId] = useState<string | null>(null);
-  const [boardSize, setBoardSize] = useState({ width: 1200, height: 800 });
+  const [previewNodeId, setPreviewNodeId] = useState<string | null>(null); const [boardSize, setBoardSize] = useState({ width: 1200, height: 800 });
   const document = workspace.document;
   const actions = useCanvasNodeActions({
     document,
@@ -127,6 +126,7 @@ export function CanvasPage() {
     paste: actions.paste,
     duplicate: actions.duplicate,
     remove: actions.remove,
+    nudge: (dx, dy) => { if (document) workspace.applyOps(nudgeNodeOps(document.nodes, selectedIds, dx, dy)); },
     fit,
   });
 

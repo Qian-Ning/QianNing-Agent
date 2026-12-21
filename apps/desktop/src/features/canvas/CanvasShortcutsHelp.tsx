@@ -12,6 +12,7 @@ const ROWS = [
   { keys: "Ctrl/Cmd + C / V / D", label: "shortcutClipboard" },
   { keys: "Ctrl/Cmd + Z / Shift + Z", label: "shortcutHistory" },
   { keys: "Ctrl/Cmd + Enter", label: "shortcutGenerate" },
+  { keys: "Arrow keys / Shift + Arrow keys", label: "shortcutNudge" },
   { keys: "Delete / Backspace", label: "shortcutDelete" },
   { keys: "Escape", label: "shortcutEscape" },
   { keys: "Shift / Alt + drag", label: "shortcutMarquee" },
