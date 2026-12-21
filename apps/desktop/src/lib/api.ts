@@ -28,6 +28,9 @@ import type {
   MediaCanvasListResult,
   MediaCanvasGetResult,
   MediaCanvasCreateResult,
+  MediaCanvasExportRequest,
+  MediaCanvasFileResult,
+  MediaCanvasImportResult,
   MediaCanvasSaveInput,
   MediaCanvasSaveResult,
   MediaCanvasRenameInput,
@@ -1418,6 +1421,9 @@ export const api = {
     invoke<MediaCanvasCreateResult>(IPC.invoke.mediaCanvasRename, req),
   deleteMediaCanvas: (id: string) =>
     invoke<MediaCanvasDeleteResult>(IPC.invoke.mediaCanvasDelete, { id }),
+  exportMediaCanvas: (req: MediaCanvasExportRequest) =>
+    invoke<MediaCanvasFileResult>(IPC.invoke.mediaCanvasExport, req),
+  importMediaCanvas: () => invoke<MediaCanvasImportResult>(IPC.invoke.mediaCanvasImport, {}),
   onWorkbenchProgress: (listener: (progress: MediaWorkbenchProgressEvent) => void) =>
     window.piDesktop?.on(IPC.event.workbenchProgress, (payload) =>
       listener(payload as MediaWorkbenchProgressEvent),

@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "importJson": "Importer JSON",
+    "exportJson": "Exporter JSON",
     "exportSelected": "Exporter la sélection",
     "copyParams": "Copier les réglages",
     "pasteParams": "Coller les réglages",

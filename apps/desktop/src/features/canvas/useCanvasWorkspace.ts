@@ -12,6 +12,7 @@ import type { MediaLibraryEntry } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
 import { draftNodeAt, edgeRoleFor, nodeFromLibrary, nodeSizeFor, placementPoint, recoverInterruptedNodes, screenToWorld } from "./canvas-helpers";
 import { duplicateCanvasProject } from "./canvas-project-actions";
+import { useCanvasFileTransfer } from "./useCanvasFileTransfer";
 import { useCanvasHistory } from "./useCanvasHistory";
 
 type BoardSize = { width: number; height: number };
@@ -84,17 +85,9 @@ export function useCanvasWorkspace() {
   const generationRef = useRef(0);
   const flushRef = useRef<() => Promise<void>>(async () => {});
 
-  const setDocument = useCallback((next: MediaCanvasDocument | null) => {
-    documentRef.current = next;
-    setDocumentState(next);
-  }, []);
+  const setDocument = useCallback((next: MediaCanvasDocument | null) => { documentRef.current = next; setDocumentState(next); }, []);
 
-  const clearSaveTimer = useCallback(() => {
-    if (saveTimer.current !== null) {
-      window.clearTimeout(saveTimer.current);
-      saveTimer.current = null;
-    }
-  }, []);
+  const clearSaveTimer = useCallback(() => { if (saveTimer.current !== null) { window.clearTimeout(saveTimer.current); saveTimer.current = null; } }, []);
 
   const flush = useCallback(async () => {
     if (savingRef.current) return;
@@ -141,6 +134,7 @@ export function useCanvasWorkspace() {
   }, [setDocument]);
 
   flushRef.current = flush;
+  const { exportCanvas, importCanvas } = useCanvasFileTransfer({ documentRef, flush: flushRef, clearSaveTimer, generationRef, changesRef, savedChangesRef, setConflict, setError, setDocument, setCanvases });
 
   const refreshLibrary = useCanvasBootstrap({ setCanvases, setLibrary, setError, setLoading, clearSaveTimer });
   const schedule = useCallback(() => {
@@ -355,6 +349,8 @@ export function useCanvasWorkspace() {
     connectNodes,
     createCanvas,
     duplicateCanvas,
+    exportCanvas,
+    importCanvas,
     openCanvas,
     closeCanvas,
     deleteCanvas,

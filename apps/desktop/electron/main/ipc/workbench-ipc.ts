@@ -101,7 +101,7 @@ export function registerWorkbenchIpc({
     emit: (event) => getMainWindow()?.webContents.send(IPC.event.workbenchProgress, event),
   });
   const { handle } = registrar;
-  registerMediaCanvasIpc({ registrar, getHost });
+  registerMediaCanvasIpc({ registrar, getHost, getMainWindow });
 
   // Attach the renderer-facing URL to every payload that names a library file,
   // plus the URL of the derived small copy a history row leads with when one lies

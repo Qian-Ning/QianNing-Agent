@@ -45,6 +45,11 @@
   line-height: var(--leading-normal);
 }
 
+.canvas-projects-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .canvas-create-row {
   display: flex;
   gap: 8px;
