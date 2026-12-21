@@ -643,6 +643,34 @@
   line-height: var(--leading-body);
 }
 
+.canvas-node-resize {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  opacity: 0.55;
+  touch-action: none;
+}
+
+.canvas-node-resize::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--ds-text-secondary);
+  border-bottom: 2px solid var(--ds-text-secondary);
+  border-radius: 0 0 var(--radius-sm) 0;
+}
+
+.canvas-node:hover .canvas-node-resize,
+.canvas-node.is-selected .canvas-node-resize {
+  opacity: 1;
+}
+
 .canvas-port {
   position: absolute;
   top: 50%;

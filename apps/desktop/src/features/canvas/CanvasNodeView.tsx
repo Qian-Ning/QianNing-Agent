@@ -1,7 +1,8 @@
-import { useState, type MouseEvent, type PointerEvent } from "react";
+import { useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { MediaCanvasNode } from "@pi-desktop/shared";
 import { CanvasMediaPreview } from "./CanvasMediaPreview";
+import { clampCanvasNodeSize } from "./canvas-helpers";
 
 /** One node card on the board; gestures and selection stay with the board. */
 export function CanvasNodeView({
@@ -10,10 +11,12 @@ export function CanvasNodeView({
   selected,
   queued,
   connectFrom,
+  viewportScale,
   onPointerDown,
   onSelect,
   onPreview,
   onPromptChange,
+  onResize,
   onContextMenu,
   onConnectInput,
   onToggleOutput,
@@ -23,25 +26,64 @@ export function CanvasNodeView({
   selected: boolean;
   queued: boolean;
   connectFrom: string | null;
+  viewportScale: number;
   onPointerDown: (event: PointerEvent<HTMLDivElement>) => void;
   onSelect: (additive: boolean) => void;
   onPreview: () => void;
   onPromptChange: (value: string) => void;
+  onResize: (width: number, height: number) => void;
   onContextMenu: (event: MouseEvent<HTMLDivElement>) => void;
   onConnectInput: () => void;
   onToggleOutput: () => void;
 }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
+  const [resize, setResize] = useState<{ width: number; height: number } | null>(null);
+  const resizeStart = useRef<{ pointerId: number; clientX: number; clientY: number; width: number; height: number } | null>(null);
+  const resizeRef = useRef<{ width: number; height: number } | null>(null);
   const showQueued = queued && node.status !== "running";
+  const size = resize ?? { width: node.width, height: node.height };
+  const startResize = (event: PointerEvent<HTMLSpanElement>) => {
+    event.stopPropagation();
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    resizeStart.current = { pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY, width: node.width, height: node.height };
+    resizeRef.current = null;
+  };
+  const moveResize = (event: PointerEvent<HTMLSpanElement>) => {
+    const start = resizeStart.current;
+    if (!start) return;
+    event.stopPropagation();
+    const k = viewportScale || 1;
+    const next = clampCanvasNodeSize(
+      start.width + (event.clientX - start.clientX) / k,
+      start.height + (event.clientY - start.clientY) / k,
+    );
+    resizeRef.current = next;
+    setResize(next);
+  };
+  const finishResize = (event: PointerEvent<HTMLSpanElement>) => {
+    const start = resizeStart.current;
+    resizeStart.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const next = resizeRef.current;
+    resizeRef.current = null;
+    setResize(null);
+    if (start && next && (next.width !== start.width || next.height !== start.height)) {
+      onResize(next.width, next.height);
+    }
+  };
   return (
     <div
       className={`canvas-node ${selected ? "is-selected" : ""} canvas-node-${node.type}`}
       style={{
         left: position.x,
         top: position.y,
-        width: node.width,
-        height: node.height,
+        width: size.width,
+        height: size.height,
       }}
       onPointerDown={onPointerDown}
       onClick={(event) => {
@@ -139,6 +181,16 @@ export function CanvasNodeView({
       />
         </>
       )}
+      <span
+        className="canvas-node-resize"
+        aria-hidden="true"
+        onPointerDown={startResize}
+        onPointerMove={moveResize}
+        onPointerUp={finishResize}
+        onPointerCancel={finishResize}
+        onDoubleClick={(event) => event.stopPropagation()}
+        onClick={(event) => event.stopPropagation()}
+      />
     </div>
   );
 }

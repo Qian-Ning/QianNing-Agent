@@ -246,6 +246,7 @@ export function CanvasPage() {
             onRevealPrimary={(id) => void actions.revealPrimary(id)}
             onPreviewNode={setPreviewNodeId}
             onPromptChange={(id, value) => workspace.applyOps([{ type: "update_node", id, patch: { prompt: value } }], false)}
+            onResizeNode={(id, width, height) => workspace.applyOps([{ type: "resize_node", id, width, height }])}
             onCreateTextNode={(point) => { const nodeId = workspace.addDraftNode("text", boardSize, point); if (nodeId) setSelectedIds([nodeId]); }}
             onDropLibrary={(entryId, point) => {
               const entry = workspace.library.find((item) => item.id === entryId);
