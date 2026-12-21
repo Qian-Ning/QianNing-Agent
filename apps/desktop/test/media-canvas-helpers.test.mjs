@@ -124,6 +124,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       cloneCanvasEdges,
       cloneCanvasNode,
       cloneCanvasParams,
+      clampCanvasNodeSize,
       deriveDraftFromImage,
       draftNode,
       draftNodeAt,
@@ -171,6 +172,9 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.equal(duplicated.nodes.length, 1);
     assert.notEqual(duplicated.nodes[0], source);
     assert.equal(duplicated.nodes[0].id, source.id);
+
+    assert.deepEqual(clampCanvasNodeSize(10, 99999), { width: 160, height: 1600 });
+    assert.deepEqual(clampCanvasNodeSize(480.4, 320.6), { width: 480, height: 321 });
 
     const paramsSource = { count: 2, durationSeconds: 5, frameFields: { first: "image", last: "tail" } };
     const paramsCopy = cloneCanvasParams(paramsSource);

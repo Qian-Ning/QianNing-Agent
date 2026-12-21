@@ -35,6 +35,7 @@ type Props = {
   onRevealPrimary: (id: string) => void;
   onPreviewNode: (id: string) => void;
   onPromptChange: (id: string, value: string) => void;
+  onResizeNode: (id: string, width: number, height: number) => void;
   onCreateTextNode: (point: { x: number; y: number }) => void;
   onDropLibrary: (entryId: string, point: { x: number; y: number }) => void;
   onBoardSize: (size: { width: number; height: number }) => void;
@@ -95,7 +96,7 @@ export function CanvasBoard({
   onAlignNodes, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
   onSavePrimary,
   onRevealPrimary,
-  onPreviewNode, onPromptChange, onCreateTextNode, onDropLibrary,
+  onPreviewNode, onPromptChange, onResizeNode, onCreateTextNode, onDropLibrary,
   onBoardSize,
 }: Props) {
   const { t } = useTranslation();
@@ -305,7 +306,7 @@ export function CanvasBoard({
             node={node}
             position={positions.get(node.id) ?? node}
             selected={selectedNodeIds.includes(node.id)} queued={queuedNodeIds.includes(node.id)}
-            connectFrom={connectFrom}
+            connectFrom={connectFrom} viewportScale={document.viewport.k}
             onPointerDown={(event) => startNodeDrag(event, node)}
             onSelect={(additive) => {
               if (additive) onSelectNode(node.id, true);
@@ -313,6 +314,7 @@ export function CanvasBoard({
             }}
             onPreview={() => onPreviewNode(node.id)}
             onPromptChange={(value) => onPromptChange(node.id, value)}
+            onResize={(width, height) => onResizeNode(node.id, width, height)}
             onContextMenu={(event) => {
               event.preventDefault();
               event.stopPropagation();

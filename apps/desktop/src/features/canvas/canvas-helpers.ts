@@ -573,3 +573,17 @@ export function hasExportableOutput(
 ): boolean {
   return nodes.some((node) => ids.includes(node.id) && Boolean(primaryOutputOf(node)?.path));
 }
+
+export const MIN_CANVAS_NODE_WIDTH = 160;
+export const MIN_CANVAS_NODE_HEIGHT = 120;
+export const MAX_CANVAS_NODE_WIDTH = 1600;
+export const MAX_CANVAS_NODE_HEIGHT = 1600;
+
+export function clampCanvasNodeSize(width: number, height: number): { width: number; height: number } {
+  const clamp = (value: number, min: number, max: number) =>
+    Math.round(Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min);
+  return {
+    width: clamp(width, MIN_CANVAS_NODE_WIDTH, MAX_CANVAS_NODE_WIDTH),
+    height: clamp(height, MIN_CANVAS_NODE_HEIGHT, MAX_CANVAS_NODE_HEIGHT),
+  };
+}
