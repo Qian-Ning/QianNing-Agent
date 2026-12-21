@@ -46,7 +46,7 @@ type NodeMove = { id: string; x: number; y: number };
 type Marquee = { x: number; y: number; width: number; height: number };
 type Gesture =
   | { kind: "pan"; startX: number; startY: number; vx: number; vy: number }
-  | { kind: "marquee"; startX: number; startY: number; originX: number; originY: number }
+  | { kind: "marquee"; startX: number; startY: number; originX: number; originY: number; additive: boolean }
   | {
       kind: "node";
       startX: number;
@@ -168,7 +168,7 @@ export function CanvasBoard({
           { x: gesture.originX, y: gesture.originY },
           point,
         );
-        onSelectNodes(nodesInRect(document.nodes, area), true);
+        onSelectNodes(nodesInRect(document.nodes, area), gesture.additive);
       }
       setMarquee(null);
     }
@@ -213,7 +213,7 @@ export function CanvasBoard({
     if (edgeMenu) setEdgeMenu(null);
     if (event.button !== 0) return;
     if (event.target instanceof Element && event.target.closest(".canvas-node")) return;
-    if (event.shiftKey) {
+    if (event.shiftKey || event.altKey) {
       const rect = rootRef.current?.getBoundingClientRect();
       if (!rect) return;
       const world = screenToWorld(
@@ -226,6 +226,7 @@ export function CanvasBoard({
         startY: event.clientY,
         originX: world.x,
         originY: world.y,
+        additive: !event.altKey,
       };
       rootRef.current?.setPointerCapture(event.pointerId);
       return;
