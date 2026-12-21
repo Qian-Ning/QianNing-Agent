@@ -127,7 +127,10 @@ test("canvas nodes become the same workbench request as the generation page", as
       autoGrowTextHeight,
       canvasNodeKeyAction,
       clampCanvasNodeSize,
+      createGroupOps,
       deriveDraftFromImage,
+      removeGroupOps,
+      selectedGroupIds,
       textPromptOps,
       succeededOutputPaths,
       draftNode,
@@ -176,6 +179,23 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.equal(duplicated.nodes.length, 1);
     assert.notEqual(duplicated.nodes[0], source);
     assert.equal(duplicated.nodes[0].id, source.id);
+
+    const groupedDoc = {
+      ...document,
+      nodes: [
+        { ...source, groupId: "group-1" },
+        { ...note, id: "note-2", groupId: "group-1" },
+      ],
+      groups: [{ id: "group-1", title: "Group 1" }],
+    };
+    assert.deepEqual(selectedGroupIds(groupedDoc.nodes, [source.id]), ["group-1"]);
+    const createOps = createGroupOps(groupedDoc, [source.id, "note-2"], "New group");
+    assert.equal(createOps.length, 1);
+    assert.equal(createOps[0].type, "create_group");
+    assert.deepEqual(removeGroupOps(groupedDoc, [source.id]).map((op) => op.type), ["remove_group"]);
+    const dupWithGroup = duplicateCanvasDocument(groupedDoc, dupTarget);
+    assert.deepEqual(dupWithGroup.groups, [{ id: "group-1", title: "Group 1" }]);
+    assert.notEqual(dupWithGroup.groups?.[0], groupedDoc.groups[0]);
 
     assert.deepEqual(
       succeededOutputPaths({

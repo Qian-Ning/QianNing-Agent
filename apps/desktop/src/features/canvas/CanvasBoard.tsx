@@ -7,10 +7,11 @@ import type {
   MediaCanvasNode,
   MediaCanvasViewport,
 } from "@pi-desktop/shared";
-import { type CanvasAlignMode, type CanvasGuide, edgeRolesFor, hasExportableOutput, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, snapDragMoves, textDropTarget } from "./canvas-helpers";
+import { type CanvasAlignMode, type CanvasGuide, edgeRolesFor, hasExportableOutput, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, selectedGroupIds, snapDragMoves, textDropTarget } from "./canvas-helpers";
 import { CanvasContextMenu } from "./CanvasContextMenu";
 import { CanvasEdgeMenu } from "./CanvasEdgeMenu";
 import { CanvasEdges } from "./CanvasEdges";
+import { CanvasGroups } from "./CanvasGroups";
 import { CanvasGuides } from "./CanvasGuides";
 import { CanvasNodeView } from "./CanvasNodeView";
 
@@ -27,6 +28,8 @@ type Props = {
   onDeleteNode: (ids: string | string[]) => void;
   onAlignNodes: (ids: string[], mode: CanvasAlignMode) => void;
   onAutoLayout: () => void;
+  onCreateGroup: (ids: string[]) => void;
+  onUngroup: (ids: string[]) => void;
   onFocusNodes: (ids: string[]) => void;
   onGenerateQueue: (ids: string[], stopOnError?: boolean, retryCount?: number) => void;
   onSetEdgeRole: (edgeId: string, role: MediaCanvasEdgeRole) => void; onRemoveEdge: (edgeId: string) => void; canPasteParams: boolean; onCopyParams: (nodeId: string) => void; onPasteParams: (ids: string[]) => void;
@@ -94,7 +97,7 @@ export function CanvasBoard({
   onDuplicateNode,
   onCopyNode,
   onDeleteNode,
-  onAlignNodes, onAutoLayout, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
+  onAlignNodes, onAutoLayout, onCreateGroup, onUngroup, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
   onSavePrimary,
   onRevealPrimary,
   onPreviewNode, onPromptChange, onResizeNode, onCreateTextNode, onDropLibrary,
@@ -300,6 +303,7 @@ export function CanvasBoard({
           transform: `translate(${document.viewport.x}px, ${document.viewport.y}px) scale(${document.viewport.k})`,
         }}
       >
+        <CanvasGroups document={document} positions={positions} />
         <CanvasEdges document={document} positions={positions} onOpenMenu={openEdgeMenu} />
 
         {document.nodes.map((node) => (
@@ -365,7 +369,7 @@ export function CanvasBoard({
           onReveal={() => onRevealPrimary(menu.nodeId)}
           onDelete={() => onDeleteNode(menu.ids)}
           onAlign={(mode) => onAlignNodes(menu.ids, mode)}
-          onAutoLayout={onAutoLayout}
+          onAutoLayout={onAutoLayout} canGroup={menu.ids.length >= 2} canUngroup={selectedGroupIds(document.nodes, menu.ids).length > 0} onCreateGroup={() => onCreateGroup(menu.ids)} onUngroup={() => onUngroup(menu.ids)}
           onClose={() => setMenu(null)}
         />
       ) : null}

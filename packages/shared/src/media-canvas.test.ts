@@ -185,6 +185,32 @@ describe("media canvas document", () => {
     ).toBe(false);
   });
 
+
+  it("groups nodes into a titled frame and dissolves the group", () => {
+    const base = applyMediaCanvasOps(doc(), [
+      { type: "add_node", node: node("a") },
+      { type: "add_node", node: node("b") },
+    ]);
+    const grouped = applyMediaCanvasOps(base, [
+      { type: "create_group", group: { id: "group-1", title: "  Flow  " }, nodeIds: ["a", "b"] },
+    ]);
+    expect(grouped.groups).toEqual([{ id: "group-1", title: "Flow" }]);
+    expect(grouped.nodes.every((entry) => entry.groupId === "group-1")).toBe(true);
+    expect(isMediaCanvasDocument(grouped)).toBe(true);
+    const dissolved = applyMediaCanvasOps(grouped, [{ type: "remove_group", id: "group-1" }]);
+    expect(dissolved.groups).toEqual([]);
+    expect(dissolved.nodes.every((entry) => entry.groupId === undefined)).toBe(true);
+    expect(() =>
+      applyMediaCanvasOps(base, [
+        { type: "create_group", group: { id: "", title: "Bad" }, nodeIds: ["a"] },
+      ]),
+    ).toThrow("MEDIA_CANVAS_GROUP_INVALID");
+    const legacy = { ...base } as Record<string, unknown>;
+    delete legacy.groups;
+    expect(isMediaCanvasDocument(legacy)).toBe(true);
+    expect(isMediaCanvasDocument({ ...grouped, groups: [] })).toBe(false);
+  });
+
   it("rejects a hand-edited document with an invalid edge", () => {
     const canvas = applyMediaCanvasOps(doc(), [
       { type: "add_node", node: node("a") },
