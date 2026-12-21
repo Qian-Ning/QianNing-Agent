@@ -14,6 +14,8 @@ import type {
   RedactionClearResult,
   RedactionTableStatus,
 
+  MediaWorkbenchBatchFileRequest,
+  MediaWorkbenchBatchFileResult,
   MediaWorkbenchFileRequest,
   MediaWorkbenchThumbnailRequest,
   MediaLibraryResult,
@@ -1387,6 +1389,8 @@ export const api = {
   /** Save a finished render where the user asks, or reveal it in the file browser. */
   workbenchSaveAs: (req: MediaWorkbenchFileRequest) =>
     invoke<MediaWorkbenchFileResult>(IPC.invoke.workbenchSaveAs, req),
+  workbenchExportMany: (req: MediaWorkbenchBatchFileRequest) =>
+    invoke<MediaWorkbenchBatchFileResult>(IPC.invoke.workbenchExportMany, req),
   workbenchReveal: (req: MediaWorkbenchFileRequest) =>
     invoke<MediaWorkbenchFileResult>(IPC.invoke.workbenchReveal, req),
   /** Keep a poster frame the renderer took from a finished clip. */

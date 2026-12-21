@@ -91,6 +91,8 @@ export const IPC = {
     workbenchCancel: "pi-desktop/workbench/cancel",
     /** Save a finished render to a location the user picks. */
     workbenchSaveAs: "pi-desktop/workbench/saveAs",
+    /** Copy several finished renders into one directory the user picks. */
+    workbenchExportMany: "pi-desktop/workbench/exportMany",
     /** Reveal a finished render in the OS file browser. */
     workbenchReveal: "pi-desktop/workbench/reveal",
     /** What the app has rendered before, so history survives a restart. */
