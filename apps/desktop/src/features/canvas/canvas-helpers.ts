@@ -545,7 +545,7 @@ export function duplicateCanvasDocument(
     edges: source.edges.map((edge) => ({ ...edge })),
   };
 }
-export type CanvasProjectSort = "updated" | "title";
+export type CanvasProjectSort = "updated" | "created" | "nodes" | "title";
 
 export function filterCanvasProjects(
   canvases: readonly MediaCanvasSummary[],
@@ -555,11 +555,14 @@ export function filterCanvasProjects(
   const needle = query.trim().toLocaleLowerCase();
   return [...canvases]
     .filter((canvas) => !needle || canvas.title.toLocaleLowerCase().includes(needle))
-    .sort((a, b) =>
-      sort === "title"
-        ? a.title.localeCompare(b.title)
-        : b.updatedAt.localeCompare(a.updatedAt),
-    );
+    .sort((a, b) => {
+      if (sort === "title") return a.title.localeCompare(b.title);
+      if (sort === "created") {
+        return b.createdAt.localeCompare(a.createdAt) || b.updatedAt.localeCompare(a.updatedAt);
+      }
+      if (sort === "nodes") return b.nodeCount - a.nodeCount || b.updatedAt.localeCompare(a.updatedAt);
+      return b.updatedAt.localeCompare(a.updatedAt);
+    });
 }
 export function cloneCanvasParams(params: MediaCanvasParams): MediaCanvasParams {
   return {

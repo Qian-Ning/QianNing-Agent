@@ -3965,6 +3965,8 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "sortCreated": "最近创建",
+    "sortNodes": "节点最多",
     "outputPath": "输出路径",
     "copyPath": "复制路径",
     "pathCopied": "已复制路径",

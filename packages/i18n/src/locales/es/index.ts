@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "sortCreated": "Creados recientemente",
+    "sortNodes": "Más nodos",
     "outputPath": "Ruta de salida",
     "copyPath": "Copiar ruta",
     "pathCopied": "Ruta copiada",

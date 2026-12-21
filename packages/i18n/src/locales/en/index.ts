@@ -4016,6 +4016,8 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "dismiss": "Dismiss",
     "connectInput": "Input port",
     "connectOutput": "Output port",
+    "sortCreated": "Recently created",
+    "sortNodes": "Most nodes",
     "outputPath": "Output path",
     "copyPath": "Copy path",
     "pathCopied": "Path copied",

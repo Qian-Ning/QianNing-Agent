@@ -330,10 +330,12 @@ test("canvas nodes become the same workbench request as the generation page", as
     );
 
     const projects = [
-      { id: "p1", title: "Zeta", nodeCount: 0, createdAt: "2026-01-01", updatedAt: "2026-01-01", revision: 1 },
-      { id: "p2", title: "alpha", nodeCount: 0, createdAt: "2026-02-01", updatedAt: "2026-02-01", revision: 1 },
+      { id: "p1", title: "Zeta", nodeCount: 5, createdAt: "2026-03-01", updatedAt: "2026-01-15", revision: 1 },
+      { id: "p2", title: "alpha", nodeCount: 2, createdAt: "2026-02-01", updatedAt: "2026-02-01", revision: 1 },
     ];
     assert.deepEqual(filterCanvasProjects(projects, "", "updated").map((item) => item.id), ["p2", "p1"]);
+    assert.deepEqual(filterCanvasProjects(projects, "", "created").map((item) => item.id), ["p1", "p2"]);
+    assert.deepEqual(filterCanvasProjects(projects, "", "nodes").map((item) => item.id), ["p1", "p2"]);
     assert.deepEqual(filterCanvasProjects(projects, "ALP", "title").map((item) => item.id), ["p2"]);
     assert.deepEqual(filterCanvasProjects(projects, "missing", "updated"), []);
 

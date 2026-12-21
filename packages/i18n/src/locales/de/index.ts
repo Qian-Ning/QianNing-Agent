@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "sortCreated": "Zuletzt erstellt",
+    "sortNodes": "Meiste Knoten",
     "outputPath": "Ausgabepfad",
     "copyPath": "Pfad kopieren",
     "pathCopied": "Pfad kopiert",

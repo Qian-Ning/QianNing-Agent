@@ -4000,6 +4000,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "sortCreated": "Yeni oluşturulan",
+    "sortNodes": "En çok düğüm",
     "outputPath": "Çıktı yolu",
     "copyPath": "Yolu kopyala",
     "pathCopied": "Yol kopyalandı",
