@@ -1090,6 +1090,40 @@
   box-shadow: var(--ds-shadow-dialog);
 }
 
+.canvas-shortcuts-dialog {
+  width: min(560px, 100%);
+  overflow: auto;
+}
+
+.canvas-shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.canvas-shortcuts-list li {
+  display: grid;
+  grid-template-columns: minmax(130px, 210px) 1fr;
+  gap: 12px;
+  align-items: center;
+  color: var(--ds-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.canvas-shortcuts-list kbd {
+  justify-self: start;
+  padding: 3px 7px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--ds-bg-inset);
+  color: var(--ds-text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
 .canvas-preview-head {
   display: flex;
   align-items: center;
