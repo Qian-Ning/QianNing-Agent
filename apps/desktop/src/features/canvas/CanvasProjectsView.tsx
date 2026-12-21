@@ -91,6 +91,8 @@ export function CanvasProjectsView({
             onChange={(event) => setSort(event.target.value as CanvasProjectSort)}
           >
             <option value="updated">{t("canvas.sortUpdated")}</option>
+            <option value="created">{t("canvas.sortCreated")}</option>
+            <option value="nodes">{t("canvas.sortNodes")}</option>
             <option value="title">{t("canvas.sortTitle")}</option>
           </Select>
         </div>

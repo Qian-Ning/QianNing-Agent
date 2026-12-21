@@ -3933,6 +3933,8 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "sortCreated": "Criados recentemente",
+    "sortNodes": "Mais nós",
     "outputPath": "Caminho de saída",
     "copyPath": "Copiar caminho",
     "pathCopied": "Caminho copiado",

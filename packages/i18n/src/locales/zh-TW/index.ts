@@ -3963,6 +3963,8 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "sortCreated": "最近建立",
+    "sortNodes": "節點最多",
     "outputPath": "輸出路徑",
     "copyPath": "複製路徑",
     "pathCopied": "已複製路徑",
