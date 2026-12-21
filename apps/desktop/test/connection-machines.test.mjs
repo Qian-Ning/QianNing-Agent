@@ -17,6 +17,7 @@ import {
   hostLinkTone,
   installAuthOf,
   installRequestFor,
+  passwordAuthUnsupported,
   machineRows,
   removalPlan,
 } from "../src/lib/connection-machines.ts";
@@ -228,6 +229,9 @@ test("the install request is the target's own address", () => {
     target: { kind: "ssh", host: "box.example", port: 22 },
   });
   assert.equal(installAuthOf(password), "password");
+  assert.equal(passwordAuthUnsupported("win32"), true);
+  assert.equal(passwordAuthUnsupported("darwin"), false);
+  assert.equal(passwordAuthUnsupported(undefined), false);
   assert.equal("password" in installRequestFor(password), false, "nothing typed, nothing sent");
   assert.equal(installRequestFor(password, "  s3cret  ").password, "s3cret");
 

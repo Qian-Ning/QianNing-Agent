@@ -3857,6 +3857,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     hostInstallAgentHint: "Sistem ssh ajanını ve ~/.ssh/config dosyasını kullanır.",
     hostSshPassword: "SSH parolası",
     hostSshPasswordHint: "Hedefin parolası yalnızca ssh için saklanır, hedef kaydında tutulmaz. Kurmak için burada bir kez girin.",
+    hostPasswordUnsupportedWindows: "Windows OpenSSH masaüstü uygulamasından parola ile kimlik doğrulayamaz. Bu bağlantıyı düzenleyip SSH anahtarı veya ssh-agent kullanın ve Host'u yeniden yükleyin.",
     showPassword: "Parolayı göster",
     hidePassword: "Parolayı gizle",
     hostRemove: "Host'u kaldır",

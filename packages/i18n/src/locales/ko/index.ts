@@ -3867,6 +3867,7 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     hostInstallAgentHint: "시스템 ssh 에이전트와 ~/.ssh/config를 사용합니다.",
     hostSshPassword: "SSH 비밀번호",
     hostSshPasswordHint: "대상의 비밀번호는 대상 레코드가 아니라 ssh용으로만 보관됩니다. 설치하려면 여기에 한 번 입력하세요.",
+    hostPasswordUnsupportedWindows: "Windows용 OpenSSH는 데스크톱 앱에서 비밀번호 인증을 지원하지 않습니다. 이 연결을 편집해 SSH 키 또는 ssh-agent를 사용한 뒤 Host를 다시 설치하세요.",
     showPassword: "비밀번호 표시",
     hidePassword: "비밀번호 숨기기",
     hostRemove: "호스트 제거",

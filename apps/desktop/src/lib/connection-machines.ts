@@ -176,6 +176,11 @@ export function installAuthOf(
   return profile.credentialConfigured ? "password" : "agent";
 }
 
+/** Windows OpenSSH cannot run the askpass helper, so password mode is refused. */
+export function passwordAuthUnsupported(platform: string | undefined): boolean {
+  return platform === "win32";
+}
+
 /**
  * The bootstrap request for a target's runtime.
  *
