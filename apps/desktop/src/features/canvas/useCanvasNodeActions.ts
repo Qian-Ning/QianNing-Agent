@@ -1,7 +1,7 @@
 import { type Dispatch, type SetStateAction, useCallback, useRef, useState } from "react";
 import type { MediaCanvasDocument, MediaCanvasEdge, MediaCanvasEdgeRole, MediaCanvasNode, MediaCanvasOp, MediaCanvasParams } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
-import { type CanvasAlignMode, alignNodeOps, cloneCanvasEdges, cloneCanvasNode, cloneCanvasParams, deriveDraftFromImage, primaryOutputOf } from "./canvas-helpers";
+import { type CanvasAlignMode, alignNodeOps, cloneCanvasEdges, cloneCanvasNode, cloneCanvasParams, deriveDraftFromImage, primaryOutputOf, succeededOutputPaths } from "./canvas-helpers";
 
 /** Copy/duplicate/delete and the output file actions for a canvas node. */
 export function useCanvasNodeActions({
@@ -224,10 +224,11 @@ export function useCanvasNodeActions({
       const items: { sessionId: string; path: string }[] = [];
       for (const node of document?.nodes ?? []) {
         if (!ids.includes(node.id)) continue;
-        const path = primaryOutputOf(node)?.path;
-        if (!path || seen.has(path)) continue;
-        seen.add(path);
-        items.push({ sessionId: activeSessionId, path });
+        for (const path of succeededOutputPaths(node)) {
+          if (seen.has(path)) continue;
+          seen.add(path);
+          items.push({ sessionId: activeSessionId, path });
+        }
       }
       if (!items.length) return;
       try {

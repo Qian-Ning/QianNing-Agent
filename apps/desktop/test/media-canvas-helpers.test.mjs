@@ -126,6 +126,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       cloneCanvasParams,
       clampCanvasNodeSize,
       deriveDraftFromImage,
+      succeededOutputPaths,
       draftNode,
       draftNodeAt,
       duplicateCanvasDocument,
@@ -173,6 +174,17 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.notEqual(duplicated.nodes[0], source);
     assert.equal(duplicated.nodes[0].id, source.id);
 
+    assert.deepEqual(
+      succeededOutputPaths({
+        outputs: [
+          { id: "1", status: "succeeded", path: "a.png" },
+          { id: "2", status: "failed", path: "b.png" },
+          { id: "3", status: "succeeded", path: "a.png" },
+          { id: "4", status: "succeeded", path: "c.png" },
+        ],
+      }),
+      ["a.png", "c.png"],
+    );
     assert.deepEqual(clampCanvasNodeSize(10, 99999), { width: 160, height: 1600 });
     assert.deepEqual(clampCanvasNodeSize(480.4, 320.6), { width: 480, height: 321 });
 

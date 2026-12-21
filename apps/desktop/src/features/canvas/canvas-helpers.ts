@@ -567,11 +567,20 @@ export function cloneCanvasParams(params: MediaCanvasParams): MediaCanvasParams 
     ...(params.frameFields ? { frameFields: { ...params.frameFields } } : {}),
   };
 }
+export function succeededOutputPaths(node: MediaCanvasNode): string[] {
+  const paths: string[] = [];
+  for (const output of node.outputs) {
+    if (output.status !== "succeeded" || !output.path || paths.includes(output.path)) continue;
+    paths.push(output.path);
+  }
+  return paths;
+}
+
 export function hasExportableOutput(
   nodes: readonly MediaCanvasNode[],
   ids: readonly string[],
 ): boolean {
-  return nodes.some((node) => ids.includes(node.id) && Boolean(primaryOutputOf(node)?.path));
+  return nodes.some((node) => ids.includes(node.id) && succeededOutputPaths(node).length > 0);
 }
 
 export const MIN_CANVAS_NODE_WIDTH = 160;
