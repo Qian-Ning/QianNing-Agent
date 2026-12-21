@@ -16,6 +16,7 @@
  * Fixture executables and a fake `EncryptionPort` keep every case offline.
  */
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { chmod, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { register } from "node:module";
@@ -46,11 +47,10 @@ const { sshHostRecord, sshMetadataOf, transportOf } = await import(
 const TEST_TIMEOUT_MS = 20_000;
 const PASSWORD = "correct horse battery staple";
 
-// The product refuses password auth on Windows — OpenSSH there offers no password
-// mechanism to drive (the refusal itself is asserted below) — so the tests that
-// exercise the askpass helper end to end can only run where the product does.
+// These fixtures are POSIX shell scripts, so the end-to-end helper tests stay
+// POSIX-only; the Windows preload helper has its own unit test below.
 const passwordAuthUnsupported =
-  process.platform === "win32" ? "the product refuses password auth on Windows" : false;
+  process.platform === "win32" ? "password fixtures are POSIX shell scripts" : false;
 
 /** Reversible fake keychain: the prefix proves the value went through encrypt. */
 function fakeEncryption(overrides = {}) {
@@ -256,15 +256,24 @@ test("assertSshPassword refuses what OpenSSH could never receive", () => {
   assert.throws(() => assertSshPassword("x".repeat(4097)), /at most/);
 });
 
-test("createSshAskpass refuses Windows instead of writing a helper that cannot run", async (t) => {
-  const dir = await tmpDir(t);
-  await assert.rejects(
-    createSshAskpass(PASSWORD, { dir, platform: "win32" }),
-    (error) => error.errorCode === "HOST_BOOTSTRAP_FAILED" && /Windows/.test(error.message),
-  );
-  // Nothing may have been created on the way to that refusal.
-  const { readdir } = await import("node:fs/promises");
-  assert.deepEqual(await readdir(dir), []);
+test("createSshAskpass uses the desktop executable and a node preload on Windows", async (t) => {
+  const parent = await tmpDir(t);
+  const material = await createSshAskpass(PASSWORD, { dir: parent, platform: "win32" });
+  assert.equal(material.env.SSH_ASKPASS, process.execPath);
+  assert.equal(material.env.SSH_ASKPASS_REQUIRE, "force");
+  assert.equal(material.env.ELECTRON_RUN_AS_NODE, "1");
+  assert.ok(String(material.env.NODE_OPTIONS).includes("--require"));
+  const secretPath = material.env[ASKPASS_SECRET_ENV];
+  assert.equal(await readFile(secretPath, "utf8"), PASSWORD);
+  const result = spawnSync(material.env.SSH_ASKPASS, ["deploy@remote.example's password:"], {
+    env: { ...process.env, ...material.env },
+    encoding: "utf8",
+    timeout: 10_000,
+  });
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout, `${PASSWORD}\n`);
+  await material.dispose();
+  await assert.rejects(stat(secretPath));
 });
 
 test("createSshAskpass writes a 0600 secret in a 0700 directory and cleans up", { skip: passwordAuthUnsupported }, async (t) => {

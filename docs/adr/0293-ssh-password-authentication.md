@@ -92,11 +92,12 @@ answer:
 7. **A password that cannot work is refused before anything runs.** A line break
    cannot survive the askpass round trip, so `assertSshPassword` rejects one with
    `INVALID_ARGUMENT` in the bootstrap rather than letting it become a failed
-   authentication. Windows is refused with `HOST_BOOTSTRAP_FAILED` naming the
-   remedy, because Windows OpenSSH cannot execute a shell-script askpass helper
-   and shipping a helper executable is a project of its own. A host recorded as
-   `auth: "password"` with no usable secret is not opened at all, which is
-   reported as the host being disconnected instead of as a rejected login.
+   authentication. Windows OpenSSH cannot execute a shell-script askpass helper,
+   so there `SSH_ASKPASS` points at the desktop executable with
+   `ELECTRON_RUN_AS_NODE=1` and a generated Node preload prints the secret from
+   the same `0600` file. A host recorded as `auth: "password"` with no usable
+   secret is not opened at all, which is reported as the host being disconnected
+   instead of as a rejected login.
 
 8. **The Settings surface says what it does.** The SSH form gains an
    authentication mode with a masked password field and a reveal toggle, and its

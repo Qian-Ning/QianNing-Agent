@@ -46,6 +46,19 @@ echo
 `;
 
 /**
+ * Windows has no `/bin/sh` for OpenSSH to execute, so the helper there is a
+ * Node preload run by the app's own executable with `ELECTRON_RUN_AS_NODE=1`.
+ * Node loads `--require` modules before resolving the script argument, so the
+ * preload prints the secret and exits before the prompt text is treated as a
+ * path. The secret still comes from the same `0600` file.
+ */
+export const ASKPASS_NODE_PRELOAD_SCRIPT = `const fs = require("node:fs");
+const secret = fs.readFileSync(process.env.${ASKPASS_SECRET_ENV}, "utf8");
+process.stdout.write(secret + "\\n");
+process.exit(0);
+`;
+
+/**
  * A cap, so a paste of something enormous fails as a validation error instead
  * of as a mysterious authentication failure.
  */
@@ -94,11 +107,10 @@ export type SshAskpassOptions = {
 /**
  * Write the secret and the helper to a throwaway directory.
  *
- * Windows is refused rather than half-supported: its OpenSSH build cannot
- * execute a shell-script askpass helper, and shipping a helper executable is a
- * project of its own. The caller surfaces this as a bootstrap failure naming
- * the remedy (use a key or the agent), which is better than an authentication
- * error the user cannot act on.
+ * POSIX shells run the generated `/bin/sh` helper. Windows OpenSSH needs an
+ * executable, so there `SSH_ASKPASS` points at the desktop executable and a
+ * generated Node preload prints the secret. `SSH_ASKPASS_REQUIRE=force` makes
+ * both paths use the helper without a terminal.
  */
 export async function createSshAskpass(
   secret: unknown,
@@ -106,13 +118,7 @@ export async function createSshAskpass(
 ): Promise<SshAskpassMaterial> {
   const password = assertSshPassword(secret);
   const platform = options.platform ?? process.platform;
-  if (platform === "win32") {
-    throw fail(
-      "password authentication is not supported by OpenSSH on Windows; use an SSH key or agent",
-      ErrorCodes.HOST_BOOTSTRAP_FAILED,
-      { platform },
-    );
-  }
+  const windows = platform === "win32";
 
   // `mkdtemp` already creates the directory `0700`; the explicit chmod
   // documents that the secret's confidentiality rests on this mode rather than
@@ -120,23 +126,35 @@ export async function createSshAskpass(
   const dir = await mkdtemp(join(options.dir ?? tmpdir(), "pi-ssh-askpass-"));
   await chmod(dir, 0o700);
   const secretPath = join(dir, "secret");
-  const helperPath = join(dir, "askpass.sh");
+  const helperPath = join(dir, windows ? "askpass.cjs" : "askpass.sh");
   try {
     await writeFile(secretPath, password, { mode: 0o600 });
-    await writeFile(helperPath, ASKPASS_HELPER_SCRIPT, { mode: 0o700 });
+    await writeFile(
+      helperPath,
+      windows ? ASKPASS_NODE_PRELOAD_SCRIPT : ASKPASS_HELPER_SCRIPT,
+      { mode: windows ? 0o600 : 0o700 },
+    );
   } catch (error) {
     // A half-written credential is still a credential; do not leave it behind.
     await rm(dir, { recursive: true, force: true }).catch(() => undefined);
     throw error;
   }
   let disposed = false;
+  const baseEnv: NodeJS.ProcessEnv = {
+    SSH_ASKPASS_REQUIRE: "force",
+    DISPLAY: process.env.DISPLAY ?? ":0",
+    [ASKPASS_SECRET_ENV]: secretPath,
+  };
+  const env: NodeJS.ProcessEnv = windows
+    ? {
+        ...baseEnv,
+        SSH_ASKPASS: process.execPath,
+        ELECTRON_RUN_AS_NODE: "1",
+        NODE_OPTIONS: `${process.env.NODE_OPTIONS ? `${process.env.NODE_OPTIONS} ` : ""}--require "${helperPath.replace(/\\/g, "/")}"`,
+      }
+    : { ...baseEnv, SSH_ASKPASS: helperPath };
   return {
-    env: {
-      SSH_ASKPASS: helperPath,
-      SSH_ASKPASS_REQUIRE: "force",
-      DISPLAY: process.env.DISPLAY ?? ":0",
-      [ASKPASS_SECRET_ENV]: secretPath,
-    },
+    env,
     async dispose() {
       if (disposed) return;
       disposed = true;

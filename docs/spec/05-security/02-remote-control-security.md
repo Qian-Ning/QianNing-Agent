@@ -174,10 +174,11 @@ password for a host the user paired that way, under these rules:
 - The renderer never receives it: `RemoteHostSummary` and
   `RemoteHostSshMetadata` carry no secret field.
 - A password containing a line break cannot survive the askpass round trip and
-  is rejected before any remote command runs. Windows OpenSSH cannot execute
-  the helper and is refused with a remedy instead. The install dialog omits
-  password entry on Windows and shows the key/agent remedy before installation
-  can be attempted.
+  is rejected before any remote command runs. Windows OpenSSH cannot execute a
+  `/bin/sh` helper, so there `SSH_ASKPASS` points at the desktop executable with
+  `ELECTRON_RUN_AS_NODE=1` and a generated Node preload prints the secret from
+  the same `0600` file; `SSH_ASKPASS_REQUIRE=force` applies it without a
+  terminal.
 - Password mode is exclusive: `PubkeyAuthentication=no` and
   `NumberOfPasswordPrompts=1`. Default identities are not tried, because an
   encrypted local key would consume the single askpass answer as a passphrase.

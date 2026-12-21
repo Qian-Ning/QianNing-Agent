@@ -3873,7 +3873,6 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     hostInstallAgentHint: "Uses the system ssh agent and ~/.ssh/config.",
     hostSshPassword: "SSH password",
     hostSshPasswordHint: "The target's password is stored for ssh only, not in the target record. Type it once here to install.",
-    hostPasswordUnsupportedWindows: "Windows OpenSSH cannot authenticate with a password from the desktop app. Edit this connection to use an SSH key or ssh-agent, then install the Host again.",
     showPassword: "Show password",
     hidePassword: "Hide password",
     hostRemove: "Remove host",

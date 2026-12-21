@@ -26,7 +26,6 @@ import {
   hostLinkOf,
   installAuthOf,
   installRequestFor,
-  passwordAuthUnsupported,
   type HostLink,
   type MachineRow,
 } from "../../lib/connection-machines";
@@ -87,7 +86,6 @@ function InstallDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const auth = installAuthOf(profile);
-  const passwordUnsupported = auth === "password" && passwordAuthUnsupported(window.piDesktop?.platform);
   const address =
     profile.target.kind === "ssh"
       ? `${profile.target.user ? `${profile.target.user}@` : ""}${profile.target.host}:${profile.target.port}`
@@ -127,23 +125,17 @@ function InstallDialog({
           {t("connections.hostInstallBody", { address })}
         </p>
         {auth === "password" ? (
-          passwordUnsupported ? (
-            <p className="text-xs text-warning" role="alert">
-              {t("connections.hostPasswordUnsupportedWindows")}
-            </p>
-          ) : (
-            <Field
-              label={t("connections.hostSshPassword")}
-              hint={t("connections.hostSshPasswordHint")}
-            >
-              <PasswordInput
-                value={password}
-                showLabel={t("connections.showPassword")}
-                hideLabel={t("connections.hidePassword")}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </Field>
-          )
+          <Field
+            label={t("connections.hostSshPassword")}
+            hint={t("connections.hostSshPasswordHint")}
+          >
+            <PasswordInput
+              value={password}
+              showLabel={t("connections.showPassword")}
+              hideLabel={t("connections.hidePassword")}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </Field>
         ) : (
           <p className="text-xs text-text-secondary">
             {auth === "key"
@@ -159,7 +151,7 @@ function InstallDialog({
           <Button
             size="sm"
             variant="primary"
-            disabled={busy || (auth === "password" && (passwordUnsupported || password.trim() === ""))}
+            disabled={busy || (auth === "password" && password.trim() === "")}
             onClick={() => void install()}
           >
             {busy ? t("connections.hostInstalling") : t("connections.hostInstall")}

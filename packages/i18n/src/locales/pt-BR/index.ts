@@ -3790,7 +3790,6 @@ export const ptBR = {
     hostInstallAgentHint: "Usa o agente ssh do sistema e ~/.ssh/config.",
     hostSshPassword: "Senha SSH",
     hostSshPasswordHint: "A senha do destino é guardada apenas para o ssh, não no registro do destino. Digite-a uma vez aqui para instalar.",
-    hostPasswordUnsupportedWindows: "O OpenSSH no Windows não consegue autenticar com senha pelo app de desktop. Edite esta conexão para usar uma chave SSH ou ssh-agent e instale o Host novamente.",
     showPassword: "Mostrar senha",
     hidePassword: "Ocultar senha",
     hostRemove: "Remover host",
