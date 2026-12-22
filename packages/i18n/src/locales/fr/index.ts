@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Ignorer",
     "connectInput": "Port d’entrée",
     "connectOutput": "Port de sortie",
+    "collapseGroup": "Réduire le groupe",
+    "expandGroup": "Développer le groupe",
     "groupTitle": "Titre du groupe",
     "renameGroupHint": "Double-cliquez pour renommer",
     "createGroup": "Créer un groupe",

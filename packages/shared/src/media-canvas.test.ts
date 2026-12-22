@@ -204,6 +204,17 @@ describe("media canvas document", () => {
     expect(() =>
       applyMediaCanvasOps(grouped, [{ type: "rename_group", id: "missing", title: "x" }]),
     ).toThrow("MEDIA_CANVAS_GROUP_NOT_FOUND");
+    const collapsed = applyMediaCanvasOps(grouped, [
+      { type: "set_group_collapsed", id: "group-1", collapsed: true },
+    ]);
+    expect(collapsed.groups).toEqual([{ id: "group-1", title: "Flow", collapsed: true }]);
+    const expanded = applyMediaCanvasOps(collapsed, [
+      { type: "set_group_collapsed", id: "group-1", collapsed: false },
+    ]);
+    expect(expanded.groups).toEqual([{ id: "group-1", title: "Flow" }]);
+    expect(() =>
+      applyMediaCanvasOps(grouped, [{ type: "set_group_collapsed", id: "missing", collapsed: true }]),
+    ).toThrow("MEDIA_CANVAS_GROUP_NOT_FOUND");
     const dissolved = applyMediaCanvasOps(grouped, [{ type: "remove_group", id: "group-1" }]);
     expect(dissolved.groups).toEqual([]);
     expect(dissolved.nodes.every((entry) => entry.groupId === undefined)).toBe(true);

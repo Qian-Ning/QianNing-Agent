@@ -11,7 +11,7 @@ import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
 import { CanvasQueueBar } from "../features/canvas/CanvasQueueBar";
 import { CanvasShortcutsHelp } from "../features/canvas/CanvasShortcutsHelp";
 import { canvasModelOptions } from "../features/canvas/canvas-generation";
-import { addNodeSelection, createGroupOps, fitViewportForSelection, moveNodeOps, nudgeNodeOps, removeGroupOps, textPromptOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
+import { addNodeSelection, collapsedGroupIds, createGroupOps, fitViewportForSelection, moveNodeOps, nudgeNodeOps, removeGroupOps, textPromptOps, toggleGroupCollapsedOps, toggleNodeSelection, visibleCanvasNodes } from "../features/canvas/canvas-helpers";
 import { autoLayoutOps } from "../features/canvas/canvas-layout";
 import { useCanvasGeneration } from "../features/canvas/useCanvasGeneration";
 import { useCanvasGenerate } from "../features/canvas/useCanvasGenerate";
@@ -118,7 +118,7 @@ export function CanvasPage() {
     selectedNodeId,
     selectedIds,
     clearSelection: () => setSelectedIds([]),
-    selectAll: () => setSelectedIds(document?.nodes.map((node) => node.id) ?? []),
+    selectAll: () => setSelectedIds(document ? visibleCanvasNodes(document, collapsedGroupIds(document)).map((node) => node.id) : []),
     generate,
     undo: workspace.undo,
     redo: workspace.redo,
@@ -241,7 +241,7 @@ export function CanvasPage() {
             onConnect={workspace.connectNodes}
             onDuplicateNode={actions.duplicate}
             onCopyNode={actions.copy}
-            onDeleteNode={actions.remove} onAlignNodes={actions.align} onAutoLayout={() => workspace.applyOps(autoLayoutOps(document.nodes, document.edges))} onCreateGroup={(ids) => workspace.applyOps(createGroupOps(document, ids, t("canvas.groupDefault", { count: (document.groups?.length ?? 0) + 1 })))} onUngroup={(ids) => workspace.applyOps(removeGroupOps(document, ids))} onRenameGroup={(groupId, title) => workspace.applyOps([{ type: "rename_group", id: groupId, title }])}
+            onDeleteNode={actions.remove} onAlignNodes={actions.align} onAutoLayout={() => workspace.applyOps(autoLayoutOps(document.nodes, document.edges))} onCreateGroup={(ids) => workspace.applyOps(createGroupOps(document, ids, t("canvas.groupDefault", { count: (document.groups?.length ?? 0) + 1 })))} onUngroup={(ids) => workspace.applyOps(removeGroupOps(document, ids))} onRenameGroup={(groupId, title) => workspace.applyOps([{ type: "rename_group", id: groupId, title }])} onToggleGroup={(groupId) => workspace.applyOps(toggleGroupCollapsedOps(document, groupId))}
             onFocusNodes={(ids) => { if (document) workspace.applyOps([{ type: "set_viewport", viewport: fitViewportForSelection(document.nodes, ids, boardSize.width, boardSize.height) }], false); }}
             onGenerateQueue={generateQueue} onSetEdgeRole={actions.setEdgeRole} onRemoveEdge={actions.removeEdge} canPasteParams={actions.hasParams} onCopyParams={actions.copyParams} onPasteParams={actions.pasteParams} onExportOutputs={(ids) => void actions.exportOutputs(ids)}
             onSelectNodes={(ids, additive) => setSelectedIds((current) => (additive ? addNodeSelection(current, ids) : ids))}

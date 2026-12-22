@@ -60,6 +60,7 @@ export type MediaCanvasOutput = {
 export type MediaCanvasGroup = {
   id: string;
   title: string;
+  collapsed?: boolean;
 };
 
 export type MediaCanvasNode = {
@@ -158,6 +159,7 @@ export type MediaCanvasOp =
   | { type: "create_group"; group: MediaCanvasGroup; nodeIds: string[] }
   | { type: "remove_group"; id: string }
   | { type: "rename_group"; id: string; title: string }
+  | { type: "set_group_collapsed"; id: string; collapsed: boolean }
   | { type: "set_viewport"; viewport: MediaCanvasViewport }
   | { type: "set_title"; title: string };
 
@@ -178,7 +180,12 @@ function isFiniteNumber(value: unknown): value is number {
 }
 
 function isGroup(value: unknown): value is MediaCanvasGroup {
-  return isRecord(value) && isNonEmptyString(value.id) && isNonEmptyString(value.title);
+  return (
+    isRecord(value) &&
+    isNonEmptyString(value.id) &&
+    isNonEmptyString(value.title) &&
+    (value.collapsed === undefined || typeof value.collapsed === "boolean")
+  );
 }
 
 function hasValidGroups(value: Record<string, unknown>): boolean {
@@ -480,6 +487,14 @@ function applyRenameGroup(document: MediaCanvasDocument, op: OpOf<"rename_group"
   group.title = op.title.trim();
 }
 
+function applySetGroupCollapsed(document: MediaCanvasDocument, op: OpOf<"set_group_collapsed">): void {
+  const group = document.groups?.find((entry) => entry.id === op.id);
+  if (!group) throw new Error("MEDIA_CANVAS_GROUP_NOT_FOUND");
+  if (typeof op.collapsed !== "boolean") throw new Error("MEDIA_CANVAS_GROUP_INVALID");
+  if (op.collapsed) group.collapsed = true;
+  else delete group.collapsed;
+}
+
 function applyRemoveGroup(document: MediaCanvasDocument, op: OpOf<"remove_group">): void {
   if (!document.groups?.some((group) => group.id === op.id)) {
     throw new Error("MEDIA_CANVAS_GROUP_NOT_FOUND");
@@ -511,6 +526,7 @@ function applyOp(document: MediaCanvasDocument, op: MediaCanvasOp): void {
     case "create_group": return applyCreateGroup(document, op);
     case "remove_group": return applyRemoveGroup(document, op);
     case "rename_group": return applyRenameGroup(document, op);
+    case "set_group_collapsed": return applySetGroupCollapsed(document, op);
     case "set_viewport": {
       if (!isViewport(op.viewport)) throw new Error("MEDIA_CANVAS_VIEWPORT_INVALID");
       document.viewport = { ...op.viewport };

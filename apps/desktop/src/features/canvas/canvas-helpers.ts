@@ -564,6 +564,31 @@ export function groupMemberIds(nodes: readonly MediaCanvasNode[], groupId: strin
   return nodes.filter((node) => node.groupId === groupId).map((node) => node.id);
 }
 
+export function collapsedGroupIds(document: MediaCanvasDocument): Set<string> {
+  const ids = new Set<string>();
+  for (const group of document.groups ?? []) {
+    if (group.collapsed) ids.add(group.id);
+  }
+  return ids;
+}
+
+export function visibleCanvasNodes(
+  document: MediaCanvasDocument,
+  collapsed: ReadonlySet<string>,
+): MediaCanvasNode[] {
+  if (!collapsed.size) return document.nodes;
+  return document.nodes.filter((node) => !node.groupId || !collapsed.has(node.groupId));
+}
+
+export function toggleGroupCollapsedOps(
+  document: MediaCanvasDocument,
+  groupId: string,
+): MediaCanvasOp[] {
+  const group = document.groups?.find((entry) => entry.id === groupId);
+  if (!group) return [];
+  return [{ type: "set_group_collapsed", id: groupId, collapsed: !group.collapsed }];
+}
+
 export function selectedGroupIds(
   nodes: readonly MediaCanvasNode[],
   ids: readonly string[],

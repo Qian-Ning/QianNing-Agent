@@ -70,12 +70,15 @@ export function CanvasGroups({
   positions,
   onRenameGroup,
   onGroupPointerDown,
+  onToggleGroup,
 }: {
   document: MediaCanvasDocument;
   positions: ReadonlyMap<string, { x: number; y: number }>;
   onRenameGroup: (id: string, title: string) => void;
   onGroupPointerDown: (event: PointerEvent<HTMLButtonElement>, groupId: string) => void;
+  onToggleGroup: (id: string) => void;
 }) {
+  const { t } = useTranslation();
   const groups = document.groups ?? [];
   if (!groups.length) return null;
   return (
@@ -94,6 +97,8 @@ export function CanvasGroups({
           maxX = Math.max(maxX, position.x + node.width);
           maxY = Math.max(maxY, position.y + node.height);
         }
+        const collapsed = group.collapsed === true;
+        const frameWidth = maxX - minX + PADDING * 2;
         return (
           <div
             key={group.id}
@@ -101,8 +106,8 @@ export function CanvasGroups({
             style={{
               left: minX - PADDING,
               top: minY - HEADER,
-              width: maxX - minX + PADDING * 2,
-              height: maxY - minY + HEADER + PADDING,
+              width: collapsed ? Math.max(220, Math.min(320, frameWidth)) : frameWidth,
+              height: collapsed ? HEADER : maxY - minY + HEADER + PADDING,
             }}
           >
             <GroupTitle
@@ -111,6 +116,20 @@ export function CanvasGroups({
               onRename={onRenameGroup}
               onGroupPointerDown={onGroupPointerDown}
             />
+            <button
+              type="button"
+              className="canvas-group-toggle"
+              aria-label={t(collapsed ? "canvas.expandGroup" : "canvas.collapseGroup")}
+              aria-expanded={!collapsed}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                onToggleGroup(group.id);
+              }}
+              onDoubleClick={(event) => event.stopPropagation()}
+            >
+              {collapsed ? "▸" : "▾"}
+            </button>
           </div>
         );
       })}
