@@ -294,6 +294,35 @@
   gap: 8px;
 }
 
+.canvas-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.canvas-search-input {
+  width: 140px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--ds-field-inset-bg);
+  color: var(--ds-text-primary);
+  font-size: var(--text-xs);
+}
+
+.canvas-search-input:focus-visible {
+  border-color: var(--ds-accent);
+  background: var(--ds-field-inset-focus-bg);
+  outline: none;
+}
+
+.canvas-search-count {
+  color: var(--ds-text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
 .canvas-title-input {
   width: min(320px, 38vw);
   height: 30px;

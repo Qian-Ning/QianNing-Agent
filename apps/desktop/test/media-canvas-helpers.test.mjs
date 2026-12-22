@@ -132,6 +132,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       deriveDraftFromImage,
       groupMemberIds,
       nudgeNodeOps,
+      searchCanvasNodes,
       toggleGroupCollapsedOps,
       visibleCanvasNodes,
       removeGroupOps,
@@ -206,6 +207,14 @@ test("canvas nodes become the same workbench request as the generation page", as
       { type: "set_group_collapsed", id: "group-1", collapsed: false },
     ]);
     assert.deepEqual(toggleGroupCollapsedOps(collapsedDoc, "missing"), []);
+    const searchable = [
+      { ...source, id: "hero", title: "Hero shot", prompt: "red car" },
+      { ...note, id: "sky", title: "", prompt: "blue sky" },
+    ];
+    assert.deepEqual(searchCanvasNodes(searchable, " ").map((node) => node.id), []);
+    assert.deepEqual(searchCanvasNodes(searchable, "HERO").map((node) => node.id), ["hero"]);
+    assert.deepEqual(searchCanvasNodes(searchable, "sky").map((node) => node.id), ["sky"]);
+    assert.deepEqual(searchCanvasNodes(searchable, "blue").map((node) => node.id), ["sky"]);
     assert.deepEqual(nudgeNodeOps([source, note], [source.id], 5, -2), [
       { type: "move_node", id: source.id, x: source.x + 5, y: source.y - 2 },
     ]);

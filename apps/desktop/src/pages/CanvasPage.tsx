@@ -9,7 +9,7 @@ import { CanvasPreviewDialog } from "../features/canvas/CanvasPreviewDialog";
 import { CanvasLibraryPanel } from "../features/canvas/CanvasLibraryPanel";
 import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
 import { CanvasQueueBar } from "../features/canvas/CanvasQueueBar";
-import { CanvasShortcutsHelp } from "../features/canvas/CanvasShortcutsHelp";
+import { CanvasSearch } from "../features/canvas/CanvasSearch"; import { CanvasShortcutsHelp } from "../features/canvas/CanvasShortcutsHelp";
 import { canvasModelOptions } from "../features/canvas/canvas-generation";
 import { addNodeSelection, collapsedGroupIds, createGroupOps, fitViewportForSelection, moveNodeOps, nudgeNodeOps, removeGroupOps, textPromptOps, toggleGroupCollapsedOps, toggleNodeSelection, visibleCanvasNodes } from "../features/canvas/canvas-helpers";
 import { autoLayoutOps } from "../features/canvas/canvas-layout";
@@ -194,7 +194,7 @@ export function CanvasPage() {
             {t("canvas.fit")}
           </button>
           <button type="button" className="canvas-ghost-button" onClick={() => void workspace.exportCanvas()}>{t("canvas.exportJson")}</button>
-          <CanvasShortcutsHelp />
+          <CanvasSearch nodes={document ? visibleCanvasNodes(document, collapsedGroupIds(document)) : []} onSelect={(id) => setSelectedIds([id])} /><CanvasShortcutsHelp />
           <button type="button" className="canvas-ghost-button" onClick={() => setPage("workbench")}>
             {t("canvas.openWorkbench")}
           </button>

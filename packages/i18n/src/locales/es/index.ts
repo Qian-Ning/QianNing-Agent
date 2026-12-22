@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Descartar",
     "connectInput": "Puerto de entrada",
     "connectOutput": "Puerto de salida",
+    "searchNodes": "Buscar nodos",
+    "searchNoMatches": "Sin coincidencias",
     "collapseGroup": "Contraer grupo",
     "expandGroup": "Expandir grupo",
     "groupTitle": "Título del grupo",

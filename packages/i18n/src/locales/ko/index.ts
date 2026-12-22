@@ -4010,6 +4010,8 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "dismiss": "닫기",
     "connectInput": "입력 포트",
     "connectOutput": "출력 포트",
+    "searchNodes": "노드 검색",
+    "searchNoMatches": "일치 항목 없음",
     "collapseGroup": "그룹 접기",
     "expandGroup": "그룹 펼치기",
     "groupTitle": "그룹 제목",
