@@ -3963,6 +3963,8 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "collapseGroup": "摺疊分組",
+    "expandGroup": "展開分組",
     "groupTitle": "分組標題",
     "renameGroupHint": "雙擊重新命名",
     "createGroup": "建立分組",

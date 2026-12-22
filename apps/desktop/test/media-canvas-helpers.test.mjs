@@ -127,10 +127,13 @@ test("canvas nodes become the same workbench request as the generation page", as
       autoGrowTextHeight,
       canvasNodeKeyAction,
       clampCanvasNodeSize,
+      collapsedGroupIds,
       createGroupOps,
       deriveDraftFromImage,
       groupMemberIds,
       nudgeNodeOps,
+      toggleGroupCollapsedOps,
+      visibleCanvasNodes,
       removeGroupOps,
       selectedGroupIds,
       textPromptOps,
@@ -193,6 +196,16 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.deepEqual(selectedGroupIds(groupedDoc.nodes, [source.id]), ["group-1"]);
     assert.deepEqual(groupMemberIds(groupedDoc.nodes, "group-1"), [source.id, "note-2"]);
     assert.deepEqual(groupMemberIds(groupedDoc.nodes, "missing"), []);
+    const collapsedDoc = {
+      ...groupedDoc,
+      groups: [{ id: "group-1", title: "Group 1", collapsed: true }],
+    };
+    assert.deepEqual([...collapsedGroupIds(collapsedDoc)], ["group-1"]);
+    assert.deepEqual(visibleCanvasNodes(collapsedDoc, collapsedGroupIds(collapsedDoc)), []);
+    assert.deepEqual(toggleGroupCollapsedOps(collapsedDoc, "group-1"), [
+      { type: "set_group_collapsed", id: "group-1", collapsed: false },
+    ]);
+    assert.deepEqual(toggleGroupCollapsedOps(collapsedDoc, "missing"), []);
     assert.deepEqual(nudgeNodeOps([source, note], [source.id], 5, -2), [
       { type: "move_node", id: source.id, x: source.x + 5, y: source.y - 2 },
     ]);

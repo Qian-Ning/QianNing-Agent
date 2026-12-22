@@ -3933,6 +3933,8 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "collapseGroup": "Recolher grupo",
+    "expandGroup": "Expandir grupo",
     "groupTitle": "Título do grupo",
     "renameGroupHint": "Clique duas vezes para renomear",
     "createGroup": "Criar grupo",

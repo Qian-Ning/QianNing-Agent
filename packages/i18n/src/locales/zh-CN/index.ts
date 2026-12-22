@@ -3965,6 +3965,8 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "collapseGroup": "折叠分组",
+    "expandGroup": "展开分组",
     "groupTitle": "分组标题",
     "renameGroupHint": "双击重命名",
     "createGroup": "创建分组",
