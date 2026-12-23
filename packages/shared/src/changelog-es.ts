@@ -2,6 +2,18 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "3.0.0",
+    date: "2026-12-23",
+    highlights: [
+      "Nuevo lienzo multimedia infinito: coloca imágenes y videos de la biblioteca en un tablero visual, escribe prompts en notas de texto, conecta imágenes de referencia y fotogramas inicial/final de video, y mantén cada render como referencia de la biblioteca.",
+      "Organiza un tablero con selección múltiple y marco de selección, alinear/distribuir y guías de ajuste, marcos de grupo con título que se pliegan y mueven juntos, notas de texto, manejadores de tamaño, desplazamiento con teclado, búsqueda de nodos, buscar y reemplazar, y deshacer/rehacer de un paso que sobrevive al reabrir.",
+      "Genera directamente en nodos del lienzo y encola selecciones mediante el servicio de workbench existente, con progreso, reintentos, pausar/reanudar, detener, detener al fallar y trabajos en espera restaurados en pausa al reabrir.",
+      "Trabaja con salidas en una vista previa más grande con paginación, abrir/guardar/mostrar en carpeta/copiar ruta, dimensiones de imagen y duración de video, exportación por lotes con el título del nodo e importación, combinación y exportación JSON de tableros completos.",
+      "Los documentos del lienzo se guardan en host-core schema v31 con comprobación optimista de revisión; los archivos ausentes de la biblioteca se vuelven marcadores, el historial de deshacer y las colas pendientes se guardan por lienzo y la ruta de 500 nodos evita búsquedas lineales repetidas.",
+      "Los hosts SSH de Windows pueden autenticarse con contraseña mediante un ayudante askpass ejecutado por el binario de la app; el secreto solo vive en un archivo 0600 efímero y nunca aparece en la línea de comandos SSH.",
+    ],
+  },
+  {
     version: "2.17.1",
     date: "2026-12-15",
     highlights: [

@@ -2,6 +2,18 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "3.0.0",
+    date: "2026-12-23",
+    highlights: [
+      "Yeni sonsuz medya tuvali: kütüphanedeki görselleri ve videoları görsel bir panoya yerleştirin, istemleri metin notlarında yazın, referans görselleri ile videonun ilk/son karelerini bağlayın ve her render'ı kütüphane referansı olarak tutun.",
+      "Çoklu seçim ve seçim çerçevesi, hizalama/dağıtma ve yapışma kılavuzları, katlanıp birlikte taşınabilen başlıklı grup çerçeveleri, metin notları, boyutlandırma tutamaçları, klavyeyle kaydırma, düğüm arama, bul ve değiştir ve yeniden açıldıktan sonra da kalan tek adımlı geri al/yinele ile panoyu düzenleyin.",
+      "Doğrudan tuval düğümlerinde üretin ve seçimleri mevcut workbench hizmeti üzerinden sıraya koyun; ilerleme, yeniden deneme, duraklat/devam et, durdur, hata durdur ve yeniden açıldığında duraklatılmış olarak geri yüklenen bekleyen işlerle.",
+      "Çıktıları sayfalama içeren daha büyük bir önizlemede açın/kaydedin/klasörde gösterin/yolu kopyalayın, görsel boyutları ve video süresi, düğüm başlığıyla adlandırılan toplu dışa aktarma ve tüm panolar için JSON içe aktarma, birleştirme ve dışa aktarma sunun.",
+      "Tuval belgeleri iyimser revision denetimiyle host-core schema v31'de saklanır; kütüphanede olmayan dosyalar yer tutucuya döner, geri alma geçmişi ve bekleyen kuyruklar tuval başına saklanır ve 500 düğümlü yol tekrarlanan doğrusal aramaları ortadan kaldırır.",
+      "Windows SSH ana makineleri, uygulama çalıştırılabilir dosyasının çalıştırdığı bir askpass yardımcısıyla parolayla oturum açabilir; sır yalnızca kısa ömürlü bir 0600 dosyasında tutulur ve SSH komut satırında hiç görünmez.",
+    ],
+  },
+  {
     version: "2.17.1",
     date: "2026-12-15",
     highlights: [
