@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const esEntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "Las cabeceras de proyectos y del editor del lienzo ahora reservan la franja de la barra de título de la ventana y se ajustan en anchos estrechos; el título, Importar JSON, Abrir mesa de trabajo y Nuevo vídeo quedan completamente visibles.",
+      "Los nodos de imagen con salida ahora ofrecen la acción Nodo de imagen a vídeo en el inspector, además de derivar desde el diálogo de vista previa.",
+    ],
+  },
+  {
     version: "3.0.0",
     date: "2026-12-23",
     highlights: [

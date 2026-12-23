@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "Tuval proje listesi ve düzenleyici başlıkları artık pencere başlık çubuğu şeridini ayırıyor ve dar genişliklerde satıra sarılıyor; başlık, JSON içe aktar, Çalışma tezgâhını aç ve Yeni video tamamen görünür kalıyor.",
+      "Çıktısı olan görsel düğümler artık önizleme iletişim kutusundan türetmeye ek olarak denetçide de Görselden videoya düğümü eylemini sunuyor.",
+    ],
+  },
+  {
     version: "3.0.0",
     date: "2026-12-23",
     highlights: [

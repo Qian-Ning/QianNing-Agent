@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "캔버스 프로젝트 및 편집기 머리글이 이제 창 제목 표시줄 영역을 확보하고 좁은 폭에서 줄바꿈되므로 제목, JSON 가져오기, 워크벤치 열기, 새 영상 작업이 완전히 보입니다.",
+      "출력이 있는 이미지 노드는 이제 미리보기 대화상자에서와 마찬가지로 검사기에서도 이미지→비디오 노드 작업을 제공합니다.",
+    ],
+  },
+  {
     version: "3.0.0",
     date: "2026-12-23",
     highlights: [
