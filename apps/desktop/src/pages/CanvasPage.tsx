@@ -193,7 +193,7 @@ export function CanvasPage() {
           <button type="button" className="canvas-ghost-button" onClick={fit}>
             {t("canvas.fit")}
           </button>
-          <button type="button" className="canvas-ghost-button" onClick={() => void workspace.exportCanvas()}>{t("canvas.exportJson")}</button>
+          <button type="button" className="canvas-ghost-button" onClick={() => void workspace.exportCanvas()}>{t("canvas.exportJson")}</button><button type="button" className="canvas-ghost-button" onClick={() => void workspace.mergeCanvas()}>{t("canvas.mergeJson")}</button>
           <CanvasFindReplace nodes={document ? visibleCanvasNodes(document, collapsedGroupIds(document)) : []} selectedIds={selectedIds} onReplace={(ids, find, replacement) => { if (document) { const result = replaceCanvasPromptOps(document, ids, find, replacement); if (result.ops.length) workspace.applyOps(result.ops); } }} /><CanvasSearch nodes={document ? visibleCanvasNodes(document, collapsedGroupIds(document)) : []} onSelect={(id) => setSelectedIds([id])} /><CanvasShortcutsHelp />
           <button type="button" className="canvas-ghost-button" onClick={() => setPage("workbench")}>
             {t("canvas.openWorkbench")}

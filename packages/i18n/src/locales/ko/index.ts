@@ -4056,6 +4056,7 @@ importConfirm: "가져온 확장은 에이전트 프로세스 안에서 에이�
     "autoLayoutSelected": "선택 항목 자동 배치",
     "importJson": "JSON 가져오기",
     "exportJson": "JSON 내보내기",
+    "mergeJson": "JSON 병합",
     "exportSelected": "선택 항목 내보내기",
     "copyParams": "설정 복사",
     "pasteParams": "설정 붙여넣기",

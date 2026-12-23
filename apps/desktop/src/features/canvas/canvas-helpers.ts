@@ -552,6 +552,42 @@ export function alignNodeOps(
   return distributeOps(nodes, ids, mode === "distribute-h" ? "h" : "v");
 }
 /** Copy a saved canvas into a freshly created target document. */
+export function mergeCanvasOps(
+  target: MediaCanvasDocument,
+  incoming: MediaCanvasDocument,
+): MediaCanvasOp[] {
+  const source = recoverInterruptedNodes(incoming) ?? incoming;
+  if (!source.nodes.length) return [];
+  const targetMinY = target.nodes.length ? Math.min(...target.nodes.map((node) => node.y)) : 0;
+  const dx = target.nodes.length
+    ? Math.max(...target.nodes.map((node) => node.x + node.width)) + 96 - Math.min(...source.nodes.map((node) => node.x))
+    : -Math.min(...source.nodes.map((node) => node.x));
+  const dy = targetMinY - Math.min(...source.nodes.map((node) => node.y));
+  const nodeIds = new Map(source.nodes.map((node) => [node.id, crypto.randomUUID()]));
+  const groupIds = new Map((source.groups ?? []).map((group) => [group.id, crypto.randomUUID()]));
+  const ops: MediaCanvasOp[] = [];
+  for (const node of source.nodes) {
+    const groupId = node.groupId ? groupIds.get(node.groupId) : undefined;
+    ops.push({
+      type: "add_node",
+      node: { ...node, id: nodeIds.get(node.id) as string, x: Math.round(node.x + dx), y: Math.round(node.y + dy), ...(groupId ? { groupId } : {}) },
+    });
+  }
+  for (const group of source.groups ?? []) {
+    const members = source.nodes.filter((node) => node.groupId === group.id).map((node) => nodeIds.get(node.id) as string);
+    if (!members.length) continue;
+    ops.push({ type: "create_group", group: { id: groupIds.get(group.id) as string, title: group.title }, nodeIds: members });
+    if (group.collapsed) ops.push({ type: "set_group_collapsed", id: groupIds.get(group.id) as string, collapsed: true });
+  }
+  for (const edge of source.edges) {
+    ops.push({
+      type: "add_edge",
+      edge: { ...edge, id: crypto.randomUUID(), from: nodeIds.get(edge.from) as string, to: nodeIds.get(edge.to) as string },
+    });
+  }
+  return ops;
+}
+
 export function duplicateCanvasDocument(
   source: MediaCanvasDocument,
   target: MediaCanvasDocument,

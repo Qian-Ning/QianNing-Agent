@@ -4062,6 +4062,7 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "autoLayoutSelected": "Auto layout selected",
     "importJson": "Import JSON",
     "exportJson": "Export JSON",
+    "mergeJson": "Merge JSON",
     "exportSelected": "Export selected",
     "copyParams": "Copy settings",
     "pasteParams": "Paste settings",

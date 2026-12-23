@@ -4046,6 +4046,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "autoLayoutSelected": "Seçilenleri otomatik yerleştir",
     "importJson": "JSON içe aktar",
     "exportJson": "JSON dışa aktar",
+    "mergeJson": "JSON birleştir",
     "exportSelected": "Seçilenleri dışa aktar",
     "copyParams": "Ayarları kopyala",
     "pasteParams": "Ayarları yapıştır",
