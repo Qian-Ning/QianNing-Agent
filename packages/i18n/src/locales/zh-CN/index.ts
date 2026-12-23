@@ -4011,6 +4011,7 @@ sklm: {
     "autoLayoutSelected": "自动布局所选",
     "importJson": "导入 JSON",
     "exportJson": "导出 JSON",
+    "mergeJson": "合并 JSON",
     "exportSelected": "导出选中素材",
     "copyParams": "复制参数",
     "pasteParams": "粘贴参数",

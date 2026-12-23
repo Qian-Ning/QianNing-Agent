@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
-import { createMediaCanvasDocument } from "@pi-desktop/shared";
+import { applyMediaCanvasOps, createMediaCanvasDocument, isMediaCanvasDocument } from "@pi-desktop/shared";
 
 const entry = {
   id: "lib-1",
@@ -134,6 +134,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       formatMediaDimensions,
       formatMediaDuration,
       groupMemberIds,
+      mergeCanvasOps,
       nextDialogFocusIndex,
       replaceCanvasPromptOps,
       nudgeNodeOps,
@@ -247,6 +248,29 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.equal(replaced.ops[0].type, "update_node");
     assert.equal(replaced.ops[0].patch.prompt, "blue blue sky");
     assert.deepEqual(replaceCanvasPromptOps(replaceDoc, ["p1"], "", "x"), { ops: [], replaced: 0 });
+    const mergeTarget = { ...document, nodes: [{ ...source, id: "t1", x: 500, y: 50 }], edges: [], groups: [] };
+    const mergeIncoming = {
+      ...document,
+      nodes: [
+        { ...source, id: "m1", x: 10, y: 20, groupId: "mg" },
+        { ...source, id: "m2", x: 10, y: 180, prompt: "second image", groupId: "mg" },
+      ],
+      edges: [{ id: "me", from: "m1", to: "m2", role: "reference" }],
+      groups: [{ id: "mg", title: "Merged", collapsed: true }],
+    };
+    const mergeOps = mergeCanvasOps(mergeTarget, mergeIncoming);
+    assert.ok(mergeOps.some((op) => op.type === "add_node"));
+    assert.ok(mergeOps.some((op) => op.type === "create_group"));
+    assert.ok(mergeOps.some((op) => op.type === "set_group_collapsed"));
+    assert.ok(mergeOps.some((op) => op.type === "add_edge"));
+    const merged = applyMediaCanvasOps(mergeTarget, mergeOps);
+    assert.equal(isMediaCanvasDocument(merged), true);
+    assert.equal(merged.nodes.length, 3);
+    assert.equal(merged.nodes.find((node) => node.id === "t1")?.x, 500);
+    assert.notEqual(merged.nodes.find((node) => node.id !== "t1")?.groupId, "mg");
+    assert.equal(merged.groups?.[0]?.collapsed, true);
+    assert.equal(merged.edges.length, 1);
+    assert.deepEqual(mergeCanvasOps(mergeTarget, { ...document, nodes: [], edges: [], groups: [] }), []);
     assert.deepEqual(nudgeNodeOps([source, note], [source.id], 5, -2), [
       { type: "move_node", id: source.id, x: source.x + 5, y: source.y - 2 },
     ]);

@@ -4016,6 +4016,7 @@ sklm: {
     "autoLayoutSelected": "Distribuir seleccionados automáticamente",
     "importJson": "Importar JSON",
     "exportJson": "Exportar JSON",
+    "mergeJson": "Combinar JSON",
     "exportSelected": "Exportar selección",
     "copyParams": "Copiar ajustes",
     "pasteParams": "Pegar ajustes",

@@ -3979,6 +3979,7 @@ export const ptBR = {
     "autoLayoutSelected": "Organizar selecionados automaticamente",
     "importJson": "Importar JSON",
     "exportJson": "Exportar JSON",
+    "mergeJson": "Mesclar JSON",
     "exportSelected": "Exportar seleção",
     "copyParams": "Copiar configurações",
     "pasteParams": "Colar configurações",
