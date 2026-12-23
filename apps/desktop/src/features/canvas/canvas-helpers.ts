@@ -320,9 +320,10 @@ export function nudgeNodeOps(
   dx: number,
   dy: number,
 ) {
+  const selected = new Set(ids);
   return moveNodeOps(
     nodes
-      .filter((node) => ids.includes(node.id))
+      .filter((node) => selected.has(node.id))
       .map((node) => ({ id: node.id, x: node.x + dx, y: node.y + dy })),
   );
 }
@@ -468,7 +469,8 @@ function alignEdgeOps(
   ids: readonly string[],
   axis: "left" | "top",
 ): MediaCanvasOp[] {
-  const selected = nodes.filter((node) => ids.includes(node.id));
+  const idSet = new Set(ids);
+  const selected = nodes.filter((node) => idSet.has(node.id));
   if (selected.length < 2) return [];
   const key = axis === "left" ? "x" : "y";
   const target = Math.min(...selected.map((node) => node[key]));
@@ -487,7 +489,8 @@ function distributeOps(
   ids: readonly string[],
   axis: "h" | "v",
 ): MediaCanvasOp[] {
-  const selected = nodes.filter((node) => ids.includes(node.id));
+  const idSet = new Set(ids);
+  const selected = nodes.filter((node) => idSet.has(node.id));
   if (selected.length < 3) return [];
   const horizontal = axis === "h";
   const sorted = [...selected].sort((a, b) =>
@@ -664,9 +667,10 @@ export function selectedGroupIds(
   nodes: readonly MediaCanvasNode[],
   ids: readonly string[],
 ): string[] {
+  const selected = new Set(ids);
   const result: string[] = [];
   for (const node of nodes) {
-    if (!ids.includes(node.id) || !node.groupId || result.includes(node.groupId)) continue;
+    if (!selected.has(node.id) || !node.groupId || result.includes(node.groupId)) continue;
     result.push(node.groupId);
   }
   return result;
@@ -677,7 +681,8 @@ export function createGroupOps(
   ids: readonly string[],
   title: string,
 ): MediaCanvasOp[] {
-  const selected = document.nodes.filter((node) => ids.includes(node.id));
+  const idSet = new Set(ids);
+  const selected = document.nodes.filter((node) => idSet.has(node.id));
   if (selected.length < 2 || !title.trim()) return [];
   return [
     {
@@ -775,9 +780,10 @@ export function findCanvasMatches(
   find: string,
 ): number {
   if (!find) return 0;
+  const selected = new Set(ids);
   let matches = 0;
   for (const node of nodes) {
-    if (!ids.includes(node.id)) continue;
+    if (!selected.has(node.id)) continue;
     matches += node.prompt.split(find).length - 1;
   }
   return matches;
@@ -790,10 +796,11 @@ export function replaceCanvasPromptOps(
   replacement: string,
 ): { ops: MediaCanvasOp[]; replaced: number } {
   if (!find) return { ops: [], replaced: 0 };
+  const selected = new Set(ids);
   const ops: MediaCanvasOp[] = [];
   let replaced = 0;
   for (const node of document.nodes) {
-    if (!ids.includes(node.id) || !node.prompt.includes(find)) continue;
+    if (!selected.has(node.id) || !node.prompt.includes(find)) continue;
     const parts = node.prompt.split(find);
     replaced += parts.length - 1;
     ops.push(...textPromptOps(node, parts.join(replacement)));

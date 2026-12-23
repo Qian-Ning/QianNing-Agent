@@ -1,6 +1,6 @@
-import { useState, type PointerEvent } from "react";
+import { useMemo, useState, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
-import type { MediaCanvasDocument } from "@pi-desktop/shared";
+import type { MediaCanvasDocument, MediaCanvasNode } from "@pi-desktop/shared";
 
 const PADDING = 24;
 const HEADER = 44;
@@ -80,11 +80,21 @@ export function CanvasGroups({
 }) {
   const { t } = useTranslation();
   const groups = document.groups ?? [];
+  const membersByGroup = useMemo(() => {
+    const map = new Map<string, MediaCanvasNode[]>();
+    for (const node of document.nodes) {
+      if (!node.groupId) continue;
+      const list = map.get(node.groupId);
+      if (list) list.push(node);
+      else map.set(node.groupId, [node]);
+    }
+    return map;
+  }, [document.nodes]);
   if (!groups.length) return null;
   return (
     <>
       {groups.map((group) => {
-        const members = document.nodes.filter((node) => node.groupId === group.id);
+        const members = membersByGroup.get(group.id) ?? [];
         if (!members.length) return null;
         let minX = Infinity;
         let minY = Infinity;
