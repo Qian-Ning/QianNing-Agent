@@ -82,6 +82,23 @@ globalThis.canvasUiProbe = async () => {
     nodes().find((node) => node.getAttribute("aria-label")?.includes(title));
   try {
     await until(() => !!container.querySelector(".canvas-project-open"), "project list missing");
+    const toolbarHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--ds-toolbar-height")) || 0;
+    const projectsPage = container.querySelector<HTMLElement>(".canvas-projects-page");
+    assert(projectsPage, "projects page missing");
+    const projectsTitle = projectsPage!.querySelector<HTMLElement>(".canvas-projects-head h1");
+    assert(projectsTitle, "projects title missing");
+    assert(
+      projectsTitle!.getBoundingClientRect().top >= toolbarHeight,
+      "projects header sits under the window titlebar band",
+    );
+    const projectActions = [...projectsPage!.querySelectorAll<HTMLElement>(".canvas-projects-actions button")];
+    assert(projectActions.length === 2, "projects actions missing");
+    for (const action of projectActions) {
+      const rect = action.getBoundingClientRect();
+      assert(rect.width > 0 && rect.height > 0, "projects action hidden");
+      assert(rect.left >= 0 && rect.right <= window.innerWidth + 1, "projects action clipped horizontally");
+      assert(rect.top >= toolbarHeight, "projects action sits under the window titlebar band");
+    }
     click(container.querySelector(".canvas-project-open"), "project open button missing");
     await until(() => nodes().length === 3, "canvas did not open with three nodes");
     await until(
@@ -94,6 +111,7 @@ globalThis.canvasUiProbe = async () => {
     const topbar = container.querySelector<HTMLElement>(".canvas-topbar");
     assert(topbar, "canvas topbar missing");
     const bar = topbar!.getBoundingClientRect();
+    assert(bar.top >= toolbarHeight - 1, "editor topbar sits under the window titlebar band");
     const controls = [...topbar!.querySelectorAll<HTMLElement>("button, input, select")];
     for (const control of controls) {
       const rect = control.getBoundingClientRect();
