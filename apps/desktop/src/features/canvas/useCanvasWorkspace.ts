@@ -142,7 +142,7 @@ export function useCanvasWorkspace() {
     clearSaveTimer();
     saveTimer.current = window.setTimeout(() => void flushRef.current(), 700);
   }, [clearSaveTimer]);
-  const history = useCanvasHistory({ documentId: document?.id ?? null, documentRef, setDocument, schedule, changesRef });
+  const history = useCanvasHistory({ documentId: document?.id ?? null, documentRevision: document?.revision ?? null, documentRef, setDocument, schedule, changesRef });
   const commit = useCallback(
     (
       mutator: (current: MediaCanvasDocument) => MediaCanvasDocument,
