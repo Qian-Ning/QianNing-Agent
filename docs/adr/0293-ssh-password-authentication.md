@@ -165,7 +165,7 @@ secret file holds, that the file, the helper, and their directory carry
 `0600` / `0700` / `0700`, that material is gone once its child is done and after
 `dispose`, that a round trip through the registry leaves no cleartext in
 `remote-hosts.json`, and that a pre-existing key record reads back with no added
-field.
+field. On Windows the suite also launches the generated Node preload through the real Electron executable, with the helper directory under a path containing a space, and asserts the helper prints the password line and that `dispose` removes the secret. A live login against a real SSH server remains an environment check outside this offline suite.
 
 ## Consequences
 
