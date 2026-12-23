@@ -28,6 +28,7 @@ type Props = {
   onDeleteNode: (ids: string | string[]) => void;
   onAlignNodes: (ids: string[], mode: CanvasAlignMode) => void;
   onAutoLayout: () => void;
+  onAutoLayoutSelected: (ids: string[]) => void;
   onCreateGroup: (ids: string[]) => void;
   onUngroup: (ids: string[]) => void;
   onRenameGroup: (groupId: string, title: string) => void;
@@ -99,7 +100,7 @@ export function CanvasBoard({
   onDuplicateNode,
   onCopyNode,
   onDeleteNode,
-  onAlignNodes, onAutoLayout, onCreateGroup, onUngroup, onRenameGroup, onToggleGroup, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
+  onAlignNodes, onAutoLayout, onAutoLayoutSelected, onCreateGroup, onUngroup, onRenameGroup, onToggleGroup, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
   onSavePrimary,
   onRevealPrimary,
   onPreviewNode, onPromptChange, onResizeNode, onCreateTextNode, onDropLibrary,
@@ -363,7 +364,7 @@ export function CanvasBoard({
           onReveal={() => onRevealPrimary(menu.nodeId)}
           onDelete={() => onDeleteNode(menu.ids)}
           onAlign={(mode) => onAlignNodes(menu.ids, mode)}
-          onAutoLayout={onAutoLayout} canGroup={menu.ids.length >= 2} canUngroup={selectedGroupIds(document.nodes, menu.ids).length > 0} onCreateGroup={() => onCreateGroup(menu.ids)} onUngroup={() => onUngroup(menu.ids)}
+          onAutoLayout={onAutoLayout} canAutoLayoutSelected={menu.ids.length >= 2} onAutoLayoutSelected={() => onAutoLayoutSelected(menu.ids)} canGroup={menu.ids.length >= 2} canUngroup={selectedGroupIds(document.nodes, menu.ids).length > 0} onCreateGroup={() => onCreateGroup(menu.ids)} onUngroup={() => onUngroup(menu.ids)}
           onClose={() => setMenu(null)}
         />
       ) : null}

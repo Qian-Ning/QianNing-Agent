@@ -3998,6 +3998,7 @@ sklm: {
     "generateQueueStopOnError": "依序產生，失敗即停",
     "queueStopOnError": "失敗時停止",
     "autoLayout": "自動排版",
+    "autoLayoutSelected": "自動排版所選",
     "importJson": "匯入 JSON",
     "exportJson": "匯出 JSON",
     "exportSelected": "匯出選取素材",

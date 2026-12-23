@@ -4035,6 +4035,7 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "generateQueueStopOnError": "Seçilenleri üret, hata olursa durdur",
     "queueStopOnError": "Hata olursa durdur",
     "autoLayout": "Otomatik yerleştir",
+    "autoLayoutSelected": "Seçilenleri otomatik yerleştir",
     "importJson": "JSON içe aktar",
     "exportJson": "JSON dışa aktar",
     "exportSelected": "Seçilenleri dışa aktar",
