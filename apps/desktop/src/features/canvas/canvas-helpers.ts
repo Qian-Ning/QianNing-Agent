@@ -578,6 +578,13 @@ export function groupMemberIds(nodes: readonly MediaCanvasNode[], groupId: strin
   return nodes.filter((node) => node.groupId === groupId).map((node) => node.id);
 }
 
+export function nextDialogFocusIndex(count: number, current: number, backwards: boolean): number {
+  if (count <= 0) return -1;
+  if (current < 0) return backwards ? count - 1 : 0;
+  const step = backwards ? -1 : 1;
+  return (current + step + count) % count;
+}
+
 export function searchCanvasNodes(
   nodes: readonly MediaCanvasNode[],
   query: string,

@@ -133,6 +133,7 @@ test("canvas nodes become the same workbench request as the generation page", as
       formatMediaDimensions,
       formatMediaDuration,
       groupMemberIds,
+      nextDialogFocusIndex,
       nudgeNodeOps,
       searchCanvasNodes,
       toggleGroupCollapsedOps,
@@ -223,6 +224,12 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.equal(formatMediaDuration(65.4), "1:05");
     assert.equal(formatMediaDuration(3661), "1:01:01");
     assert.equal(formatMediaDuration(-1), "");
+    assert.equal(nextDialogFocusIndex(0, -1, false), -1);
+    assert.equal(nextDialogFocusIndex(3, -1, false), 0);
+    assert.equal(nextDialogFocusIndex(3, -1, true), 2);
+    assert.equal(nextDialogFocusIndex(3, 2, false), 0);
+    assert.equal(nextDialogFocusIndex(3, 0, true), 2);
+    assert.equal(nextDialogFocusIndex(3, 1, false), 2);
     assert.deepEqual(nudgeNodeOps([source, note], [source.id], 5, -2), [
       { type: "move_node", id: source.id, x: source.x + 5, y: source.y - 2 },
     ]);
