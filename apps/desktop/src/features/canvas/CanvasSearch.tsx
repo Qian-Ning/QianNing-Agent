@@ -41,7 +41,7 @@ export function CanvasSearch({
     if (first) onSelect(first.id);
   };
   return (
-    <div className="canvas-search">
+    <div className="canvas-search-box">
       <input
         ref={inputRef}
         className="canvas-search-input"
