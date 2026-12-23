@@ -733,6 +733,38 @@ export function autoGrowTextHeight(prompt: string, width: number, currentHeight:
 }
 
 /** Update a text note's prompt and grow its height if more lines are needed. */
+export function findCanvasMatches(
+  nodes: readonly MediaCanvasNode[],
+  ids: readonly string[],
+  find: string,
+): number {
+  if (!find) return 0;
+  let matches = 0;
+  for (const node of nodes) {
+    if (!ids.includes(node.id)) continue;
+    matches += node.prompt.split(find).length - 1;
+  }
+  return matches;
+}
+
+export function replaceCanvasPromptOps(
+  document: MediaCanvasDocument,
+  ids: readonly string[],
+  find: string,
+  replacement: string,
+): { ops: MediaCanvasOp[]; replaced: number } {
+  if (!find) return { ops: [], replaced: 0 };
+  const ops: MediaCanvasOp[] = [];
+  let replaced = 0;
+  for (const node of document.nodes) {
+    if (!ids.includes(node.id) || !node.prompt.includes(find)) continue;
+    const parts = node.prompt.split(find);
+    replaced += parts.length - 1;
+    ops.push(...textPromptOps(node, parts.join(replacement)));
+  }
+  return { ops, replaced };
+}
+
 export function textPromptOps(node: MediaCanvasNode, prompt: string): MediaCanvasOp[] {
   const ops: MediaCanvasOp[] = [{ type: "update_node", id: node.id, patch: { prompt } }];
   const height = autoGrowTextHeight(prompt, node.width, node.height);
