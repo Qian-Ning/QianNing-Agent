@@ -221,6 +221,20 @@ export function draftNodeAt(
   return draftNode(type, position, now);
 }
 /** Candidate preview URLs, small copy first, with blanks removed. */
+export function formatMediaDimensions(width: number, height: number): string {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return "";
+  return `${Math.round(width)} × ${Math.round(height)}`;
+}
+
+export function formatMediaDuration(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "";
+  const total = Math.round(seconds);
+  const minutes = Math.floor(total / 60);
+  const remainder = String(total % 60).padStart(2, "0");
+  if (minutes < 60) return `${minutes}:${remainder}`;
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}:${remainder}`;
+}
+
 export function previewSources(output: MediaCanvasOutput | undefined): string[] {
   if (!output) return [];
   return [...new Set([output.thumbUrl, output.url].filter((value): value is string => Boolean(value)))];

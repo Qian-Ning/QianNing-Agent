@@ -130,6 +130,8 @@ test("canvas nodes become the same workbench request as the generation page", as
       collapsedGroupIds,
       createGroupOps,
       deriveDraftFromImage,
+      formatMediaDimensions,
+      formatMediaDuration,
       groupMemberIds,
       nudgeNodeOps,
       searchCanvasNodes,
@@ -215,6 +217,12 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.deepEqual(searchCanvasNodes(searchable, "HERO").map((node) => node.id), ["hero"]);
     assert.deepEqual(searchCanvasNodes(searchable, "sky").map((node) => node.id), ["sky"]);
     assert.deepEqual(searchCanvasNodes(searchable, "blue").map((node) => node.id), ["sky"]);
+    assert.equal(formatMediaDimensions(1280, 720), "1280 × 720");
+    assert.equal(formatMediaDimensions(0, 720), "");
+    assert.equal(formatMediaDuration(65), "1:05");
+    assert.equal(formatMediaDuration(65.4), "1:05");
+    assert.equal(formatMediaDuration(3661), "1:01:01");
+    assert.equal(formatMediaDuration(-1), "");
     assert.deepEqual(nudgeNodeOps([source, note], [source.id], 5, -2), [
       { type: "move_node", id: source.id, x: source.x + 5, y: source.y - 2 },
     ]);
