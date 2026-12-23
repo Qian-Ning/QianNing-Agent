@@ -1,4 +1,4 @@
-import { type DragEvent, type MouseEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { type DragEvent, type MouseEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   MediaCanvasDocument,
@@ -120,8 +120,10 @@ export function CanvasBoard({
   const [edgeMenu, setEdgeMenu] = useState<{ x: number; y: number; edgeId: string } | null>(null);
   viewportRef.current = document.viewport;
   onViewportRef.current = onViewportChange;
-  const collapsedIds = collapsedGroupIds(document);
-  const visibleNodes = visibleCanvasNodes(document, collapsedIds);
+  const collapsedIds = useMemo(() => collapsedGroupIds(document), [document]);
+  const visibleNodes = useMemo(() => visibleCanvasNodes(document, collapsedIds), [document, collapsedIds]);
+  const selectedSet = useMemo(() => new Set(selectedNodeIds), [selectedNodeIds]);
+  const queuedSet = useMemo(() => new Set(queuedNodeIds), [queuedNodeIds]);
 
   useEffect(() => {
     const element = rootRef.current;
@@ -256,8 +258,8 @@ export function CanvasBoard({
     if (event.button !== 0) return;
     if (event.shiftKey || event.metaKey || event.ctrlKey) return;
     event.stopPropagation();
-    if (node && !selectedNodeIds.includes(node.id)) onSelectNode(node.id);
-    const ids = groupId ? groupMemberIds(document.nodes, groupId) : node ? (selectedNodeIds.includes(node.id) ? selectedNodeIds : [node.id]) : [];
+    if (node && !selectedSet.has(node.id)) onSelectNode(node.id);
+    const ids = groupId ? groupMemberIds(document.nodes, groupId) : node ? (selectedSet.has(node.id) ? selectedNodeIds : [node.id]) : [];
     if (!ids.length) return;
     gestureRef.current = { kind: "node", startX: event.clientX, startY: event.clientY, items: document.nodes.filter((entry) => ids.includes(entry.id)).map((entry) => ({ id: entry.id, originX: entry.x, originY: entry.y })) };
     if (!groupId) rootRef.current?.setPointerCapture(event.pointerId);
@@ -299,19 +301,19 @@ export function CanvasBoard({
         }}
       >
         <CanvasGroups document={document} positions={positions} onRenameGroup={onRenameGroup} onToggleGroup={(groupId) => { onToggleGroup(groupId); onSelectNode(null); }} onGroupPointerDown={(event, groupId) => startNodeDrag(event, null, groupId)} />
-        <CanvasEdges document={{ ...document, nodes: visibleNodes }} positions={positions} onOpenMenu={openEdgeMenu} />
+        <CanvasEdges nodes={visibleNodes} edges={document.edges} positions={positions} onOpenMenu={openEdgeMenu} />
 
         {visibleNodes.map((node) => (
           <CanvasNodeView
             key={node.id}
             node={node}
             position={positions.get(node.id) ?? node}
-            selected={selectedNodeIds.includes(node.id)} queued={queuedNodeIds.includes(node.id)}
+            selected={selectedSet.has(node.id)} queued={queuedSet.has(node.id)}
             connectFrom={connectFrom} viewportScale={document.viewport.k}
             onPointerDown={(event) => startNodeDrag(event, node)}
             onSelect={(additive) => {
               if (additive) onSelectNode(node.id, true);
-              else if (!selectedNodeIds.includes(node.id)) onSelectNode(node.id);
+              else if (!selectedSet.has(node.id)) onSelectNode(node.id);
             }}
             onPreview={() => onPreviewNode(node.id)}
             onPromptChange={(value) => onPromptChange(node.id, value)}
@@ -319,7 +321,7 @@ export function CanvasBoard({
             onContextMenu={(event) => {
               event.preventDefault();
               event.stopPropagation();
-              const keepGroup = selectedNodeIds.length > 1 && selectedNodeIds.includes(node.id);
+              const keepGroup = selectedNodeIds.length > 1 && selectedSet.has(node.id);
               if (!keepGroup) onSelectNode(node.id);
               const rect = rootRef.current?.getBoundingClientRect();
               setMenu({
