@@ -564,6 +564,20 @@ export function groupMemberIds(nodes: readonly MediaCanvasNode[], groupId: strin
   return nodes.filter((node) => node.groupId === groupId).map((node) => node.id);
 }
 
+export function searchCanvasNodes(
+  nodes: readonly MediaCanvasNode[],
+  query: string,
+): MediaCanvasNode[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  return nodes.filter(
+    (node) =>
+      node.id.toLowerCase().includes(needle) ||
+      (node.title ?? "").toLowerCase().includes(needle) ||
+      node.prompt.toLowerCase().includes(needle),
+  );
+}
+
 export function collapsedGroupIds(document: MediaCanvasDocument): Set<string> {
   const ids = new Set<string>();
   for (const group of document.groups ?? []) {

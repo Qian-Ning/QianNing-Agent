@@ -3970,6 +3970,8 @@ sklm: {
     "dismiss": "Schließen",
     "connectInput": "Eingangsport",
     "connectOutput": "Ausgangsport",
+    "searchNodes": "Knoten suchen",
+    "searchNoMatches": "Keine Treffer",
     "collapseGroup": "Gruppe einklappen",
     "expandGroup": "Gruppe ausklappen",
     "groupTitle": "Gruppentitel",

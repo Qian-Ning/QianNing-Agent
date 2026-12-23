@@ -3933,6 +3933,8 @@ export const ptBR = {
     "dismiss": "Dispensar",
     "connectInput": "Porta de entrada",
     "connectOutput": "Porta de saída",
+    "searchNodes": "Pesquisar nós",
+    "searchNoMatches": "Nenhuma correspondência",
     "collapseGroup": "Recolher grupo",
     "expandGroup": "Expandir grupo",
     "groupTitle": "Título do grupo",

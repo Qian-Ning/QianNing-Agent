@@ -4000,6 +4000,8 @@ importConfirm: "İçe aktarılan uzantılar ajan sürecinde, ajanın kendi araç
     "dismiss": "Kapat",
     "connectInput": "Giriş bağlantısı",
     "connectOutput": "Çıkış bağlantısı",
+    "searchNodes": "Düğüm ara",
+    "searchNoMatches": "Eşleşme yok",
     "collapseGroup": "Grubu daralt",
     "expandGroup": "Grubu genişlet",
     "groupTitle": "Grup başlığı",

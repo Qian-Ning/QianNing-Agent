@@ -3965,6 +3965,8 @@ sklm: {
     "dismiss": "关闭",
     "connectInput": "输入端口",
     "connectOutput": "输出端口",
+    "searchNodes": "搜索节点",
+    "searchNoMatches": "没有匹配",
     "collapseGroup": "折叠分组",
     "expandGroup": "展开分组",
     "groupTitle": "分组标题",

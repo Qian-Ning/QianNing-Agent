@@ -4016,6 +4016,8 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "dismiss": "Dismiss",
     "connectInput": "Input port",
     "connectOutput": "Output port",
+    "searchNodes": "Search nodes",
+    "searchNoMatches": "No matches",
     "collapseGroup": "Collapse group",
     "expandGroup": "Expand group",
     "groupTitle": "Group title",

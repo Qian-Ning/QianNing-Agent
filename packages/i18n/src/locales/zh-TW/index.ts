@@ -3963,6 +3963,8 @@ sklm: {
     "dismiss": "關閉",
     "connectInput": "輸入埠",
     "connectOutput": "輸出埠",
+    "searchNodes": "搜尋節點",
+    "searchNoMatches": "沒有符合",
     "collapseGroup": "摺疊分組",
     "expandGroup": "展開分組",
     "groupTitle": "分組標題",
