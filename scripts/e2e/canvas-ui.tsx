@@ -49,7 +49,7 @@ globalThis.canvasUiProbe = async () => {
   const now = "2026-12-22T00:00:00.000Z";
   const base = createMediaCanvasDocument({ id: "canvas-1", title: "Probe Board", now });
   let currentDoc = applyMediaCanvasOps(base, [
-    { type: "add_node", node: { id: "node-a", type: "image", x: 80, y: 80, width: 240, height: 160, title: "Hero shot", prompt: "a red bicycle", params: {}, outputs: [], status: "draft", createdAt: now, updatedAt: now } },
+    { type: "add_node", node: { id: "node-a", type: "image", x: 80, y: 80, width: 240, height: 160, title: "Hero shot", prompt: "a red bicycle", params: {}, outputs: [{ id: "out-a", status: "succeeded", path: "C:/tmp/hero.png", mimeType: "image/png" }], primaryOutputId: "out-a", status: "succeeded", createdAt: now, updatedAt: now } },
     { type: "add_node", node: { id: "node-b", type: "image", x: 420, y: 80, width: 240, height: 160, title: "Second shot", prompt: "a blue bicycle", params: {}, outputs: [], status: "draft", createdAt: now, updatedAt: now } },
     { type: "add_node", node: { id: "node-t", type: "text", x: 80, y: 300, width: 240, height: 140, prompt: "notes", params: {}, outputs: [], status: "draft", createdAt: now, updatedAt: now } },
   ]);
@@ -90,6 +90,23 @@ globalThis.canvasUiProbe = async () => {
     );
     await painted();
     await painted();
+
+    const topbar = container.querySelector<HTMLElement>(".canvas-topbar");
+    assert(topbar, "canvas topbar missing");
+    const bar = topbar!.getBoundingClientRect();
+    const controls = [...topbar!.querySelectorAll<HTMLElement>("button, input, select")];
+    for (const control of controls) {
+      const rect = control.getBoundingClientRect();
+      const label = control.textContent?.trim() || control.getAttribute("aria-label") || control.tagName;
+      assert(rect.width > 0 && rect.height > 0, `topbar control hidden: ${label}`);
+      assert(rect.left >= bar.left - 1 && rect.right <= bar.right + 1, `topbar control overflows: ${label}`);
+      assert(rect.top >= bar.top - 1 && rect.bottom <= bar.bottom + 1, `topbar control outside bar: ${label}`);
+      assert(control.scrollHeight <= control.clientHeight + 2, `topbar control wraps text: ${label}`);
+    }
+    const newVideo = controls.find(
+      (control) => control.tagName === "BUTTON" && control.textContent?.trim() === i18n.t("canvas.newVideoNode"),
+    );
+    assert(newVideo, "new video button missing from the topbar");
 
     const search = container.querySelector<HTMLInputElement>(".canvas-search-input");
     assert(search, "canvas search missing");
@@ -145,6 +162,19 @@ globalThis.canvasUiProbe = async () => {
     click(container.querySelector(".canvas-group-toggle"), "group expand failed");
     await until(() => nodes().length === 3, "expanded group did not restore member nodes");
 
+    click(nodeByTitle("Hero shot"), "hero node missing");
+    await until(() => nodeByTitle("Hero shot")?.classList.contains("is-selected") ?? false, "hero node not selected");
+    const deriveVideo = [...container.querySelectorAll<HTMLButtonElement>(".canvas-inspector button")].find(
+      (button) => button.textContent?.trim() === i18n.t("canvas.deriveVideo"),
+    );
+    assert(deriveVideo, "inspector image-to-video action missing");
+    click(deriveVideo, "derive video action failed");
+    await until(() => nodes().length === 4, "derive video did not add a video node");
+    await until(
+      () => container.querySelector(".canvas-node.is-selected")?.classList.contains("canvas-node-video") ?? false,
+      "derived video node was not selected",
+    );
+
     const shortcuts = [...container.querySelectorAll<HTMLButtonElement>("button")].find(
       (button) => button.textContent?.trim() === i18n.t("canvas.shortcutsOpen"),
     );
@@ -162,7 +192,7 @@ globalThis.canvasUiProbe = async () => {
     await until(() => !container.querySelector(".canvas-shortcuts-dialog"), "Escape did not close the shortcuts dialog");
     assert(document.activeElement === shortcuts, "focus was not restored to the shortcuts button");
 
-    return { ok: true, nodes: nodes().length, groupTitle: "Group 1" };
+    return { ok: true, nodes: nodes().length, groupTitle: "Group 1", topbarHeight: Math.round(bar.height) };
   } finally {
     root.unmount();
     container.remove();

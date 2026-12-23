@@ -107,14 +107,17 @@
 
 
 .canvas-ghost-button {
+  flex: 0 0 auto;
   height: var(--ds-field-height);
   padding: 0 12px;
   background: transparent;
   color: var(--ds-text-secondary);
+  white-space: nowrap;
 }
 
 
 .canvas-icon-button {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -279,9 +282,10 @@
   align-items: center;
   justify-content: space-between;
   flex: 0 0 auto;
-  gap: 12px;
-  height: 48px;
-  padding: 0 14px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 48px;
+  padding: 6px 14px;
   border-bottom: 1px solid var(--ds-border-subtle);
   background: var(--ds-bg-elevated);
 }
@@ -292,6 +296,17 @@
   align-items: center;
   min-width: 0;
   gap: 8px;
+}
+
+.canvas-topbar-right {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.canvas-topbar .canvas-ghost-button {
+  padding: 0 8px;
 }
 
 .canvas-find-dialog {
@@ -334,14 +349,15 @@
   gap: 8px;
 }
 
-.canvas-search {
+.canvas-search-box {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 6px;
 }
 
 .canvas-search-input {
-  width: 140px;
+  width: clamp(100px, 10vw, 130px);
   height: 30px;
   padding: 0 8px;
   border: 1px solid var(--ds-border-subtle);
@@ -364,7 +380,9 @@
 }
 
 .canvas-title-input {
-  width: min(320px, 38vw);
+  flex: 0 1 260px;
+  width: clamp(140px, 22vw, 320px);
+  min-width: 0;
   height: 30px;
   padding: 0 8px;
   border-color: transparent;
@@ -379,6 +397,8 @@
 }
 
 .canvas-save-state {
+  flex: 0 0 auto;
+  white-space: nowrap;
   color: var(--ds-text-faint);
   font-size: var(--text-xs);
   white-space: nowrap;
