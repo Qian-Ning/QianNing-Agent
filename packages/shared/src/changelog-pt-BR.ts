@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "Os cabeçalhos da lista de projetos e do editor da tela agora reservam a faixa da barra de título da janela e quebram em larguras estreitas; título, Importar JSON, Abrir bancada e Novo vídeo permanecem totalmente visíveis.",
+      "Nós de imagem com saída agora oferecem a ação Nó de imagem para vídeo no inspetor, além da derivação pela caixa de diálogo de prévia.",
+    ],
+  },
+  {
     version: "3.0.0",
     date: "2026-12-23",
     highlights: [

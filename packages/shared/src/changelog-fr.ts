@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "Les en-têtes de la liste de projets et de l’éditeur du canevas réservent désormais la bande de la barre de titre et passent à la ligne sur les largeurs étroites ; le titre, Importer JSON, Ouvrir l’atelier et Nouvelle vidéo restent entièrement visibles.",
+      "Les nœuds image avec sortie proposent désormais l’action Nœud image-vers-vidéo dans l’inspecteur, en plus de la dérivation depuis la boîte de dialogue d’aperçu.",
+    ],
+  },
+  {
     version: "3.0.0",
     date: "2026-12-23",
     highlights: [

@@ -30,6 +30,14 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "Canvas project and editor headers now reserve the window titlebar band and wrap on narrow widths, so the title, Import JSON, Open workbench, and new-video actions stay fully visible.",
+      "Image nodes with an output now offer an image-to-video action in the inspector, in addition to deriving from the preview dialog.",
+    ],
+  },
+  {
     version: "3.0.0",
     date: "2026-12-23",
     highlights: [
@@ -1417,6 +1425,14 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "画布项目页和编辑器顶栏改为预留窗口标题栏高度，并在窄宽度下自动换行；标题、导入 JSON、打开工作台和新建视频等操作不再被遮挡或裁切。",
+      "已有输出的图片节点在检查器里新增「图生视频节点」操作，除了从预览对话框派生外，也可以直接创建视频节点。",
+    ],
+  },
+  {
     version: "3.0.0",
     date: "2026-12-23",
     highlights: [
@@ -2803,6 +2819,14 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "畫布專案頁與編輯器頂欄改為預留視窗標題列高度，並在窄寬度下自動換行；標題、匯入 JSON、開啟工作台與新增影片等操作不再被遮擋或裁切。",
+      "已有輸出的圖片節點在檢查器新增「圖生影片節點」操作，除了從預覽對話方塊派生外，也可以直接建立影片節點。",
+    ],
+  },
   {
     version: "3.0.0",
     date: "2026-12-23",

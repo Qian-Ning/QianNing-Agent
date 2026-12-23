@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "Kopfzeilen der Leinwand-Projektliste und des Editors reservieren jetzt den Fenstertitelstreifen und brechen bei schmalen Breiten um; Titel, JSON importieren, Workbench öffnen und Neues Video bleiben vollständig sichtbar.",
+      "Bildknoten mit Ausgabe bieten jetzt im Inspektor die Aktion Bild-zu-Video-Node an, zusätzlich zum Ableiten aus dem Vorschau-Dialog.",
+    ],
+  },
+  {
     version: "3.0.0",
     date: "2026-12-23",
     highlights: [
