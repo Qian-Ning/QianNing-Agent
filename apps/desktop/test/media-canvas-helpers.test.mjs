@@ -130,10 +130,12 @@ test("canvas nodes become the same workbench request as the generation page", as
       collapsedGroupIds,
       createGroupOps,
       deriveDraftFromImage,
+      findCanvasMatches,
       formatMediaDimensions,
       formatMediaDuration,
       groupMemberIds,
       nextDialogFocusIndex,
+      replaceCanvasPromptOps,
       nudgeNodeOps,
       searchCanvasNodes,
       toggleGroupCollapsedOps,
@@ -230,6 +232,21 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.equal(nextDialogFocusIndex(3, 2, false), 0);
     assert.equal(nextDialogFocusIndex(3, 0, true), 2);
     assert.equal(nextDialogFocusIndex(3, 1, false), 2);
+    const replaceDoc = {
+      ...document,
+      nodes: [
+        { ...source, id: "p1", prompt: "red red sky" },
+        { ...note, id: "p2", prompt: "red moon" },
+      ],
+    };
+    assert.equal(findCanvasMatches(replaceDoc.nodes, ["p1"], "red"), 2);
+    assert.equal(findCanvasMatches(replaceDoc.nodes, ["p1", "p2"], "red"), 3);
+    assert.equal(findCanvasMatches(replaceDoc.nodes, ["p1"], ""), 0);
+    const replaced = replaceCanvasPromptOps(replaceDoc, ["p1"], "red", "blue");
+    assert.equal(replaced.replaced, 2);
+    assert.equal(replaced.ops[0].type, "update_node");
+    assert.equal(replaced.ops[0].patch.prompt, "blue blue sky");
+    assert.deepEqual(replaceCanvasPromptOps(replaceDoc, ["p1"], "", "x"), { ops: [], replaced: 0 });
     assert.deepEqual(nudgeNodeOps([source, note], [source.id], 5, -2), [
       { type: "move_node", id: source.id, x: source.x + 5, y: source.y - 2 },
     ]);

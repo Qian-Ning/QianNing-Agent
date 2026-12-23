@@ -294,6 +294,46 @@
   gap: 8px;
 }
 
+.canvas-find-dialog {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.canvas-find-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.canvas-find-input,
+.canvas-find-select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--ds-field-inset-bg);
+  color: var(--ds-text-primary);
+  font-size: var(--text-sm);
+}
+
+.canvas-find-input:focus-visible,
+.canvas-find-select:focus-visible {
+  border-color: var(--ds-accent);
+  background: var(--ds-field-inset-focus-bg);
+  outline: none;
+}
+
+.canvas-find-count {
+  color: var(--ds-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.canvas-find-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .canvas-search {
   display: flex;
   align-items: center;
