@@ -25,10 +25,7 @@ export function CanvasPage() {
   const providers = useAppStore((state) => state.providers);
   const activeSessionId = useAppStore((state) => state.activeSessionId) ?? "";
   const workspace = useCanvasWorkspace();
-  const generation = useCanvasGeneration({
-    applyOps: workspace.applyOps,
-    refreshLibrary: workspace.refreshLibrary,
-  });
+  const generation = useCanvasGeneration({ applyOps: workspace.applyOps, refreshLibrary: workspace.refreshLibrary, documentId: workspace.document?.id ?? null, nodes: workspace.document?.nodes ?? [] });
   const [titleDraft, setTitleDraft] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const selectedNodeId = selectedIds[selectedIds.length - 1] ?? null;
