@@ -527,7 +527,7 @@ test("canvas history moves snapshots backward and forward and clears redo on a n
     optimizeDeps: { noDiscovery: true, include: [] },
   });
   try {
-    const { CanvasHistory } = await server.ssrLoadModule("/src/features/canvas/canvas-history.ts");
+    const { CanvasHistory, loadCanvasHistory, saveCanvasHistory } = await server.ssrLoadModule("/src/features/canvas/canvas-history.ts");
     const base = createMediaCanvasDocument({
       id: "history",
       title: "Board",
@@ -551,6 +551,40 @@ test("canvas history moves snapshots backward and forward and clears redo on a n
     history.clear();
     assert.equal(history.canUndo, false);
     assert.equal(history.canRedo, false);
+
+    const store = new Map();
+    const storage = {
+      getItem: (key) => store.get(key) ?? null,
+      setItem: (key, value) => store.set(key, value),
+    };
+    const persisted = new CanvasHistory();
+    persisted.record(first);
+    persisted.record(second);
+    saveCanvasHistory(storage, "history", persisted, 5);
+    const restored = loadCanvasHistory(storage, "history", 5);
+    assert.equal(restored.canUndo, true);
+    assert.equal(restored.undo(third).title, "Second");
+    assert.equal(restored.canRedo, true);
+    assert.equal(loadCanvasHistory(storage, "history", 6).canUndo, false);
+    assert.equal(loadCanvasHistory(storage, "other", 5).canUndo, false);
+    for (const key of store.keys()) store.set(key, "{broken");
+    assert.equal(loadCanvasHistory(storage, "history", 5).canUndo, false);
+
+    const many = new CanvasHistory();
+    for (let index = 0; index < 15; index += 1) {
+      many.record({ ...first, title: `Step ${index}` });
+    }
+    saveCanvasHistory(storage, "history", many, 9);
+    const capped = loadCanvasHistory(storage, "history", 9);
+    let current = third;
+    let undoCount = 0;
+    let previous = capped.undo(current);
+    while (previous) {
+      undoCount += 1;
+      current = previous;
+      previous = capped.undo(current);
+    }
+    assert.equal(undoCount, 10);
   } finally {
     await server.close();
   }
