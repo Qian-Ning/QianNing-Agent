@@ -4051,6 +4051,7 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "generateQueueStopOnError": "Generate selected, stop on failure",
     "queueStopOnError": "Stop on failure",
     "autoLayout": "Auto layout",
+    "autoLayoutSelected": "Auto layout selected",
     "importJson": "Import JSON",
     "exportJson": "Export JSON",
     "exportSelected": "Export selected",

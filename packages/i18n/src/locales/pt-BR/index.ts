@@ -3968,6 +3968,7 @@ export const ptBR = {
     "generateQueueStopOnError": "Gerar seleção e parar em caso de erro",
     "queueStopOnError": "Parar em caso de erro",
     "autoLayout": "Layout automático",
+    "autoLayoutSelected": "Organizar selecionados automaticamente",
     "importJson": "Importar JSON",
     "exportJson": "Exportar JSON",
     "exportSelected": "Exportar seleção",

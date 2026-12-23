@@ -4005,6 +4005,7 @@ sklm: {
     "generateQueueStopOnError": "Auswahl generieren, bei Fehler stoppen",
     "queueStopOnError": "Bei Fehler stoppen",
     "autoLayout": "Automatisch anordnen",
+    "autoLayoutSelected": "Ausgewählte automatisch anordnen",
     "importJson": "JSON importieren",
     "exportJson": "JSON exportieren",
     "exportSelected": "Auswahl exportieren",

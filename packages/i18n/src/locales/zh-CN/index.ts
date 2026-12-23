@@ -4000,6 +4000,7 @@ sklm: {
     "generateQueueStopOnError": "按顺序生成，失败即停",
     "queueStopOnError": "失败时停止",
     "autoLayout": "自动布局",
+    "autoLayoutSelected": "自动布局所选",
     "importJson": "导入 JSON",
     "exportJson": "导出 JSON",
     "exportSelected": "导出选中素材",
