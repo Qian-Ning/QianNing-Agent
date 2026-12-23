@@ -16,6 +16,18 @@
   background: var(--ds-bg-secondary);
 }
 
+/* The desktop shell keeps the frameless titlebar as an absolute 46px band
+   above the main pane. Full-page routes start at y=0 underneath it, so the
+   canvas has to reserve that band or its header and actions sit under the
+   window controls. */
+:root:not([data-surface="mobile"]) .canvas-page {
+  padding-top: var(--ds-toolbar-height);
+}
+
+:root:not([data-surface="mobile"]) .canvas-page.canvas-projects-page {
+  padding-top: calc(var(--ds-toolbar-height) + 28px);
+}
+
 .canvas-projects-page {
   gap: 18px;
   padding: 28px 32px;
@@ -27,7 +39,12 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
+}
+
+.canvas-projects-head > div:first-child {
+  min-width: 0;
 }
 
 .canvas-projects-head h1 {
@@ -47,6 +64,8 @@
 
 .canvas-projects-actions {
   display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
