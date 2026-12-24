@@ -4483,6 +4483,8 @@ mod tests {
             .contains("native failure"));
     }
 
+    mod utf16_tests;
+
     #[tokio::test]
     async fn edit_preserves_crlf_line_endings() {
         let dir = tempfile::tempdir().unwrap();
