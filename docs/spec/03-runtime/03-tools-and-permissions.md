@@ -328,6 +328,10 @@ Serialization also protects the snapshot store, which both producers and `Edit`
 mutate: without the per-session permit, a concurrent record could land between a
 validation and its write.
 
+## 4e. Workspace diff collection hardening
+
+The host's workspace diff collector hardens every Git command it starts. It disables repository-configured hooks and `core.fsmonitor`, removes `GIT_DIR`, work-tree, index, object-store and config-injection environment variables, and turns off optional locks. Diff invocations also pass `--no-ext-diff` and `--no-textconv`, so reviewing a repository cannot run commands supplied by that repository's configuration or `.gitattributes`.
+
 ## 5. Bash Rules
 
 Host execution baseline:
