@@ -4099,7 +4099,7 @@ eleven-tool-round desktop paths are verified by
 
 #### E2E-106：SubmitPlan 拒绝进入可编辑计划并重新提交新工件
 
-- **先决条件**：项目绑定会话在 Plan 中与提供商处于空闲状态；
+- **先决条件**：项目绑定会话先在 Agent 模式下以 Auto 权限启动，再进入 Plan 并配置提供商；
 `.pi/plan/` 不存在或为空，并且工作区允许主机工件
   创造。
 - **步骤**： 1) 让 Agent 使用固定标题、Markdown 和
@@ -4107,12 +4107,14 @@ eleven-tool-round desktop paths are verified by
   `plan_approvals` 行。 3）检查卡牌的标题和神器开启者；确认开启者在内置文件
   视图中打开（该视图不可启动时回退到宿主机文件标签，D452），且
   question/description、validity/deadline 和状态不存在且仅提供批准和拒绝。
-  4) 打开审批模式菜单，选择自动，
-  并验证下一个批准默认为自动。 5) 拒绝
-  提案。 6) 确认持久模式为Plan，实时状态为可编辑`planning`，
-  批准门已清除，并接受稍后的提示。 7）让
+  4) 确认即使旧的设备级偏好为 Ask，主批准按钮也默认为 Auto。 5) 拒绝
+  提案。 6) 确认持久模式为 Plan，实时状态为可编辑 `planning`，
+  批准门已清除，并接受稍后的提示。 7) 让
   Agent 在新回合中修改并调用 `SubmitPlan` 一次，并带有完整的
-  快照。 8) 使用记住的自动模式批准第二个提案。
+  快照。 8) 使用主 Auto 按钮批准第二个提案。 9) 用 Ask、Accept edits 会话
+  以及全局默认为 Auto 的 inherit 会话重复，验证即使另一个会话处于活动状态，
+  每张卡片仍跟随自己的会话。 10) 在 Auto 会话中从菜单明确选择 Ask 批准，
+  确认返回 Agent 时使用 Ask。
 - **预期**：主机将准确提交的 Markdown 字节保留在新的文件中
   独特的神器，记录其相关的 path/hash/size 与结构化
   title/question，并且绝不让渲染器或 sidecar 写入或替换它。
@@ -4120,13 +4122,14 @@ eleven-tool-round desktop paths are verified by
   非 ASCII 标题字符。卡牌显示标题，并在内置文件视图中打开神器，
   该视图不可启动时回退到宿主机文件标签（D452）；
   它不需要内联 question/Markdown/hash/size 或 validity/deadline
-  指标。选择的审批方式会被本地记住，以便下次使用
-  批准。
+  指标。审批默认值跟随所属会话的有效权限，忽略旧的设备级审批历史。
+  主按钮批准在 Plan → Agent 之间保留 Auto；明确选择菜单项会改变执行权限。
+  拒绝不发送模式并保留原权限。
   第一行的拒绝是终止的，离开持久模式 Plan，并返回
   实时状态到可编辑规划。后来的 prompt/resubmission 创建了一个
   第二个完整的 Markdown 快照和不同的 `.pi/plan/*.md` 工件；
   第一个工件字节保持不变。批准第二项提案
-记住的自动模式仍然将相同的 Agent 更改为 Agent 并排队执行。
+会话的 Auto 模式仍然将相同的 Agent 更改为 Agent 并排队执行。
 - **链接规格**：`03-runtime/01-ipc-protocol.md`，
   `03-runtime/02-agent-runtime.md`、`03-runtime/04-data-storage.md`、
   `03-runtime/06-host-rpc-protocol.md`、`04-ux/03-permission-ux.md`、
@@ -4402,7 +4405,7 @@ eleven-tool-round desktop paths are verified by
 - **预期**：Agent 是默认值；输入左侧的 Composer 芯片是
   唯一的活动会话 Agent/Plan/Goal 控制； Plan 和 Goal 展示
   Ask/Accept edits/Auto，提交的标题，工件开启器，
-  记住批准模式，仅限 approve/reject，shell catalog/fallback 状态，
+  跟随所属会话的有效审批模式，仅限 approve/reject，shell catalog/fallback 状态，
   和局部失败关闭状态。否
   聊天模式，`/chat-mode`，请求更改操作，内联 Markdown/hash/size
   要求，或暴露过时的可操作队列；终端检查站
