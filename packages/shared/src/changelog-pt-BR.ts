@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "3.0.2",
+    date: "2026-12-25",
+    highlights: [
+      "A revisão do espaço de trabalho, a aprovação de planos, o log de auditoria e a recuperação de transcrições estão mais seguros: comandos de diff do Git ignoram hooks, fsmonitor e auxiliares textconv do repositório, a aprovação de Plan/Goal segue a permissão da sessão proprietária, nomes de chaves de credenciais são mascarados antes de gravar a auditoria, e finais de transcrição rasgados não fazem mais as atualizações de mensagens falharem.",
+      "As ferramentas do Windows estão mais fiéis: objetos de pipeline do PowerShell usam a formatação do console enquanto preservam stderr nativo e códigos de saída, e Read/Edit mantêm arquivos UTF-16 LE/BE com BOM em sua codificação e ordem de bytes originais.",
+    ],
+  },
+  {
     version: "3.0.1",
     date: "2026-12-24",
     highlights: [

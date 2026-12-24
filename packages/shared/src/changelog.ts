@@ -30,6 +30,14 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "3.0.2",
+    date: "2026-12-25",
+    highlights: [
+      "Workspace review, plan approval, audit logging, and transcript recovery are safer: Git diff commands ignore repository hooks, fsmonitor and textconv helpers, Plan/Goal approval follows the owning session's permission, credential key names are redacted before audit writes, and torn transcript tails no longer fail message updates.",
+      "Windows tooling is more faithful: PowerShell pipeline objects use console formatting while native stderr and exit codes are preserved, and Read/Edit keep BOM-marked UTF-16 LE/BE files in their original encoding and byte order.",
+    ],
+  },
+  {
     version: "3.0.1",
     date: "2026-12-24",
     highlights: [
@@ -1425,6 +1433,14 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "3.0.2",
+    date: "2026-12-25",
+    highlights: [
+      "工作区评审、计划审批、审计日志与转录恢复更安全：Git 差异命令忽略仓库 hooks、fsmonitor 和 textconv 辅助程序；Plan/Goal 审批跟随所属会话的权限；审计写入前会遮蔽凭据类字段名；被撕裂的转录尾部不再导致消息更新失败。",
+      "Windows 工具更贴近真实终端：PowerShell 管道对象按控制台格式输出，同时保留原生命令 stderr 与退出码；Read/Edit 会保留带 BOM 的 UTF-16 LE/BE 文件原始编码与字节序。",
+    ],
+  },
+  {
     version: "3.0.1",
     date: "2026-12-24",
     highlights: [
@@ -2819,6 +2835,14 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "3.0.2",
+    date: "2026-12-25",
+    highlights: [
+      "工作區評審、計畫審批、稽核日誌與逐字稿恢復更安全：Git 差異命令忽略倉庫 hooks、fsmonitor 與 textconv 輔助程式；Plan/Goal 審批跟隨所屬工作階段的權限；稽核寫入前會遮蔽憑證類欄位名稱；被撕裂的逐字稿尾端不再導致訊息更新失敗。",
+      "Windows 工具更貼近真實終端：PowerShell 管線物件依主控台格式輸出，同時保留原生命令 stderr 與結束碼；Read/Edit 會保留帶 BOM 的 UTF-16 LE/BE 檔案原始編碼與位元組順序。",
+    ],
+  },
   {
     version: "3.0.1",
     date: "2026-12-24",
