@@ -47,6 +47,13 @@
 - **预期：** 该 scheme 能送出片段且 canvas 不被污染，因此 `toDataURL` 返回 PNG，画出的像素也不止一种颜色。副本落在该能力自己的 `thumbs` 目录里、紧挨着渲染文件，按 PNG 解出来是 64x48；两次拒绝都是在**处理函数的载荷**里回 `ok: false`，而调用本身成功 —— 拒绝不能经由一条坏掉的通道也能成立，所以信封层同样断言。
 - **状态：** `pnpm test:e2e:media-poster-frame` 自动覆盖。需要先构建桌面应用；这里刻意不启动 host core，因为被测的 scheme、preload 桥与通道都住在主进程，窗口在没有它时照常打开。触发取帧的产品路径（一次生成跑完、把帧交出去）由渲染层自己的测试覆盖；本场景负责的是只有真 Chromium 才能回答的那一半。它**不是**对该 scheme `Access-Control-Allow-Origin` 头的守卫：把头拿掉，本场景并不会失败 —— 在 `file://` 与 `http://` 两种渲染层下都实测过（该 scheme 以 `standard`、`secure`、`corsEnabled`、`stream` 注册，其处理函数经 `protocol.handle` 作答）。
 
+### E2E-CANVAS-editor-ui
+
+- **前提：** 使用隔离的临时 Electron 配置目录，并在组件夹具（`scripts/e2e/canvas-ui.tsx`）中用 mock 的画布与素材库 API 渲染真实 `CanvasPage`；不启动 host core、不接服务商、不需要凭据，也不触碰用户数据。
+- **步骤：** 打开预置了 2 个图片节点和 1 个文本节点的画布。搜索 `bicycle`，检查匹配数量与首个选中节点；按 Enter 切到第二个匹配，按 Escape 清空。用方向右键微移选中节点。Shift 多选两个图片节点，打开节点右键菜单，创建分组，折叠后展开。打开快捷键对话框，按 Tab、Shift+Tab，再按 Escape。
+- **预期：** 搜索显示 `1 / 2` 并选中匹配节点，Enter 切到下一个，Escape 清空查询。方向右键把选中节点移动 1 个世界单位。创建分组后出现 `Group 1` 画框；折叠隐藏两个成员但保留文本节点，展开后恢复。快捷键对话框打开时获得初始焦点，Tab/Shift+Tab 保持在对话框控件内，Escape 关闭并把焦点还给快捷键按钮。
+- **状态：** 由 `pnpm test:e2e:canvas-ui`（`scripts/e2e-canvas-ui.mjs`）自动覆盖。隐藏的 Electron 窗口使用临时 user-data 目录，探针完成后退出，不会附着到正在运行的桌面实例。
+
 ## 1. 目标
 
 ### Unicode RPC 传输测试入口

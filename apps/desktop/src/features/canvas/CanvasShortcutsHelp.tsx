@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDialogFocus } from "./useDialogFocus";
 
 function isTypingTarget(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
@@ -24,21 +25,18 @@ const ROWS = [
 export function CanvasShortcutsHelp() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, () => setOpen(false), open);
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "?" && !isTypingTarget(event.target)) {
         event.preventDefault();
         setOpen((value) => !value);
-        return;
-      }
-      if (open && event.key === "Escape") {
-        event.stopPropagation();
-        setOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown, true);
     return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [open]);
+  }, []);
   return (
     <>
       <button
@@ -58,10 +56,12 @@ export function CanvasShortcutsHelp() {
           }}
         >
           <div
+            ref={dialogRef}
             className="canvas-preview-dialog canvas-shortcuts-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="canvas-shortcuts-title"
+            tabIndex={-1}
           >
             <header className="canvas-preview-head">
               <strong id="canvas-shortcuts-title">{t("canvas.shortcutsTitle")}</strong>

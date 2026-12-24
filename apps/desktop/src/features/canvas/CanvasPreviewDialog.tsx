@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { MediaCanvasNode } from "@pi-desktop/shared";
 import { CanvasFileActions } from "./CanvasFileActions";
 import { CanvasMediaPreview } from "./CanvasMediaPreview";
+import { useDialogFocus } from "./useDialogFocus";
 
 /** Large preview for a node's primary output, opened by double-clicking it. */
 export function CanvasPreviewDialog({
@@ -25,6 +26,8 @@ export function CanvasPreviewDialog({
   onSelectPrimary: (outputId: string) => void;
 }) {
   const { t } = useTranslation();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(dialogRef, onClose);
   const primaryIndex = Math.max(0, node.outputs.findIndex((output) => output.id === node.primaryOutputId));
   const [outputIndex, setOutputIndex] = useState(primaryIndex);
   const shownIndex = node.outputs.length ? Math.min(outputIndex, node.outputs.length - 1) : 0;
@@ -33,15 +36,6 @@ export function CanvasPreviewDialog({
     shownOutput && shownOutput.id !== node.primaryOutputId
       ? { ...node, primaryOutputId: shownOutput.id }
       : node;
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.stopPropagation();
-      onClose();
-    };
-    window.addEventListener("keydown", onKeyDown, true);
-    return () => window.removeEventListener("keydown", onKeyDown, true);
-  }, [onClose]);
   useEffect(() => {
     setOutputIndex(primaryIndex);
   }, [node.id, primaryIndex]);
@@ -62,10 +56,12 @@ export function CanvasPreviewDialog({
       }}
     >
       <div
+        ref={dialogRef}
         className="canvas-preview-dialog"
         role="dialog"
         aria-modal="true"
         aria-label={t("canvas.preview")}
+        tabIndex={-1}
       >
         <header className="canvas-preview-head">
           <div className="canvas-preview-title">

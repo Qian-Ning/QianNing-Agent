@@ -2,6 +2,26 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "Kopfzeilen der Leinwand-Projektliste und des Editors reservieren jetzt den Fenstertitelstreifen und brechen bei schmalen Breiten um; Titel, JSON importieren, Workbench öffnen und Neues Video bleiben vollständig sichtbar.",
+      "Bildknoten mit Ausgabe bieten jetzt im Inspektor die Aktion Bild-zu-Video-Node an, zusätzlich zum Ableiten aus dem Vorschau-Dialog.",
+    ],
+  },
+  {
+    version: "3.0.0",
+    date: "2026-12-23",
+    highlights: [
+      "Neue unendliche Medien-Leinwand: Bilder und Videos aus der Bibliothek auf einer visuellen Fläche anordnen, Prompts in Textnotizen schreiben, Referenzbilder sowie erste/letzte Videoframes verbinden und jede Darstellung als Bibliotheksreferenz behalten.",
+      "Boards mit Mehrfachauswahl und Auswahlrahmen, Ausrichten/Verteilen und Fanglinien, benannten Gruppenrahmen zum Einklappen und gemeinsamen Verschieben, Textnotizen, Größenanfassern, Tastaturverschiebung, Knotensuche, Suchen-und-Ersetzen sowie einstufigem Rückgängig/Wiederholen gestalten, das ein erneutes Öffnen überdauert.",
+      "Direkt an Leinwandknoten generieren und Auswahlen über den bestehenden Workbench-Dienst einreihen – mit Fortschritt, Wiederholungen, Pause/Fortsetzen, Stopp, Stopp bei Fehler und wartenden Aufträgen, die nach dem erneuten Öffnen pausiert wiederhergestellt werden.",
+      "Ergebnisse in einer größeren Vorschau mit Blättern, Öffnen/Speichern/Im Ordner anzeigen/Pfad kopieren, Bildmaßen und Videodauer, Batch-Export mit Knotentiteln sowie JSON-Import, -Zusammenführung und -Export für ganze Boards nutzen.",
+      "Leinwanddokumente liegen in host-core Schema v31 mit optimistischer Revisionsprüfung; fehlende Bibliotheksdateien werden zu Platzhaltern, Rückgängig-Verlauf und Warteschlangen pro Leinwand gespeichert und der 500-Knoten-Pfad vermeidet wiederholte lineare Suchen.",
+      "Windows-SSH-Hosts können sich per Passwort über einen Askpass-Helfer anmelden, der von der App-Executable ausgeführt wird; das Geheimnis liegt nur in einer kurzlebigen 0600-Datei und erscheint nie in der SSH-Befehlszeile.",
+    ],
+  },
+  {
     version: "2.17.1",
     date: "2026-12-15",
     highlights: [

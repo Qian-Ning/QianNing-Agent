@@ -134,14 +134,15 @@ export function useCanvasWorkspace() {
   }, [setDocument]);
 
   flushRef.current = flush;
-  const { exportCanvas, importCanvas } = useCanvasFileTransfer({ documentRef, flush: flushRef, clearSaveTimer, generationRef, changesRef, savedChangesRef, setConflict, setError, setDocument, setCanvases });
+  const applyOpsRef = useRef<(ops: readonly MediaCanvasOp[]) => void>(() => {});
+  const { exportCanvas, importCanvas, mergeCanvas } = useCanvasFileTransfer({ documentRef, flush: flushRef, clearSaveTimer, generationRef, changesRef, savedChangesRef, setConflict, setError, setDocument, setCanvases, applyOps: (ops) => applyOpsRef.current(ops) });
 
   const refreshLibrary = useCanvasBootstrap({ setCanvases, setLibrary, setError, setLoading, clearSaveTimer });
   const schedule = useCallback(() => {
     clearSaveTimer();
     saveTimer.current = window.setTimeout(() => void flushRef.current(), 700);
   }, [clearSaveTimer]);
-  const history = useCanvasHistory({ documentId: document?.id ?? null, documentRef, setDocument, schedule, changesRef });
+  const history = useCanvasHistory({ documentId: document?.id ?? null, documentRevision: document?.revision ?? null, documentRef, setDocument, schedule, changesRef });
   const commit = useCallback(
     (
       mutator: (current: MediaCanvasDocument) => MediaCanvasDocument,
@@ -171,6 +172,8 @@ export function useCanvasWorkspace() {
       commit((current) => applyMediaCanvasOps(current, ops), record),
     [commit],
   );
+
+  applyOpsRef.current = applyOps;
 
   const addLibraryEntry = useCallback(
     (entry: MediaLibraryEntry, board: BoardSize): string | null => {
@@ -351,6 +354,7 @@ export function useCanvasWorkspace() {
     duplicateCanvas,
     exportCanvas,
     importCanvas,
+    mergeCanvas,
     openCanvas,
     closeCanvas,
     deleteCanvas,

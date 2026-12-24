@@ -30,6 +30,26 @@ export type ChangelogEntry = {
 
 const enEntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "Canvas project and editor headers now reserve the window titlebar band and wrap on narrow widths, so the title, Import JSON, Open workbench, and new-video actions stay fully visible.",
+      "Image nodes with an output now offer an image-to-video action in the inspector, in addition to deriving from the preview dialog.",
+    ],
+  },
+  {
+    version: "3.0.0",
+    date: "2026-12-23",
+    highlights: [
+      "New infinite media canvas: place library images and videos on a visual board, write prompts in text nodes, connect reference images and first/last video frames, and keep every render as a library reference.",
+      "Shape a board with multi-select and marquee selection, align/distribute and snapping guides, titled group frames that collapse and move as one, text notes, resize handles, keyboard nudging, node search, find-and-replace, and one-step undo/redo that survives reopening.",
+      "Generate directly on canvas nodes and queue selections through the existing workbench service, with progress, retries, pause/resume, stop, stop-on-failure, and waiting jobs restored paused after reopening.",
+      "Work with outputs in a larger preview with paging, open/save/reveal/copy-path actions, image dimensions and video duration, batch export named after node titles, and JSON import, merge, and export for whole boards.",
+      "Canvas documents are stored in host-core schema v31 with optimistic revisions; missing library assets degrade to placeholders, undo history and waiting queues persist per canvas, and the 500-node path drops repeated linear lookups.",
+      "Windows SSH hosts can authenticate with a password through an askpass helper run by the app executable; the secret lives only in a short-lived 0600 file and never appears on the SSH command line.",
+    ],
+  },
+  {
     version: "2.17.1",
     date: "2026-12-15",
     highlights: [
@@ -1405,6 +1425,26 @@ const enEntries: ChangelogEntry[] = [
 
 const zhCNEntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "画布项目页和编辑器顶栏改为预留窗口标题栏高度，并在窄宽度下自动换行；标题、导入 JSON、打开工作台和新建视频等操作不再被遮挡或裁切。",
+      "已有输出的图片节点在检查器里新增「图生视频节点」操作，除了从预览对话框派生外，也可以直接创建视频节点。",
+    ],
+  },
+  {
+    version: "3.0.0",
+    date: "2026-12-23",
+    highlights: [
+      "全新无限画布：把素材库里的图片和视频放到可视化画板上，用文本节点写提示词，连接参考图与视频首尾帧，每次渲染仍是素材库引用。",
+      "多选与框选、对齐/等距与吸附参考线、可折叠并可整体拖动的分组画框、文本节点、缩放柄、方向键微移、节点搜索、查找替换，以及重开画布后仍可用的单步撤销/重做。",
+      "直接在画布节点上生成，按顺序把选中节点送入现有工作台服务排队，支持进度、重试、暂停/继续、停止、失败即停；重新打开后等待任务以暂停状态恢复。",
+      "输出支持大图预览与分页、打开/另存为/显示文件夹/复制路径、图片尺寸与视频时长、按节点标题命名批量导出，以及整张画布的 JSON 导入、合并和导出。",
+      "画布文档存储于 host-core schema v31，使用乐观 revision 校验；素材库缺失资源降级为占位提示，撤销历史和等待队列按画布持久化，500 节点路径去掉了重复线性查找。",
+      "Windows 可通过由应用可执行文件运行的 askpass 助手用密码登录 SSH 主机；密码只保存在短命的 0600 文件中，不会出现在 SSH 命令行。",
+    ],
+  },
+  {
     version: "2.17.1",
     date: "2026-12-15",
     highlights: [
@@ -2779,6 +2819,26 @@ const zhCNEntries: ChangelogEntry[] = [
 ];
 
 const zhTWEntries: ChangelogEntry[] = [
+  {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "畫布專案頁與編輯器頂欄改為預留視窗標題列高度，並在窄寬度下自動換行；標題、匯入 JSON、開啟工作台與新增影片等操作不再被遮擋或裁切。",
+      "已有輸出的圖片節點在檢查器新增「圖生影片節點」操作，除了從預覽對話方塊派生外，也可以直接建立影片節點。",
+    ],
+  },
+  {
+    version: "3.0.0",
+    date: "2026-12-23",
+    highlights: [
+      "全新無限畫布：把素材庫裡的圖片和影片放到視覺化畫板上，用文字節點寫提示詞，連接參考圖與影片首尾幀，每次算圖仍是素材庫參照。",
+      "多選與框選、對齊/等距與吸附輔助線、可摺疊並可整組拖曳的分組畫框、文字節點、縮放握把、方向鍵微移、節點搜尋、尋找取代，以及重新開啟畫布後仍可用的單步復原/重做。",
+      "直接在畫布節點上生成，依序把選取節點送入現有工作台服務排隊，支援進度、重試、暫停/繼續、停止、失敗即停；重新開啟後等待工作以暫停狀態恢復。",
+      "輸出支援大圖預覽與分頁、開啟/另存新檔/在資料夾顯示/複製路徑、圖片尺寸與影片長度、依節點標題命名批次匯出，以及整張畫布的 JSON 匯入、合併和匯出。",
+      "畫布文件儲存於 host-core schema v31，使用樂觀 revision 檢查；素材庫缺少資源時降級為佔位提示，復原歷史和等待佇列依畫布保存，500 節點路徑移除了重複的線性搜尋。",
+      "Windows 可透過由應用程式執行檔啟動的 askpass 輔助程式，以密碼登入 SSH 主機；密碼只保存在短暫的 0600 檔案中，不會出現在 SSH 命令列。",
+    ],
+  },
   {
     version: "2.17.1",
     date: "2026-12-15",

@@ -186,6 +186,29 @@ installed app or call a real provider.
   `standard`, `secure`, `corsEnabled` and `stream`, and its handler answers
   through `protocol.handle`).
 
+### E2E-CANVAS-editor-ui
+
+- **Preconditions:** Isolated temporary Electron profile and a component harness
+  (`scripts/e2e/canvas-ui.tsx`) rendering the real `CanvasPage` with mocked canvas
+  and library API responses; no host core, no provider, no credentials, and no
+  user data.
+- **Steps:** Open a seeded canvas with two image nodes and one text node. Search
+  for `bicycle`, verify the match count and first selected node, press Enter to
+  cycle to the second match, and press Escape to clear. Nudge the selected node
+  with ArrowRight. Shift-select both image nodes, open the node context menu,
+  create a group, collapse it, and expand it. Open the shortcuts dialog, press
+  Tab and Shift+Tab, then press Escape.
+- **Expected:** Search shows `1 / 2` and selects the matching node, Enter selects
+  the next match, and Escape clears the query. ArrowRight moves the selected
+  node by one world unit. Creating a group draws a `Group 1` frame, collapsing
+  hides its two members while leaving the text node, and expanding restores
+  them. The shortcuts dialog receives initial focus, keeps Tab/Shift+Tab inside
+  its controls, closes on Escape, and restores focus to the shortcuts button.
+- **Status:** Automated in `pnpm test:e2e:canvas-ui`
+  (`scripts/e2e-canvas-ui.mjs`). The hidden Electron window uses a temporary
+  user-data directory and exits after the probe; it does not attach to a running
+  desktop instance.
+
 ### E2E-SCHEDULED-desktop-automation-lifecycle
 
 - **Additional coverage:** Shared model/reasoning root menu, searchable model submenu,

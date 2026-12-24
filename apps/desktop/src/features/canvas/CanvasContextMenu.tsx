@@ -24,6 +24,8 @@ export function CanvasContextMenu({
   onDelete,
   onAlign,
   onAutoLayout,
+  canAutoLayoutSelected,
+  onAutoLayoutSelected,
   canGroup,
   canUngroup,
   onCreateGroup,
@@ -51,6 +53,8 @@ export function CanvasContextMenu({
   onDelete: () => void;
   onAlign: (mode: CanvasAlignMode) => void;
   onAutoLayout: () => void;
+  canAutoLayoutSelected: boolean;
+  onAutoLayoutSelected: () => void;
   canGroup: boolean;
   canUngroup: boolean;
   onCreateGroup: () => void;
@@ -121,6 +125,9 @@ export function CanvasContextMenu({
           </button>
           <button type="button" role="menuitem" onClick={() => { onAutoLayout(); onClose(); }}>
             {t("canvas.autoLayout")}
+          </button>
+          <button type="button" role="menuitem" disabled={!canAutoLayoutSelected} onClick={() => { onAutoLayoutSelected(); onClose(); }}>
+            {t("canvas.autoLayoutSelected")}
           </button>
           <button type="button" role="menuitem" disabled={!canGroup} onClick={() => { onCreateGroup(); onClose(); }}>
             {t("canvas.createGroup")}

@@ -18,8 +18,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { existsSync } from "node:fs";
 import { chmod, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { register } from "node:module";
+import { createRequire, register } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -274,6 +275,30 @@ test("createSshAskpass uses the desktop executable and a node preload on Windows
   assert.equal(result.stdout, `${PASSWORD}\n`);
   await material.dispose();
   await assert.rejects(stat(secretPath));
+});
+
+test("the Windows helper runs through the real Electron binary in a path with spaces", { timeout: TEST_TIMEOUT_MS, skip: process.platform !== "win32" ? "Windows-only production helper path" : false }, async (t) => {
+  const require = createRequire(import.meta.url);
+  const electronBinary = require("electron");
+  assert.equal(typeof electronBinary, "string");
+  assert.equal(existsSync(electronBinary), true, "electron binary missing");
+  const parent = await mkdtemp(join(tmpdir(), "pi ssh askpass-"));
+  t.after(() => rm(parent, { recursive: true, force: true }));
+  const material = await createSshAskpass(PASSWORD, { dir: parent, platform: "win32" });
+  t.after(() => material.dispose());
+  assert.ok(parent.includes(" "), "the fixture parent path must exercise quoting");
+  const env = { ...process.env, ...material.env, SSH_ASKPASS: electronBinary };
+  const result = spawnSync(electronBinary, ["deploy@remote.example's password:"], {
+    env,
+    encoding: "utf8",
+    timeout: 12_000,
+    windowsHide: true,
+  });
+  assert.equal(result.error, undefined, `electron helper failed: ${result.error}`);
+  assert.equal(result.status, 0, `stderr: ${result.stderr}`);
+  assert.equal(result.stdout, `${PASSWORD}\n`, `unexpected helper stdout: ${result.stdout}`);
+  await material.dispose();
+  await assert.rejects(stat(material.env[ASKPASS_SECRET_ENV]));
 });
 
 test("createSshAskpass writes a 0600 secret in a 0700 directory and cleans up", { skip: passwordAuthUnsupported }, async (t) => {

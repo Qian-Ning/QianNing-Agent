@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   MediaCanvasDocument,
+  MediaCanvasNode,
   MediaCanvasNodeStatus,
   MediaCanvasOp,
   MediaCanvasOutput,
@@ -11,6 +12,7 @@ import type {
 import { useAppStore } from "../../stores/app-store";
 import { api } from "../../lib/api";
 import type { CanvasQueueJob } from "./canvas-generation";
+import { canvasQueueLocalStorage, loadCanvasQueue, saveCanvasQueue } from "./canvas-queue-storage";
 
 type ActiveGeneration = { nodeId: string; generationId: string; sessionId: string };
 
@@ -58,9 +60,13 @@ function outputsFor(
 export function useCanvasGeneration({
   applyOps,
   refreshLibrary,
+  documentId,
+  nodes,
 }: {
   applyOps: (ops: readonly MediaCanvasOp[], record?: boolean) => MediaCanvasDocument | null;
   refreshLibrary: () => Promise<MediaLibraryEntry[]>;
+  documentId: string | null;
+  nodes: readonly MediaCanvasNode[];
 }) {
   const sessionId = useAppStore((state) => state.activeSessionId) ?? "";
   const [active, setActive] = useState<ActiveGeneration | null>(null);
@@ -71,6 +77,11 @@ export function useCanvasGeneration({
   const resumeRef = useRef<(() => void) | null>(null);
   const stopOnErrorRef = useRef(false);
   const retryCountRef = useRef(0);
+  const documentIdRef = useRef(documentId);
+  documentIdRef.current = documentId;
+  const queueDocumentIdRef = useRef<string | null>(null);
+  const nodesRef = useRef(nodes);
+  nodesRef.current = nodes;
   const [queuedIds, setQueuedIds] = useState<string[]>([]);
   const [queueActive, setQueueActive] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -181,21 +192,36 @@ export function useCanvasGeneration({
     setRetryCountState(next);
   }, []);
 
-  const startQueue = useCallback(
+  const persistQueue = useCallback(
+    (pending: readonly CanvasQueueJob[], options: { stopOnError: boolean; retryCount: number }) => {
+      const id = queueDocumentIdRef.current ?? documentIdRef.current;
+      const storage = canvasQueueLocalStorage();
+      if (!id || !storage) return;
+      saveCanvasQueue(storage, id, { jobs: [...pending], ...options });
+    },
+    [],
+  );
+
+  const runQueue = useCallback(
     async (
       jobs: readonly CanvasQueueJob[],
       options?: { stopOnError?: boolean; retryCount?: number },
+      startPaused = false,
     ) => {
       if (activeRef.current || queueActiveRef.current || !jobs.length) return false;
+      const stopOnErrorValue = options?.stopOnError ?? false;
+      const retryValue = options?.retryCount ?? 0;
       queueStopRef.current = false;
-      pausedRef.current = false;
-      setPaused(false);
-      setStopOnError(options?.stopOnError ?? false);
-      setRetryCount(options?.retryCount ?? 0);
+      queueDocumentIdRef.current = documentIdRef.current;
+      pausedRef.current = startPaused;
+      setPaused(startPaused);
+      setStopOnError(stopOnErrorValue);
+      setRetryCount(retryValue);
       queueActiveRef.current = true;
       setQueueActive(true);
       const ids = jobs.map((job) => job.nodeId);
       setQueuedIds(ids);
+      persistQueue(startPaused ? jobs : jobs.slice(1), { stopOnError: stopOnErrorValue, retryCount: retryValue });
       let stoppedOnError = false;
       try {
         for (const [index, job] of jobs.entries()) {
@@ -208,7 +234,9 @@ export function useCanvasGeneration({
             if (queueStopRef.current) break;
             ok = await start(job.nodeId, job.request);
           }
-          setQueuedIds(ids.slice(index + 1));
+          const remaining = jobs.slice(index + 1);
+          setQueuedIds(remaining.map((job) => job.nodeId));
+          persistQueue(remaining, { stopOnError: stopOnErrorRef.current, retryCount: retryCountRef.current });
           if (!ok && stopOnErrorRef.current) {
             stoppedOnError = true;
             break;
@@ -224,10 +252,26 @@ export function useCanvasGeneration({
         resumeRef.current = null;
         resolve?.();
         setQueuedIds([]);
+        persistQueue([], { stopOnError: stopOnErrorRef.current, retryCount: retryCountRef.current });
+        queueDocumentIdRef.current = null;
       }
     },
-    [setRetryCount, setStopOnError, start, waitForResume],
+    [persistQueue, setRetryCount, setStopOnError, start, waitForResume],
   );
+  const startQueue = useCallback(
+    (jobs: readonly CanvasQueueJob[], options?: { stopOnError?: boolean; retryCount?: number }) =>
+      runQueue(jobs, options),
+    [runQueue],
+  );
+
+  useEffect(() => {
+    if (!documentId || queueActiveRef.current) return;
+    const storage = canvasQueueLocalStorage();
+    if (!storage) return;
+    const restored = loadCanvasQueue(storage, documentId, nodesRef.current);
+    if (!restored) return;
+    void runQueue(restored.jobs, { stopOnError: restored.stopOnError, retryCount: restored.retryCount }, true);
+  }, [documentId, runQueue]);
 
   const pauseQueue = useCallback(() => {
     if (!queueActiveRef.current) return;
@@ -252,9 +296,10 @@ export function useCanvasGeneration({
     resumeRef.current = null;
     resolve?.();
     setQueuedIds([]);
+    persistQueue([], { stopOnError: stopOnErrorRef.current, retryCount: retryCountRef.current });
     const generationId = activeRef.current?.generationId;
     if (generationId) await api.workbenchCancel(generationId);
-  }, []);
+  }, [persistQueue]);
 
   return {
     active,

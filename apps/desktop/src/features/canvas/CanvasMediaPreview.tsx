@@ -42,7 +42,7 @@ export function CanvasMediaPreview({
         controls={controls}
         muted={!controls}
         playsInline
-        preload="metadata"
+        preload={controls ? "metadata" : "none"}
         onError={() => setFailed(true)}
       />
     );
@@ -53,6 +53,8 @@ export function CanvasMediaPreview({
       src={sources[Math.min(sourceIndex, sources.length - 1)]}
       alt={node.prompt || t("canvas.kindImage")}
       draggable={false}
+      loading="lazy"
+      decoding="async"
       onError={() => {
         if (sourceIndex + 1 < sources.length) setSourceIndex(sourceIndex + 1);
         else setFailed(true);

@@ -1,6 +1,7 @@
 import { type Dispatch, type MutableRefObject, type SetStateAction, useCallback } from "react";
-import type { MediaCanvasDocument, MediaCanvasSummary } from "@pi-desktop/shared";
+import { isMediaCanvasDocument, type MediaCanvasDocument, type MediaCanvasOp, type MediaCanvasSummary } from "@pi-desktop/shared";
 import { api } from "../../lib/api";
+import { mergeCanvasOps } from "./canvas-helpers";
 import { importCanvasProject } from "./canvas-project-actions";
 
 type Params = {
@@ -14,6 +15,7 @@ type Params = {
   setError: Dispatch<SetStateAction<string | null>>;
   setDocument: (next: MediaCanvasDocument | null) => void;
   setCanvases: Dispatch<SetStateAction<MediaCanvasSummary[]>>;
+  applyOps: (ops: MediaCanvasOp[]) => void;
 };
 
 function messageOf(error: unknown): string {
@@ -32,6 +34,7 @@ export function useCanvasFileTransfer({
   setError,
   setDocument,
   setCanvases,
+  applyOps,
 }: Params) {
   const exportCanvas = useCallback(async () => {
     const current = documentRef.current;
@@ -70,5 +73,25 @@ export function useCanvasFileTransfer({
     }
   }, [clearSaveTimer, changesRef, documentRef, flush, generationRef, savedChangesRef, setCanvases, setConflict, setDocument, setError]);
 
-  return { exportCanvas, importCanvas };
+  const mergeCanvas = useCallback(async () => {
+    await flush.current();
+    try {
+      const picked = await api.importMediaCanvas();
+      if (picked.cancelled) return;
+      if (!picked.ok || !isMediaCanvasDocument(picked.document)) {
+        setError("MEDIA_CANVAS_INVALID");
+        return;
+      }
+      const current = documentRef.current;
+      if (!current) return;
+      const ops = mergeCanvasOps(current, picked.document);
+      if (!ops.length) return;
+      applyOps(ops);
+      setError(null);
+    } catch (caught) {
+      setError(messageOf(caught));
+    }
+  }, [applyOps, documentRef, flush, setError]);
+
+  return { exportCanvas, importCanvas, mergeCanvas };
 }

@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
-import { createMediaCanvasDocument } from "@pi-desktop/shared";
+import { applyMediaCanvasOps, createMediaCanvasDocument, isMediaCanvasDocument } from "@pi-desktop/shared";
 
 const entry = {
   id: "lib-1",
@@ -127,10 +127,20 @@ test("canvas nodes become the same workbench request as the generation page", as
       autoGrowTextHeight,
       canvasNodeKeyAction,
       clampCanvasNodeSize,
+      collapsedGroupIds,
       createGroupOps,
       deriveDraftFromImage,
+      findCanvasMatches,
+      formatMediaDimensions,
+      formatMediaDuration,
       groupMemberIds,
+      mergeCanvasOps,
+      nextDialogFocusIndex,
+      replaceCanvasPromptOps,
       nudgeNodeOps,
+      searchCanvasNodes,
+      toggleGroupCollapsedOps,
+      visibleCanvasNodes,
       removeGroupOps,
       selectedGroupIds,
       textPromptOps,
@@ -193,6 +203,74 @@ test("canvas nodes become the same workbench request as the generation page", as
     assert.deepEqual(selectedGroupIds(groupedDoc.nodes, [source.id]), ["group-1"]);
     assert.deepEqual(groupMemberIds(groupedDoc.nodes, "group-1"), [source.id, "note-2"]);
     assert.deepEqual(groupMemberIds(groupedDoc.nodes, "missing"), []);
+    const collapsedDoc = {
+      ...groupedDoc,
+      groups: [{ id: "group-1", title: "Group 1", collapsed: true }],
+    };
+    assert.deepEqual([...collapsedGroupIds(collapsedDoc)], ["group-1"]);
+    assert.deepEqual(visibleCanvasNodes(collapsedDoc, collapsedGroupIds(collapsedDoc)), []);
+    assert.deepEqual(toggleGroupCollapsedOps(collapsedDoc, "group-1"), [
+      { type: "set_group_collapsed", id: "group-1", collapsed: false },
+    ]);
+    assert.deepEqual(toggleGroupCollapsedOps(collapsedDoc, "missing"), []);
+    const searchable = [
+      { ...source, id: "hero", title: "Hero shot", prompt: "red car" },
+      { ...note, id: "sky", title: "", prompt: "blue sky" },
+    ];
+    assert.deepEqual(searchCanvasNodes(searchable, " ").map((node) => node.id), []);
+    assert.deepEqual(searchCanvasNodes(searchable, "HERO").map((node) => node.id), ["hero"]);
+    assert.deepEqual(searchCanvasNodes(searchable, "sky").map((node) => node.id), ["sky"]);
+    assert.deepEqual(searchCanvasNodes(searchable, "blue").map((node) => node.id), ["sky"]);
+    assert.equal(formatMediaDimensions(1280, 720), "1280 × 720");
+    assert.equal(formatMediaDimensions(0, 720), "");
+    assert.equal(formatMediaDuration(65), "1:05");
+    assert.equal(formatMediaDuration(65.4), "1:05");
+    assert.equal(formatMediaDuration(3661), "1:01:01");
+    assert.equal(formatMediaDuration(-1), "");
+    assert.equal(nextDialogFocusIndex(0, -1, false), -1);
+    assert.equal(nextDialogFocusIndex(3, -1, false), 0);
+    assert.equal(nextDialogFocusIndex(3, -1, true), 2);
+    assert.equal(nextDialogFocusIndex(3, 2, false), 0);
+    assert.equal(nextDialogFocusIndex(3, 0, true), 2);
+    assert.equal(nextDialogFocusIndex(3, 1, false), 2);
+    const replaceDoc = {
+      ...document,
+      nodes: [
+        { ...source, id: "p1", prompt: "red red sky" },
+        { ...note, id: "p2", prompt: "red moon" },
+      ],
+    };
+    assert.equal(findCanvasMatches(replaceDoc.nodes, ["p1"], "red"), 2);
+    assert.equal(findCanvasMatches(replaceDoc.nodes, ["p1", "p2"], "red"), 3);
+    assert.equal(findCanvasMatches(replaceDoc.nodes, ["p1"], ""), 0);
+    const replaced = replaceCanvasPromptOps(replaceDoc, ["p1"], "red", "blue");
+    assert.equal(replaced.replaced, 2);
+    assert.equal(replaced.ops[0].type, "update_node");
+    assert.equal(replaced.ops[0].patch.prompt, "blue blue sky");
+    assert.deepEqual(replaceCanvasPromptOps(replaceDoc, ["p1"], "", "x"), { ops: [], replaced: 0 });
+    const mergeTarget = { ...document, nodes: [{ ...source, id: "t1", x: 500, y: 50 }], edges: [], groups: [] };
+    const mergeIncoming = {
+      ...document,
+      nodes: [
+        { ...source, id: "m1", x: 10, y: 20, groupId: "mg" },
+        { ...source, id: "m2", x: 10, y: 180, prompt: "second image", groupId: "mg" },
+      ],
+      edges: [{ id: "me", from: "m1", to: "m2", role: "reference" }],
+      groups: [{ id: "mg", title: "Merged", collapsed: true }],
+    };
+    const mergeOps = mergeCanvasOps(mergeTarget, mergeIncoming);
+    assert.ok(mergeOps.some((op) => op.type === "add_node"));
+    assert.ok(mergeOps.some((op) => op.type === "create_group"));
+    assert.ok(mergeOps.some((op) => op.type === "set_group_collapsed"));
+    assert.ok(mergeOps.some((op) => op.type === "add_edge"));
+    const merged = applyMediaCanvasOps(mergeTarget, mergeOps);
+    assert.equal(isMediaCanvasDocument(merged), true);
+    assert.equal(merged.nodes.length, 3);
+    assert.equal(merged.nodes.find((node) => node.id === "t1")?.x, 500);
+    assert.notEqual(merged.nodes.find((node) => node.id !== "t1")?.groupId, "mg");
+    assert.equal(merged.groups?.[0]?.collapsed, true);
+    assert.equal(merged.edges.length, 1);
+    assert.deepEqual(mergeCanvasOps(mergeTarget, { ...document, nodes: [], edges: [], groups: [] }), []);
     assert.deepEqual(nudgeNodeOps([source, note], [source.id], 5, -2), [
       { type: "move_node", id: source.id, x: source.x + 5, y: source.y - 2 },
     ]);
@@ -449,7 +527,7 @@ test("canvas history moves snapshots backward and forward and clears redo on a n
     optimizeDeps: { noDiscovery: true, include: [] },
   });
   try {
-    const { CanvasHistory } = await server.ssrLoadModule("/src/features/canvas/canvas-history.ts");
+    const { CanvasHistory, loadCanvasHistory, saveCanvasHistory } = await server.ssrLoadModule("/src/features/canvas/canvas-history.ts");
     const base = createMediaCanvasDocument({
       id: "history",
       title: "Board",
@@ -473,6 +551,40 @@ test("canvas history moves snapshots backward and forward and clears redo on a n
     history.clear();
     assert.equal(history.canUndo, false);
     assert.equal(history.canRedo, false);
+
+    const store = new Map();
+    const storage = {
+      getItem: (key) => store.get(key) ?? null,
+      setItem: (key, value) => store.set(key, value),
+    };
+    const persisted = new CanvasHistory();
+    persisted.record(first);
+    persisted.record(second);
+    saveCanvasHistory(storage, "history", persisted, 5);
+    const restored = loadCanvasHistory(storage, "history", 5);
+    assert.equal(restored.canUndo, true);
+    assert.equal(restored.undo(third).title, "Second");
+    assert.equal(restored.canRedo, true);
+    assert.equal(loadCanvasHistory(storage, "history", 6).canUndo, false);
+    assert.equal(loadCanvasHistory(storage, "other", 5).canUndo, false);
+    for (const key of store.keys()) store.set(key, "{broken");
+    assert.equal(loadCanvasHistory(storage, "history", 5).canUndo, false);
+
+    const many = new CanvasHistory();
+    for (let index = 0; index < 15; index += 1) {
+      many.record({ ...first, title: `Step ${index}` });
+    }
+    saveCanvasHistory(storage, "history", many, 9);
+    const capped = loadCanvasHistory(storage, "history", 9);
+    let current = third;
+    let undoCount = 0;
+    let previous = capped.undo(current);
+    while (previous) {
+      undoCount += 1;
+      current = previous;
+      previous = capped.undo(current);
+    }
+    assert.equal(undoCount, 10);
   } finally {
     await server.close();
   }
