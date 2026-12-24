@@ -518,8 +518,11 @@ pub fn write_inflight(data_dir: &Path, session_id: &str, record: &InflightRecord
 /// `None`: a torn checkpoint is worth less than the transcript it would sit in.
 pub fn read_inflight(data_dir: &Path, session_id: &str) -> Result<Option<InflightRecord>> {
     let path = inflight_path(data_dir, session_id)?;
-    let raw = match fs::read_to_string(&path) {
-        Ok(raw) => raw,
+    // Lossy on purpose: a crash mid-write can tear the JSON or a multi-byte
+    // character, and this file's contract is that a torn checkpoint reads as
+    // absent rather than failing the caller.
+    let raw = match fs::read(&path) {
+        Ok(bytes) => String::from_utf8_lossy(&bytes).into_owned(),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
         Err(e) => return Err(e).with_context(|| format!("read {}", path.display())),
     };
@@ -915,8 +918,18 @@ fn swap_into_place(tmp: &Path, path: &Path) -> Result<()> {
 /// newest messages the way a full `write_transcript` from a stale snapshot does.
 pub fn update_message(data_dir: &Path, session_id: &str, record: &MessageRecord) -> Result<bool> {
     let path = transcript_path(data_dir, session_id)?;
-    let raw = match fs::read_to_string(&path) {
-        Ok(raw) => raw,
+    let raw = match fs::read(&path) {
+        Ok(bytes) => match String::from_utf8(bytes) {
+            Ok(raw) => raw,
+            // A crash mid-append can tear a multi-byte character in the tail.
+            // Every reader in this file tolerates that (`read_line_tolerant`)
+            // and `append_line` repairs the tail on the next append, so an
+            // update must not be the one path that answers InvalidData for it.
+            Err(error) => {
+                let bytes = error.into_bytes();
+                String::from_utf8_lossy(&bytes).into_owned()
+            }
+        },
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(false),
         Err(e) => return Err(e).with_context(|| format!("read {}", path.display())),
     };
@@ -1204,37 +1217,7 @@ mod tests {
     use serde_json::json;
     use tempfile::tempdir;
 
-    #[test]
-    fn append_after_torn_tail_terminates_the_torn_line_first() {
-        let dir = tempdir().unwrap();
-        append_message(
-            dir.path(),
-            "s1",
-            "2026-07-26T00:00:00Z",
-            &record("m1", "one"),
-        )
-        .unwrap();
-        let path = dir.path().join("sessions").join("s1.jsonl");
-        // Simulate a crash mid-append: a partial record without its newline.
-        {
-            let mut file = OpenOptions::new().append(true).open(&path).unwrap();
-            file.write_all(br#"{"type":"message","id":"torn""#).unwrap();
-        }
-        append_message(
-            dir.path(),
-            "s1",
-            "2026-07-26T00:00:00Z",
-            &record("m2", "two"),
-        )
-        .unwrap();
-        let read = read_transcript(dir.path(), "s1").unwrap();
-        let ids: Vec<&str> = read.iter().map(|m| m.id.as_str()).collect();
-        assert_eq!(
-            ids,
-            vec!["m1", "m2"],
-            "the record after a torn tail must survive"
-        );
-    }
+    mod torn_tests;
 
     fn record(id: &str, text: &str) -> MessageRecord {
         MessageRecord {
