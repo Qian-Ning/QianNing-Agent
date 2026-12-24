@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const koEntries: ChangelogEntry[] = [
   {
+    version: "3.0.2",
+    date: "2026-12-25",
+    highlights: [
+      "워크스페이스 검토, 계획 승인, 감사 로그와 트랜스크립트 복구가 더 안전해졌습니다. Git diff 명령은 저장소 hooks, fsmonitor, textconv 도우미를 무시하고, Plan/Goal 승인은 소유 세션의 권한을 따르며, 감사 기록 전에 자격 증명 키 이름을 가리고, 찢어진 트랜스크립트 꼬리 때문에 메시지 업데이트가 실패하지 않습니다.",
+      "Windows 도구가 더 충실해졌습니다. PowerShell 파이프라인 객체는 네이티브 stderr와 종료 코드를 보존하면서 콘솔 형식을 사용하고, Read/Edit는 BOM이 있는 UTF-16 LE/BE 파일의 원래 인코딩과 바이트 순서를 유지합니다.",
+    ],
+  },
+  {
     version: "3.0.1",
     date: "2026-12-24",
     highlights: [

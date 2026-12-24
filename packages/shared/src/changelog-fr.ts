@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "3.0.2",
+    date: "2026-12-25",
+    highlights: [
+      "La revue de l’espace de travail, l’approbation des plans, le journal d’audit et la récupération des transcriptions sont plus sûrs : les commandes de diff Git ignorent les hooks, fsmonitor et assistants textconv du dépôt, l’approbation Plan/Goal suit la permission de la session propriétaire, les noms de clés d’identification sont masqués avant l’écriture d’audit, et les fins de transcription déchirées ne font plus échouer les mises à jour de messages.",
+      "Les outils Windows sont plus fidèles : les objets de pipeline PowerShell utilisent le formatage de console tout en conservant stderr natif et les codes de sortie, et Read/Edit préservent l’encodage et l’ordre d’octets d’origine des fichiers UTF-16 LE/BE avec BOM.",
+    ],
+  },
+  {
     version: "3.0.1",
     date: "2026-12-24",
     highlights: [

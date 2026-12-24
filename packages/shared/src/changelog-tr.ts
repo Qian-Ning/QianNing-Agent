@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const trEntries: ChangelogEntry[] = [
   {
+    version: "3.0.2",
+    date: "2026-12-25",
+    highlights: [
+      "Çalışma alanı incelemesi, plan onayı, denetim günlüğü ve günlük kurtarma daha güvenli: Git diff komutları depo hooks, fsmonitor ve textconv yardımcılarını yok sayar, Plan/Goal onayı sahibi oturumun iznini izler, kimlik bilgisi anahtar adları denetim yazılmadan önce maskelenir ve yırtılmış günlük kuyrukları artık mesaj güncellemelerini bozmaz.",
+      "Windows araçları daha sadık: PowerShell işlem hattı nesneleri yerel stderr ve çıkış kodlarını korurken konsol biçimlendirmesini kullanır ve Read/Edit BOM'lu UTF-16 LE/BE dosyalarını özgün kodlama ve bayt düzeninde tutar.",
+    ],
+  },
+  {
     version: "3.0.1",
     date: "2026-12-24",
     highlights: [

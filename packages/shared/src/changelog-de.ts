@@ -2,6 +2,14 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const deEntries: ChangelogEntry[] = [
   {
+    version: "3.0.2",
+    date: "2026-12-25",
+    highlights: [
+      "Arbeitsbereichsprüfung, Plan-Freigabe, Audit-Protokoll und Transkript-Wiederherstellung sind sicherer: Git-Diff-Befehle ignorieren Repository-Hooks, fsmonitor und textconv-Helfer, Plan/Goal-Freigaben folgen der Berechtigung der zugehörigen Sitzung, Anmeldedaten-Schlüssel werden vor Audit-Schreibvorgängen geschwärzt, und zerrissene Transkript-Enden lassen Nachrichtenaktualisierungen nicht mehr fehlschlagen.",
+      "Windows-Werkzeuge verhalten sich originalgetreuer: PowerShell-Pipeline-Objekte nutzen die Konsolenformatierung, während nativer stderr und Exit-Codes erhalten bleiben, und Read/Edit behalten BOM-markierte UTF-16-LE/BE-Dateien in ihrer ursprünglichen Kodierung und Byte-Reihenfolge.",
+    ],
+  },
+  {
     version: "3.0.1",
     date: "2026-12-24",
     highlights: [
