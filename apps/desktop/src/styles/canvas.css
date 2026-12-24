@@ -16,6 +16,18 @@
   background: var(--ds-bg-secondary);
 }
 
+/* The desktop shell keeps the frameless titlebar as an absolute 46px band
+   above the main pane. Full-page routes start at y=0 underneath it, so the
+   canvas has to reserve that band or its header and actions sit under the
+   window controls. */
+:root:not([data-surface="mobile"]) .canvas-page {
+  padding-top: var(--ds-toolbar-height);
+}
+
+:root:not([data-surface="mobile"]) .canvas-page.canvas-projects-page {
+  padding-top: calc(var(--ds-toolbar-height) + 28px);
+}
+
 .canvas-projects-page {
   gap: 18px;
   padding: 28px 32px;
@@ -27,7 +39,12 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
+}
+
+.canvas-projects-head > div:first-child {
+  min-width: 0;
 }
 
 .canvas-projects-head h1 {
@@ -47,6 +64,8 @@
 
 .canvas-projects-actions {
   display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -107,14 +126,17 @@
 
 
 .canvas-ghost-button {
+  flex: 0 0 auto;
   height: var(--ds-field-height);
   padding: 0 12px;
   background: transparent;
   color: var(--ds-text-secondary);
+  white-space: nowrap;
 }
 
 
 .canvas-icon-button {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -279,9 +301,10 @@
   align-items: center;
   justify-content: space-between;
   flex: 0 0 auto;
-  gap: 12px;
-  height: 48px;
-  padding: 0 14px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 48px;
+  padding: 6px 14px;
   border-bottom: 1px solid var(--ds-border-subtle);
   background: var(--ds-bg-elevated);
 }
@@ -294,8 +317,91 @@
   gap: 8px;
 }
 
+.canvas-topbar-right {
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.canvas-topbar .canvas-ghost-button {
+  padding: 0 8px;
+}
+
+.canvas-find-dialog {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.canvas-find-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+
+.canvas-find-input,
+.canvas-find-select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--ds-field-inset-bg);
+  color: var(--ds-text-primary);
+  font-size: var(--text-sm);
+}
+
+.canvas-find-input:focus-visible,
+.canvas-find-select:focus-visible {
+  border-color: var(--ds-accent);
+  background: var(--ds-field-inset-focus-bg);
+  outline: none;
+}
+
+.canvas-find-count {
+  color: var(--ds-text-secondary);
+  font-size: var(--text-xs);
+}
+
+.canvas-find-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.canvas-search-box {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.canvas-search-input {
+  width: clamp(100px, 10vw, 130px);
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--ds-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--ds-field-inset-bg);
+  color: var(--ds-text-primary);
+  font-size: var(--text-xs);
+}
+
+.canvas-search-input:focus-visible {
+  border-color: var(--ds-accent);
+  background: var(--ds-field-inset-focus-bg);
+  outline: none;
+}
+
+.canvas-search-count {
+  color: var(--ds-text-secondary);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
 .canvas-title-input {
-  width: min(320px, 38vw);
+  flex: 0 1 260px;
+  width: clamp(140px, 22vw, 320px);
+  min-width: 0;
   height: 30px;
   padding: 0 8px;
   border-color: transparent;
@@ -310,6 +416,8 @@
 }
 
 .canvas-save-state {
+  flex: 0 0 auto;
+  white-space: nowrap;
   color: var(--ds-text-faint);
   font-size: var(--text-xs);
   white-space: nowrap;
@@ -720,6 +828,8 @@
   position: absolute;
   top: 10px;
   left: 12px;
+  max-width: calc(100% - 52px);
+  overflow: hidden;
   padding: 0;
   border: none;
   background: none;
@@ -728,6 +838,33 @@
   font-size: var(--text-xs);
   font-weight: var(--font-weight-semibold);
   pointer-events: auto;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.canvas-group-toggle {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ds-text-secondary);
+  cursor: pointer;
+  font-size: var(--text-xs);
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .canvas-group-toggle:hover {
+    background: color-mix(in srgb, var(--ds-accent) 14%, transparent);
+  }
 }
 
 .canvas-group-title-input {
@@ -1169,6 +1306,7 @@
 }
 
 .canvas-preview-dialog {
+  outline: none;
   display: flex;
   flex-direction: column;
   gap: 12px;

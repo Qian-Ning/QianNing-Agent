@@ -221,6 +221,20 @@ export function draftNodeAt(
   return draftNode(type, position, now);
 }
 /** Candidate preview URLs, small copy first, with blanks removed. */
+export function formatMediaDimensions(width: number, height: number): string {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return "";
+  return `${Math.round(width)} × ${Math.round(height)}`;
+}
+
+export function formatMediaDuration(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "";
+  const total = Math.round(seconds);
+  const minutes = Math.floor(total / 60);
+  const remainder = String(total % 60).padStart(2, "0");
+  if (minutes < 60) return `${minutes}:${remainder}`;
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}:${remainder}`;
+}
+
 export function previewSources(output: MediaCanvasOutput | undefined): string[] {
   if (!output) return [];
   return [...new Set([output.thumbUrl, output.url].filter((value): value is string => Boolean(value)))];
@@ -306,9 +320,10 @@ export function nudgeNodeOps(
   dx: number,
   dy: number,
 ) {
+  const selected = new Set(ids);
   return moveNodeOps(
     nodes
-      .filter((node) => ids.includes(node.id))
+      .filter((node) => selected.has(node.id))
       .map((node) => ({ id: node.id, x: node.x + dx, y: node.y + dy })),
   );
 }
@@ -454,7 +469,8 @@ function alignEdgeOps(
   ids: readonly string[],
   axis: "left" | "top",
 ): MediaCanvasOp[] {
-  const selected = nodes.filter((node) => ids.includes(node.id));
+  const idSet = new Set(ids);
+  const selected = nodes.filter((node) => idSet.has(node.id));
   if (selected.length < 2) return [];
   const key = axis === "left" ? "x" : "y";
   const target = Math.min(...selected.map((node) => node[key]));
@@ -473,7 +489,8 @@ function distributeOps(
   ids: readonly string[],
   axis: "h" | "v",
 ): MediaCanvasOp[] {
-  const selected = nodes.filter((node) => ids.includes(node.id));
+  const idSet = new Set(ids);
+  const selected = nodes.filter((node) => idSet.has(node.id));
   if (selected.length < 3) return [];
   const horizontal = axis === "h";
   const sorted = [...selected].sort((a, b) =>
@@ -538,6 +555,42 @@ export function alignNodeOps(
   return distributeOps(nodes, ids, mode === "distribute-h" ? "h" : "v");
 }
 /** Copy a saved canvas into a freshly created target document. */
+export function mergeCanvasOps(
+  target: MediaCanvasDocument,
+  incoming: MediaCanvasDocument,
+): MediaCanvasOp[] {
+  const source = recoverInterruptedNodes(incoming) ?? incoming;
+  if (!source.nodes.length) return [];
+  const targetMinY = target.nodes.length ? Math.min(...target.nodes.map((node) => node.y)) : 0;
+  const dx = target.nodes.length
+    ? Math.max(...target.nodes.map((node) => node.x + node.width)) + 96 - Math.min(...source.nodes.map((node) => node.x))
+    : -Math.min(...source.nodes.map((node) => node.x));
+  const dy = targetMinY - Math.min(...source.nodes.map((node) => node.y));
+  const nodeIds = new Map(source.nodes.map((node) => [node.id, crypto.randomUUID()]));
+  const groupIds = new Map((source.groups ?? []).map((group) => [group.id, crypto.randomUUID()]));
+  const ops: MediaCanvasOp[] = [];
+  for (const node of source.nodes) {
+    const groupId = node.groupId ? groupIds.get(node.groupId) : undefined;
+    ops.push({
+      type: "add_node",
+      node: { ...node, id: nodeIds.get(node.id) as string, x: Math.round(node.x + dx), y: Math.round(node.y + dy), ...(groupId ? { groupId } : {}) },
+    });
+  }
+  for (const group of source.groups ?? []) {
+    const members = source.nodes.filter((node) => node.groupId === group.id).map((node) => nodeIds.get(node.id) as string);
+    if (!members.length) continue;
+    ops.push({ type: "create_group", group: { id: groupIds.get(group.id) as string, title: group.title }, nodeIds: members });
+    if (group.collapsed) ops.push({ type: "set_group_collapsed", id: groupIds.get(group.id) as string, collapsed: true });
+  }
+  for (const edge of source.edges) {
+    ops.push({
+      type: "add_edge",
+      edge: { ...edge, id: crypto.randomUUID(), from: nodeIds.get(edge.from) as string, to: nodeIds.get(edge.to) as string },
+    });
+  }
+  return ops;
+}
+
 export function duplicateCanvasDocument(
   source: MediaCanvasDocument,
   target: MediaCanvasDocument,
@@ -564,13 +617,60 @@ export function groupMemberIds(nodes: readonly MediaCanvasNode[], groupId: strin
   return nodes.filter((node) => node.groupId === groupId).map((node) => node.id);
 }
 
+export function nextDialogFocusIndex(count: number, current: number, backwards: boolean): number {
+  if (count <= 0) return -1;
+  if (current < 0) return backwards ? count - 1 : 0;
+  const step = backwards ? -1 : 1;
+  return (current + step + count) % count;
+}
+
+export function searchCanvasNodes(
+  nodes: readonly MediaCanvasNode[],
+  query: string,
+): MediaCanvasNode[] {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  return nodes.filter(
+    (node) =>
+      node.id.toLowerCase().includes(needle) ||
+      (node.title ?? "").toLowerCase().includes(needle) ||
+      node.prompt.toLowerCase().includes(needle),
+  );
+}
+
+export function collapsedGroupIds(document: MediaCanvasDocument): Set<string> {
+  const ids = new Set<string>();
+  for (const group of document.groups ?? []) {
+    if (group.collapsed) ids.add(group.id);
+  }
+  return ids;
+}
+
+export function visibleCanvasNodes(
+  document: MediaCanvasDocument,
+  collapsed: ReadonlySet<string>,
+): MediaCanvasNode[] {
+  if (!collapsed.size) return document.nodes;
+  return document.nodes.filter((node) => !node.groupId || !collapsed.has(node.groupId));
+}
+
+export function toggleGroupCollapsedOps(
+  document: MediaCanvasDocument,
+  groupId: string,
+): MediaCanvasOp[] {
+  const group = document.groups?.find((entry) => entry.id === groupId);
+  if (!group) return [];
+  return [{ type: "set_group_collapsed", id: groupId, collapsed: !group.collapsed }];
+}
+
 export function selectedGroupIds(
   nodes: readonly MediaCanvasNode[],
   ids: readonly string[],
 ): string[] {
+  const selected = new Set(ids);
   const result: string[] = [];
   for (const node of nodes) {
-    if (!ids.includes(node.id) || !node.groupId || result.includes(node.groupId)) continue;
+    if (!selected.has(node.id) || !node.groupId || result.includes(node.groupId)) continue;
     result.push(node.groupId);
   }
   return result;
@@ -581,7 +681,8 @@ export function createGroupOps(
   ids: readonly string[],
   title: string,
 ): MediaCanvasOp[] {
-  const selected = document.nodes.filter((node) => ids.includes(node.id));
+  const idSet = new Set(ids);
+  const selected = document.nodes.filter((node) => idSet.has(node.id));
   if (selected.length < 2 || !title.trim()) return [];
   return [
     {
@@ -673,6 +774,40 @@ export function autoGrowTextHeight(prompt: string, width: number, currentHeight:
 }
 
 /** Update a text note's prompt and grow its height if more lines are needed. */
+export function findCanvasMatches(
+  nodes: readonly MediaCanvasNode[],
+  ids: readonly string[],
+  find: string,
+): number {
+  if (!find) return 0;
+  const selected = new Set(ids);
+  let matches = 0;
+  for (const node of nodes) {
+    if (!selected.has(node.id)) continue;
+    matches += node.prompt.split(find).length - 1;
+  }
+  return matches;
+}
+
+export function replaceCanvasPromptOps(
+  document: MediaCanvasDocument,
+  ids: readonly string[],
+  find: string,
+  replacement: string,
+): { ops: MediaCanvasOp[]; replaced: number } {
+  if (!find) return { ops: [], replaced: 0 };
+  const selected = new Set(ids);
+  const ops: MediaCanvasOp[] = [];
+  let replaced = 0;
+  for (const node of document.nodes) {
+    if (!selected.has(node.id) || !node.prompt.includes(find)) continue;
+    const parts = node.prompt.split(find);
+    replaced += parts.length - 1;
+    ops.push(...textPromptOps(node, parts.join(replacement)));
+  }
+  return { ops, replaced };
+}
+
 export function textPromptOps(node: MediaCanvasNode, prompt: string): MediaCanvasOp[] {
   const ops: MediaCanvasOp[] = [{ type: "update_node", id: node.id, patch: { prompt } }];
   const height = autoGrowTextHeight(prompt, node.width, node.height);

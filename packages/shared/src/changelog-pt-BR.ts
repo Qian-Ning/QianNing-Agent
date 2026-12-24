@@ -2,6 +2,26 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const ptBREntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "Os cabeçalhos da lista de projetos e do editor da tela agora reservam a faixa da barra de título da janela e quebram em larguras estreitas; título, Importar JSON, Abrir bancada e Novo vídeo permanecem totalmente visíveis.",
+      "Nós de imagem com saída agora oferecem a ação Nó de imagem para vídeo no inspetor, além da derivação pela caixa de diálogo de prévia.",
+    ],
+  },
+  {
+    version: "3.0.0",
+    date: "2026-12-23",
+    highlights: [
+      "Nova tela de mídia infinita: coloque imagens e vídeos da biblioteca em um quadro visual, escreva prompts em notas de texto, conecte imagens de referência e quadros inicial/final de vídeo e mantenha cada render como referência da biblioteca.",
+      "Organize um quadro com seleção múltipla e seleção em laço, alinhar/distribuir e guias de encaixe, molduras de grupo com título que recolhem e movem juntas, notas de texto, alças de redimensionamento, deslocamento pelo teclado, busca de nós, localizar e substituir e desfazer/refazer de um passo que sobrevive à reabertura.",
+      "Gere diretamente nos nós da tela e enfileire seleções pelo serviço de workbench existente, com progresso, novas tentativas, pausar/retomar, parar, parar ao falhar e trabalhos em espera restaurados pausados ao reabrir.",
+      "Trabalhe com saídas em uma prévia maior com paginação, abrir/salvar/mostrar na pasta/copiar caminho, dimensões da imagem e duração do vídeo, exportação em lote nomeada pelo título do nó e importação, mesclagem e exportação JSON de quadros completos.",
+      "Os documentos da tela ficam no host-core schema v31 com verificação otimista de revisão; arquivos ausentes da biblioteca viram marcadores, o histórico de desfazer e as filas pendentes são salvos por tela e o caminho de 500 nós evita buscas lineares repetidas.",
+      "Hosts SSH do Windows podem autenticar com senha por um auxiliar askpass executado pelo binário do aplicativo; o segredo fica apenas em um arquivo 0600 temporário e nunca aparece na linha de comando SSH.",
+    ],
+  },
+  {
     version: "2.17.1",
     date: "2026-12-15",
     highlights: [

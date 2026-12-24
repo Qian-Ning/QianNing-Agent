@@ -1,5 +1,6 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import type { MediaCanvasDocument, MediaCanvasEdge, MediaCanvasNode } from "@pi-desktop/shared";
+import type { MediaCanvasEdge, MediaCanvasNode } from "@pi-desktop/shared";
 
 function edgePath(
   from: MediaCanvasNode,
@@ -18,20 +19,23 @@ function edgePath(
 
 /** Edge curves plus a wide transparent hit path for the edge menu. */
 export function CanvasEdges({
-  document,
+  nodes,
+  edges,
   positions,
   onOpenMenu,
 }: {
-  document: MediaCanvasDocument;
+  nodes: readonly MediaCanvasNode[];
+  edges: readonly MediaCanvasEdge[];
   positions: Map<string, { x: number; y: number }>;
   onOpenMenu: (edge: MediaCanvasEdge, clientX: number, clientY: number) => void;
 }) {
   const { t } = useTranslation();
+  const nodeById = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes]);
   return (
     <svg className="canvas-edges" aria-label={t("canvas.connections")}>
-      {document.edges.map((edge) => {
-        const from = document.nodes.find((node) => node.id === edge.from);
-        const to = document.nodes.find((node) => node.id === edge.to);
+      {edges.map((edge) => {
+        const from = nodeById.get(edge.from);
+        const to = nodeById.get(edge.to);
         if (!from || !to) return null;
         const d = edgePath(from, to, positions);
         return (

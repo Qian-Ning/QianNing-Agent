@@ -9,10 +9,10 @@ import { CanvasPreviewDialog } from "../features/canvas/CanvasPreviewDialog";
 import { CanvasLibraryPanel } from "../features/canvas/CanvasLibraryPanel";
 import { CanvasProjectsView } from "../features/canvas/CanvasProjectsView";
 import { CanvasQueueBar } from "../features/canvas/CanvasQueueBar";
-import { CanvasShortcutsHelp } from "../features/canvas/CanvasShortcutsHelp";
+import { CanvasFindReplace } from "../features/canvas/CanvasFindReplace"; import { CanvasSearch } from "../features/canvas/CanvasSearch"; import { CanvasShortcutsHelp } from "../features/canvas/CanvasShortcutsHelp";
 import { canvasModelOptions } from "../features/canvas/canvas-generation";
-import { addNodeSelection, createGroupOps, fitViewportForSelection, moveNodeOps, nudgeNodeOps, removeGroupOps, textPromptOps, toggleNodeSelection } from "../features/canvas/canvas-helpers";
-import { autoLayoutOps } from "../features/canvas/canvas-layout";
+import { addNodeSelection, collapsedGroupIds, createGroupOps, fitViewportForSelection, moveNodeOps, nudgeNodeOps, removeGroupOps, replaceCanvasPromptOps, textPromptOps, toggleGroupCollapsedOps, toggleNodeSelection, visibleCanvasNodes } from "../features/canvas/canvas-helpers";
+import { autoLayoutOps, autoLayoutSelectionOps } from "../features/canvas/canvas-layout";
 import { useCanvasGeneration } from "../features/canvas/useCanvasGeneration";
 import { useCanvasGenerate } from "../features/canvas/useCanvasGenerate";
 import { useCanvasNodeActions } from "../features/canvas/useCanvasNodeActions";
@@ -25,10 +25,7 @@ export function CanvasPage() {
   const providers = useAppStore((state) => state.providers);
   const activeSessionId = useAppStore((state) => state.activeSessionId) ?? "";
   const workspace = useCanvasWorkspace();
-  const generation = useCanvasGeneration({
-    applyOps: workspace.applyOps,
-    refreshLibrary: workspace.refreshLibrary,
-  });
+  const generation = useCanvasGeneration({ applyOps: workspace.applyOps, refreshLibrary: workspace.refreshLibrary, documentId: workspace.document?.id ?? null, nodes: workspace.document?.nodes ?? [] });
   const [titleDraft, setTitleDraft] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const selectedNodeId = selectedIds[selectedIds.length - 1] ?? null;
@@ -118,7 +115,7 @@ export function CanvasPage() {
     selectedNodeId,
     selectedIds,
     clearSelection: () => setSelectedIds([]),
-    selectAll: () => setSelectedIds(document?.nodes.map((node) => node.id) ?? []),
+    selectAll: () => setSelectedIds(document ? visibleCanvasNodes(document, collapsedGroupIds(document)).map((node) => node.id) : []),
     generate,
     undo: workspace.undo,
     redo: workspace.redo,
@@ -193,8 +190,8 @@ export function CanvasPage() {
           <button type="button" className="canvas-ghost-button" onClick={fit}>
             {t("canvas.fit")}
           </button>
-          <button type="button" className="canvas-ghost-button" onClick={() => void workspace.exportCanvas()}>{t("canvas.exportJson")}</button>
-          <CanvasShortcutsHelp />
+          <button type="button" className="canvas-ghost-button" onClick={() => void workspace.exportCanvas()}>{t("canvas.exportJson")}</button><button type="button" className="canvas-ghost-button" onClick={() => void workspace.mergeCanvas()}>{t("canvas.mergeJson")}</button>
+          <CanvasFindReplace nodes={document ? visibleCanvasNodes(document, collapsedGroupIds(document)) : []} selectedIds={selectedIds} onReplace={(ids, find, replacement) => { if (document) { const result = replaceCanvasPromptOps(document, ids, find, replacement); if (result.ops.length) workspace.applyOps(result.ops); } }} /><CanvasSearch nodes={document ? visibleCanvasNodes(document, collapsedGroupIds(document)) : []} onSelect={(id) => setSelectedIds([id])} /><CanvasShortcutsHelp />
           <button type="button" className="canvas-ghost-button" onClick={() => setPage("workbench")}>
             {t("canvas.openWorkbench")}
           </button>
@@ -241,7 +238,7 @@ export function CanvasPage() {
             onConnect={workspace.connectNodes}
             onDuplicateNode={actions.duplicate}
             onCopyNode={actions.copy}
-            onDeleteNode={actions.remove} onAlignNodes={actions.align} onAutoLayout={() => workspace.applyOps(autoLayoutOps(document.nodes, document.edges))} onCreateGroup={(ids) => workspace.applyOps(createGroupOps(document, ids, t("canvas.groupDefault", { count: (document.groups?.length ?? 0) + 1 })))} onUngroup={(ids) => workspace.applyOps(removeGroupOps(document, ids))} onRenameGroup={(groupId, title) => workspace.applyOps([{ type: "rename_group", id: groupId, title }])}
+            onDeleteNode={actions.remove} onAlignNodes={actions.align} onAutoLayout={() => workspace.applyOps(autoLayoutOps(document.nodes, document.edges))} onAutoLayoutSelected={(ids) => workspace.applyOps(autoLayoutSelectionOps(document.nodes, document.edges, ids))} onCreateGroup={(ids) => workspace.applyOps(createGroupOps(document, ids, t("canvas.groupDefault", { count: (document.groups?.length ?? 0) + 1 })))} onUngroup={(ids) => workspace.applyOps(removeGroupOps(document, ids))} onRenameGroup={(groupId, title) => workspace.applyOps([{ type: "rename_group", id: groupId, title }])} onToggleGroup={(groupId) => workspace.applyOps(toggleGroupCollapsedOps(document, groupId))}
             onFocusNodes={(ids) => { if (document) workspace.applyOps([{ type: "set_viewport", viewport: fitViewportForSelection(document.nodes, ids, boardSize.width, boardSize.height) }], false); }}
             onGenerateQueue={generateQueue} onSetEdgeRole={actions.setEdgeRole} onRemoveEdge={actions.removeEdge} canPasteParams={actions.hasParams} onCopyParams={actions.copyParams} onPasteParams={actions.pasteParams} onExportOutputs={(ids) => void actions.exportOutputs(ids)}
             onSelectNodes={(ids, additive) => setSelectedIds((current) => (additive ? addNodeSelection(current, ids) : ids))}
@@ -286,7 +283,7 @@ export function CanvasPage() {
             }
             onPatch={(patch: MediaCanvasNodePatch) => workspace.applyOps(selectedNode.type === "text" && typeof patch.prompt === "string" ? textPromptOps(selectedNode, patch.prompt) : [{ type: "update_node", id: selectedNode.id, patch }], false)}
             onResize={(width, height) => workspace.applyOps([{ type: "resize_node", id: selectedNode.id, width, height }])}
-            onSelectPrimary={(outputId) => actions.setPrimary(selectedNode.id, outputId)}
+            onSelectPrimary={(outputId) => actions.setPrimary(selectedNode.id, outputId)} onDerive={(type) => actions.derive(selectedNode.id, type)}
             onGenerate={generate}
             onCancel={() => void generation.cancel()}
             onOpenPrimary={() => void actions.openPrimary(selectedNode.id)}

@@ -3,7 +3,7 @@ import { register } from "node:module";
 import test from "node:test";
 
 register(new URL("./helpers/ts-import-hooks.mjs", import.meta.url));
-const { autoLayoutOps } = await import("../src/features/canvas/canvas-layout.ts");
+const { autoLayoutOps, autoLayoutSelectionOps } = await import("../src/features/canvas/canvas-layout.ts");
 
 function node(id, x, y, width = 200, height = 100) {
   return { id, x, y, width, height };
@@ -40,4 +40,17 @@ test("auto layout wraps isolated nodes into rows beneath connected nodes", () =>
 
 test("auto layout returns no ops when every node is already in place", () => {
   assert.deepEqual(autoLayoutOps([node("solo", 12, 24)], []), []);
+});
+
+test("auto layout selection moves selected nodes and leaves others alone", () => {
+  const nodes = [node("a", 500, 400), node("b", 700, 400), node("c", 900, 400)];
+  const layout = positions(
+    autoLayoutSelectionOps(nodes, [edge("a", "b"), edge("b", "c")], ["a", "b"]),
+  );
+
+  assert.deepEqual([...layout.keys()], ["b"]);
+  assert.equal(layout.has("a"), false);
+  assert.equal(layout.has("c"), false);
+  assert.deepEqual(layout.get("b"), { x: 796, y: 400 });
+  assert.deepEqual(autoLayoutSelectionOps(nodes, [], ["a"]), []);
 });

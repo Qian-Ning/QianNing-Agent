@@ -121,3 +121,16 @@ export function autoLayoutOps(
   }
   return ops;
 }
+
+/** Lay out only the selected nodes; edges with an endpoint outside the selection are ignored. */
+export function autoLayoutSelectionOps(
+  nodes: readonly MediaCanvasNode[],
+  edges: readonly MediaCanvasEdge[],
+  ids: readonly string[],
+): MediaCanvasOp[] {
+  const selected = new Set(ids);
+  const selectedNodes = nodes.filter((node) => selected.has(node.id));
+  if (selectedNodes.length < 2) return [];
+  const selectedEdges = edges.filter((edge) => selected.has(edge.from) && selected.has(edge.to));
+  return autoLayoutOps(selectedNodes, selectedEdges);
+}

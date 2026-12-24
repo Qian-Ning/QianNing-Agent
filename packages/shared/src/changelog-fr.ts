@@ -2,6 +2,26 @@ import type { ChangelogEntry } from "./changelog.js";
 
 export const frEntries: ChangelogEntry[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-24",
+    highlights: [
+      "Les en-têtes de la liste de projets et de l’éditeur du canevas réservent désormais la bande de la barre de titre et passent à la ligne sur les largeurs étroites ; le titre, Importer JSON, Ouvrir l’atelier et Nouvelle vidéo restent entièrement visibles.",
+      "Les nœuds image avec sortie proposent désormais l’action Nœud image-vers-vidéo dans l’inspecteur, en plus de la dérivation depuis la boîte de dialogue d’aperçu.",
+    ],
+  },
+  {
+    version: "3.0.0",
+    date: "2026-12-23",
+    highlights: [
+      "Nouveau canevas multimédia infini : placez les images et vidéos de la bibliothèque sur un tableau visuel, rédigez les prompts dans des notes texte, reliez les images de référence et les première/dernière images vidéo, et gardez chaque rendu comme référence de bibliothèque.",
+      "Composez un tableau avec sélection multiple et cadre de sélection, aligner/répartir et guides d'accrochage, cadres de groupe titrés qui se replient et se déplacent ensemble, notes texte, poignées de redimensionnement, déplacement au clavier, recherche de nœuds, rechercher/remplacer, et annuler/rétablir en une étape qui survit à la réouverture.",
+      "Générez directement sur les nœuds du canevas et mettez les sélections en file via le service workbench existant : progression, nouvelles tentatives, pause/reprise, arrêt, arrêt à l'échec, et tâches en attente restaurées en pause à la réouverture.",
+      "Travaillez les sorties dans une prévisualisation agrandie avec pagination, ouvrir/enregistrer/afficher dans le dossier/copier le chemin, dimensions d'image et durée de vidéo, export par lots nommé d'après le titre du nœud, et import, fusion et export JSON de tableaux complets.",
+      "Les documents de canevas sont stockés dans host-core schema v31 avec contrôle optimiste de révision ; les fichiers absents de la bibliothèque deviennent des espaces réservés, l'historique d'annulation et les files d'attente sont enregistrés par canevas, et le chemin à 500 nœuds supprime les recherches linéaires répétées.",
+      "Les hôtes SSH Windows peuvent s'authentifier par mot de passe via un assistant askpass lancé par l'exécutable de l'application ; le secret ne vit que dans un fichier 0600 éphémère et n'apparaît jamais sur la ligne de commande SSH.",
+    ],
+  },
+  {
     version: "2.17.1",
     date: "2026-12-15",
     highlights: [

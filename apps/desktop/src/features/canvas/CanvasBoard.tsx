@@ -1,4 +1,4 @@
-import { type DragEvent, type MouseEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { type DragEvent, type MouseEvent, type PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   MediaCanvasDocument,
@@ -7,7 +7,7 @@ import type {
   MediaCanvasNode,
   MediaCanvasViewport,
 } from "@pi-desktop/shared";
-import { type CanvasAlignMode, type CanvasGuide, edgeRolesFor, groupMemberIds, hasExportableOutput, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, selectedGroupIds, snapDragMoves, textDropTarget } from "./canvas-helpers";
+import { type CanvasAlignMode, type CanvasGuide, collapsedGroupIds, edgeRolesFor, groupMemberIds, hasExportableOutput, nodesInRect, primaryOutputOf, rectFromPoints, screenToWorld, selectedGroupIds, snapDragMoves, textDropTarget, visibleCanvasNodes } from "./canvas-helpers";
 import { CanvasContextMenu } from "./CanvasContextMenu";
 import { CanvasEdgeMenu } from "./CanvasEdgeMenu";
 import { CanvasEdges } from "./CanvasEdges";
@@ -28,9 +28,11 @@ type Props = {
   onDeleteNode: (ids: string | string[]) => void;
   onAlignNodes: (ids: string[], mode: CanvasAlignMode) => void;
   onAutoLayout: () => void;
+  onAutoLayoutSelected: (ids: string[]) => void;
   onCreateGroup: (ids: string[]) => void;
   onUngroup: (ids: string[]) => void;
   onRenameGroup: (groupId: string, title: string) => void;
+  onToggleGroup: (groupId: string) => void;
   onFocusNodes: (ids: string[]) => void;
   onGenerateQueue: (ids: string[], stopOnError?: boolean, retryCount?: number) => void;
   onSetEdgeRole: (edgeId: string, role: MediaCanvasEdgeRole) => void; onRemoveEdge: (edgeId: string) => void; canPasteParams: boolean; onCopyParams: (nodeId: string) => void; onPasteParams: (ids: string[]) => void;
@@ -98,7 +100,7 @@ export function CanvasBoard({
   onDuplicateNode,
   onCopyNode,
   onDeleteNode,
-  onAlignNodes, onAutoLayout, onCreateGroup, onUngroup, onRenameGroup, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
+  onAlignNodes, onAutoLayout, onAutoLayoutSelected, onCreateGroup, onUngroup, onRenameGroup, onToggleGroup, onFocusNodes, onGenerateQueue, onSetEdgeRole, onRemoveEdge, onSelectNodes, canPasteParams, onCopyParams, onPasteParams, onExportOutputs,
   onSavePrimary,
   onRevealPrimary,
   onPreviewNode, onPromptChange, onResizeNode, onCreateTextNode, onDropLibrary,
@@ -118,6 +120,10 @@ export function CanvasBoard({
   const [edgeMenu, setEdgeMenu] = useState<{ x: number; y: number; edgeId: string } | null>(null);
   viewportRef.current = document.viewport;
   onViewportRef.current = onViewportChange;
+  const collapsedIds = useMemo(() => collapsedGroupIds(document), [document]);
+  const visibleNodes = useMemo(() => visibleCanvasNodes(document, collapsedIds), [document, collapsedIds]);
+  const selectedSet = useMemo(() => new Set(selectedNodeIds), [selectedNodeIds]);
+  const queuedSet = useMemo(() => new Set(queuedNodeIds), [queuedNodeIds]);
 
   useEffect(() => {
     const element = rootRef.current;
@@ -172,7 +178,7 @@ export function CanvasBoard({
           { x: gesture.originX, y: gesture.originY },
           point,
         );
-        onSelectNodes(nodesInRect(document.nodes, area), gesture.additive);
+        onSelectNodes(nodesInRect(visibleNodes, area), gesture.additive);
       }
       setMarquee(null);
     }
@@ -252,8 +258,8 @@ export function CanvasBoard({
     if (event.button !== 0) return;
     if (event.shiftKey || event.metaKey || event.ctrlKey) return;
     event.stopPropagation();
-    if (node && !selectedNodeIds.includes(node.id)) onSelectNode(node.id);
-    const ids = groupId ? groupMemberIds(document.nodes, groupId) : node ? (selectedNodeIds.includes(node.id) ? selectedNodeIds : [node.id]) : [];
+    if (node && !selectedSet.has(node.id)) onSelectNode(node.id);
+    const ids = groupId ? groupMemberIds(document.nodes, groupId) : node ? (selectedSet.has(node.id) ? selectedNodeIds : [node.id]) : [];
     if (!ids.length) return;
     gestureRef.current = { kind: "node", startX: event.clientX, startY: event.clientY, items: document.nodes.filter((entry) => ids.includes(entry.id)).map((entry) => ({ id: entry.id, originX: entry.x, originY: entry.y })) };
     if (!groupId) rootRef.current?.setPointerCapture(event.pointerId);
@@ -294,20 +300,20 @@ export function CanvasBoard({
           transform: `translate(${document.viewport.x}px, ${document.viewport.y}px) scale(${document.viewport.k})`,
         }}
       >
-        <CanvasGroups document={document} positions={positions} onRenameGroup={onRenameGroup} onGroupPointerDown={(event, groupId) => startNodeDrag(event, null, groupId)} />
-        <CanvasEdges document={document} positions={positions} onOpenMenu={openEdgeMenu} />
+        <CanvasGroups document={document} positions={positions} onRenameGroup={onRenameGroup} onToggleGroup={(groupId) => { onToggleGroup(groupId); onSelectNode(null); }} onGroupPointerDown={(event, groupId) => startNodeDrag(event, null, groupId)} />
+        <CanvasEdges nodes={visibleNodes} edges={document.edges} positions={positions} onOpenMenu={openEdgeMenu} />
 
-        {document.nodes.map((node) => (
+        {visibleNodes.map((node) => (
           <CanvasNodeView
             key={node.id}
             node={node}
             position={positions.get(node.id) ?? node}
-            selected={selectedNodeIds.includes(node.id)} queued={queuedNodeIds.includes(node.id)}
+            selected={selectedSet.has(node.id)} queued={queuedSet.has(node.id)}
             connectFrom={connectFrom} viewportScale={document.viewport.k}
             onPointerDown={(event) => startNodeDrag(event, node)}
             onSelect={(additive) => {
               if (additive) onSelectNode(node.id, true);
-              else if (!selectedNodeIds.includes(node.id)) onSelectNode(node.id);
+              else if (!selectedSet.has(node.id)) onSelectNode(node.id);
             }}
             onPreview={() => onPreviewNode(node.id)}
             onPromptChange={(value) => onPromptChange(node.id, value)}
@@ -315,7 +321,7 @@ export function CanvasBoard({
             onContextMenu={(event) => {
               event.preventDefault();
               event.stopPropagation();
-              const keepGroup = selectedNodeIds.length > 1 && selectedNodeIds.includes(node.id);
+              const keepGroup = selectedNodeIds.length > 1 && selectedSet.has(node.id);
               if (!keepGroup) onSelectNode(node.id);
               const rect = rootRef.current?.getBoundingClientRect();
               setMenu({
@@ -360,7 +366,7 @@ export function CanvasBoard({
           onReveal={() => onRevealPrimary(menu.nodeId)}
           onDelete={() => onDeleteNode(menu.ids)}
           onAlign={(mode) => onAlignNodes(menu.ids, mode)}
-          onAutoLayout={onAutoLayout} canGroup={menu.ids.length >= 2} canUngroup={selectedGroupIds(document.nodes, menu.ids).length > 0} onCreateGroup={() => onCreateGroup(menu.ids)} onUngroup={() => onUngroup(menu.ids)}
+          onAutoLayout={onAutoLayout} canAutoLayoutSelected={menu.ids.length >= 2} onAutoLayoutSelected={() => onAutoLayoutSelected(menu.ids)} canGroup={menu.ids.length >= 2} canUngroup={selectedGroupIds(document.nodes, menu.ids).length > 0} onCreateGroup={() => onCreateGroup(menu.ids)} onUngroup={() => onUngroup(menu.ids)}
           onClose={() => setMenu(null)}
         />
       ) : null}

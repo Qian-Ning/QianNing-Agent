@@ -36,6 +36,7 @@ type Props = {
   onSavePrimary: () => void;
   onRevealPrimary: () => void;
   onSelectPrimary: (outputId: string) => void;
+  onDerive: (type: "image" | "video") => void;
   onDelete: () => void;
   onClose: () => void;
 };
@@ -44,6 +45,24 @@ function kindKey(type: MediaCanvasNode["type"]): string {
   if (type === "image") return "canvas.kindImage";
   if (type === "video") return "canvas.kindVideo";
   return "canvas.kindText";
+}
+
+function DeriveVideoAction({
+  node,
+  onDerive,
+}: {
+  node: MediaCanvasNode;
+  onDerive: (type: "image" | "video") => void;
+}) {
+  const { t } = useTranslation();
+  if (node.type !== "image" || !node.outputs.length) return null;
+  return (
+    <div className="canvas-action-row">
+      <button type="button" className="canvas-ghost-button" onClick={() => onDerive("video")}>
+        {t("canvas.deriveVideo")}
+      </button>
+    </div>
+  );
 }
 
 function clampInt(value: string, min: number, max: number, fallback: number): number {
@@ -68,6 +87,7 @@ export function CanvasInspector({
   onSavePrimary,
   onRevealPrimary,
   onSelectPrimary,
+  onDerive,
   onDelete,
   onClose,
 }: Props) {
@@ -254,6 +274,7 @@ export function CanvasInspector({
       ) : null}
 
       <CanvasFileActions node={node} onOpen={onOpenPrimary} onSave={onSavePrimary} onReveal={onRevealPrimary} />
+      <DeriveVideoAction node={node} onDerive={onDerive} />
       <CanvasOutputInfo node={node} />
 
       <button type="button" className="canvas-danger-button" onClick={onDelete}>
