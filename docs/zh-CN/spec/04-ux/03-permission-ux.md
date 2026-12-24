@@ -153,8 +153,8 @@ Composer 停靠栏上，因此使用 `--ds-bg-composer` 加 `--ds-shadow-compose
 批准 validity/deadline。它仅提供：
 
 - **以明确的目标权限模式批准**（`Ask`、`Accept edits`、
-  或 `Auto`；该设备会记住最后选择的模式，并且是
-  默认为下次审批）
+  或 `Auto`；默认值来自所属会话的有效权限，`inherit` 和不可用值回退到全局默认，
+  再回退到 `Ask`，用户仍可为本次批准选择其他模式）
 - **拒绝**，停止运行并使合约状态保持活动状态；稍后
   轮流必须提交新的完整 snapshot/artifact
 
@@ -185,9 +185,9 @@ approved/completed，或中断的终端卡。这样的卡可能会保留
 6.并发会话请求保持隔离，永远不会接管可见的
    对话或其工作小组；批准后工件仍分配给
    请求的发起会话
-7. Plan/Goal 批准仅显示标题和工件开启器，记住
-   在此设备上选择下次批准的权限模式，并将其发送
-   仅批准模式；没有 question/description、validity/deadline、状态、
+7. Plan/Goal 批准仅显示标题和工件开启器，默认值来自
+   所属会话的有效权限（忽略旧的设备级历史），并且只在批准时发送
+   选择的模式或用户明确选择的模式；没有 question/description、validity/deadline、状态、
    呈现内联 Markdown/hash/byte-size 或 revision/feedback 操作
 8. 拒绝、过期、中止、崩溃、陈旧响应和持久性失败关闭
    待处理的 Plan/Goal 在其合约状态下工作，没有执行能力；一个

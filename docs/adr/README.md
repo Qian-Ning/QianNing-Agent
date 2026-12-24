@@ -387,3 +387,4 @@ Each ADR includes:
 | 0353 | [Per-conversation git worktree isolation](0353-worktree-isolation.md) | Accepted |
 | 0354 | [External agent runtime adapters](0354-external-runtime-adapters.md) | Partially implemented |
 | 0355 | [Publisher signatures pin on first signed install](0355-plugin-publisher-signatures.md) | Accepted |
+| 0356 | [Plan approval defaults to the owning session's permission](0356-plan-approval-session-permission.md) | Accepted; amends ADR 0053 and ADR 0158 |

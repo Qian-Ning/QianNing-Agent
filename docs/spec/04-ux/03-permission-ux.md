@@ -155,8 +155,9 @@ path. It does not render the submitted question/description, status, or
 approval validity/deadline. It offers only:
 
 - **Approve** with an explicit target permission mode (`Ask`, `Accept edits`,
-  or `Auto`; the last selected mode is remembered on this device and is the
-  default for the next approval)
+  or `Auto`; the default comes from the owning session's effective permission,
+  with `inherit` and unavailable values falling back to the global default and
+  then `Ask`, and the user may still pick another mode for this approval)
 - **Reject**, which stops the run and leaves the contract state active; a later
   turn must submit a new complete snapshot/artifact
 
@@ -187,9 +188,10 @@ after a full Host/app restart.
 6. concurrent session requests remain isolated and never take over the visible
    conversation or its work panel; post-approval artifacts remain assigned to
    the request's originating session
-7. Plan/Goal approval displays only the title and artifact opener, remembers the
-   selected permission mode for the next approval on this device, and sends that
-   mode only on approval; no question/description, validity/deadline, status,
+7. Plan/Goal approval displays only the title and artifact opener, initializes
+   its default from the owning session's effective permission (ignoring legacy
+   device-wide history), and sends the selected or explicitly chosen mode only
+   on approval; no question/description, validity/deadline, status,
    inline Markdown/hash/byte-size, or revision/feedback action is rendered
 8. reject, expiry, abort, crash, stale response, and persistence failure close
    pending Plan/Goal work in its contract state with no execution capability; a
