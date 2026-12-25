@@ -4147,17 +4147,20 @@ Call TaskWait only when your next step genuinely depends on that report and noth
    */
   private async resolveSubagentModel(
     key: string,
+    signal?: AbortSignal,
   ): Promise<RuntimeProviderConfig | undefined> {
     const grants = this.subagentOverrideProviders;
     const cached = grants[key];
     if (cached) return cached;
+    if (signal?.aborted) return undefined;
     try {
       const result = await (this.host as any).call(
         "provider.resolveSubagentModel",
         { key },
       );
-      // A late response cannot authorize work in a newer turn or after disposal.
-      if (this.disposed || grants !== this.subagentOverrideProviders) return undefined;
+      // A late response cannot authorize work in a newer turn, after the
+      // requesting Task was cancelled, or after disposal.
+      if (this.disposed || signal?.aborted || grants !== this.subagentOverrideProviders) return undefined;
       if (result && typeof result === "object" && "modelId" in result) {
         const provider = result as RuntimeProviderConfig;
         const pinned = this.subagentProviders[key];
@@ -4373,6 +4376,7 @@ Call TaskWait only when your next step genuinely depends on that report and noth
   private async resumedChainProvider(
     chain: DelegationChain,
     definition: SubagentDefinition,
+    signal?: AbortSignal,
   ): Promise<RuntimeProviderConfig | undefined> {
     const modelId = chain.latestModelId?.trim().toLowerCase();
     if (!modelId) return undefined;
@@ -4386,7 +4390,7 @@ Call TaskWait only when your next step genuinely depends on that report and noth
       candidate?.modelId.trim().toLowerCase() === modelId;
     if (chain.latestModelKey) {
       const keyed = binding(chain.latestModelKey) ??
-        await this.resolveSubagentModel(chain.latestModelKey);
+        await this.resolveSubagentModel(chain.latestModelKey, signal);
       // A known binding must not silently become a different account with the
       // same model id after its grant disappears.
       return matches(keyed) ? keyed : undefined;
@@ -4507,7 +4511,7 @@ Call TaskWait only when your next step genuinely depends on that report and noth
       // Set in `rebuildToolCatalog`, which owns every execution mode; repeated
       // here so the intent survives a tool built outside that path.
       executionMode: "parallel",
-      execute: async (toolCallId, params) => {
+      execute: async (toolCallId, params, signal) => {
         const requested = isRecord(params) ? String(params.agent ?? "") : "";
         const definition = this.subagents.find(
           (candidate) => candidate.name === normalizeSubagentName(requested),
@@ -4562,7 +4566,7 @@ Call TaskWait only when your next step genuinely depends on that report and noth
               : this.subagentOverrideProviders[modelOverride];
             if (!provider) {
               try {
-                provider = await this.resolveSubagentModel(modelOverride);
+                provider = await this.resolveSubagentModel(modelOverride, signal);
               } catch {
                 // Resolution failed; fall through to the error below.
               }
@@ -4617,7 +4621,7 @@ Call TaskWait only when your next step genuinely depends on that report and noth
         // lifecycle details, because refusing would strand the chain forever.
         const resumeEpoch = this.turnEpoch;
         const resumedProvider = resumedChain
-          ? await this.resumedChainProvider(resumedChain, definition)
+          ? await this.resumedChainProvider(resumedChain, definition, signal)
           : undefined;
         if (this.disposed || this.runCancelled || this.turnHadError || resumeEpoch !== this.turnEpoch) {
           return this.subagentToolError(toolCallId, "The parent turn ended before delegation could resume.");
