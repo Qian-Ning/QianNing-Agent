@@ -1,5 +1,6 @@
 import type { Message } from "@earendil-works/pi-ai";
 import { hostedSearchReplayProjection } from "./pi-ai-hosted-search/content.js";
+import { omitUnpairedHostedSearch } from "./hosted-search-pairing.js";
 import type { AgentMessage } from "@earendil-works/pi-agent-core";
 
 export type CompactionSummaryMessage = {
@@ -145,7 +146,9 @@ export function convertToLlm(messages: AgentMessage[]): Message[] {
         break;
     }
   }
-  return converted;
+  // A hosted search whose stream ended before its result arrived must not
+  // poison every later request (Anthropic rejects the unpaired half).
+  return omitUnpairedHostedSearch(converted);
 }
 
 function asProviderMessage(message: unknown): Message {
