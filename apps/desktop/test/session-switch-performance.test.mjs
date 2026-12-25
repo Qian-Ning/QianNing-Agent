@@ -73,10 +73,10 @@ test("only the latest navigation may commit a loaded transcript", () => {
   )?.[0] ?? "";
   assert.match(selection, /set\(\{ selectingSessionId: id, page: "chat" \}\)/);
   assert.match(selection, /navigationIntentIsCurrent\(intent\)/);
-  assert.match(
-    selection,
-    /commitSelection\(selectedMessages, false, historyWindow\)/,
-  );
+  // The final commit goes through the stale-read guard helper so a concurrent
+  // idle edit supersedes the detail window instead of being reverted.
+  assert.match(selection, /const committedMessages = finishSelectedTranscriptCommit\(/);
+  assert.doesNotMatch(selection, /commitSelection\(selectedMessages, false, historyWindow\)/);
   assert.ok(
     selection.indexOf("const detailPromise = runtime.loadSessionDetail(id)") <
       selection.indexOf("await runtime.queueWorkspaceAlignment"),
