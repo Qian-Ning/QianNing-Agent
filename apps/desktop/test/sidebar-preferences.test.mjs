@@ -12,6 +12,7 @@ import {
   normalizeProjectName,
   saveSidebarPreferences,
   saveSidebarWidth,
+  SIDEBAR_PREFERENCES_KEY,
   SIDEBAR_WIDTH_DEFAULT,
   SIDEBAR_WIDTH_MAX,
   SIDEBAR_WIDTH_MIN,
@@ -81,6 +82,35 @@ test("project metadata uses normalized paths", () => {
   assert.equal(projectIsPinned("/work/app/", meta), true);
   assert.equal(projectIsArchived("/work/app/", meta), true);
   assert.equal(projectIsCollapsed("/work/app/", meta), true);
+});
+
+test("ordinary and legacy UNC metadata merge without losing the archive flag", () => {
+  const entries = [
+    ["//NAS/Work", { name: "Current", pinned: true }],
+    ["//?/UNC/NAS/Work", { name: "Old", archived: true }],
+  ];
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const store = new Map();
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key) => store.get(key) ?? null,
+      setItem: (key, value) => { store.set(key, value); },
+      removeItem: (key) => { store.delete(key); },
+    },
+  });
+  try {
+    for (const order of [entries, entries.toReversed()]) {
+      store.set(SIDEBAR_PREFERENCES_KEY, JSON.stringify({ projectMeta: Object.fromEntries(order) }));
+      const loaded = loadSidebarPreferences();
+      assert.deepEqual(loaded.projectMeta, {
+        "//NAS/Work": { name: "Current", pinned: true, archived: true },
+      });
+    }
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "localStorage", previous);
+    else delete globalThis.localStorage;
+  }
 });
 
 test("project display names are trimmed, persisted, and bounded by Unicode characters", () => {
