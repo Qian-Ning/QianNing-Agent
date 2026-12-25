@@ -41,13 +41,13 @@ export type Activatable = {
  * the scope picker compares equal to the one recorded in the `projects` table.
  */
 export function normalizeProjectPath(path: string | null | undefined): string {
-  const trimmed = (path ?? "").trim();
-  if (!trimmed) return "";
-  let normalized = trimmed.replace(/\\/g, "/");
-  while (normalized.length > 1 && normalized.endsWith("/") && !normalized.endsWith(":/")) {
-    normalized = normalized.slice(0, -1);
-  }
-  return normalized;
+  const value = (path ?? "").trim();
+  if (!value) return "";
+  if (value.startsWith("remote-project:")) return value;
+  const normalized = value.replaceAll("\\", "/")
+    .replace(/^\/\/\?\/UNC\/(?=[^/]+\/[^/]+)/i, "//")
+    .replace(/^\/\/\?\/(?=[A-Za-z]:\/)/, "");
+  return normalized.replace(/(?<![A-Za-z]:)\/+$/, "") || "/";
 }
 
 /**
