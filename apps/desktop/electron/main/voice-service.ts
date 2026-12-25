@@ -5,7 +5,8 @@
  * means zero import overhead at startup.
  */
 
-import { app, BrowserWindow } from "electron";
+import { BrowserWindow } from "electron";
+import { onConfirmedQuit } from "./bootstrap/confirmed-quit";
 import { PvRecorderBackend, checkMicrophonePermission, requestMicrophonePermission } from "./audio-backend";
 import type {
   AudioCaptureFactory,
@@ -178,6 +179,8 @@ export function createVoiceService(
   getWindow: () => BrowserWindow | null,
 ): VoiceService {
   const service = new VoiceService(modelCacheDir, getWindow);
-  app.once("before-quit", () => service.dispose());
+  // A cancelled quit keeps the app running, so disposal waits for a committed
+  // quit instead of the cancellable `before-quit`.
+  onConfirmedQuit(() => service.dispose());
   return service;
 }

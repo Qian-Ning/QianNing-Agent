@@ -2,6 +2,7 @@ import { app, BrowserWindow, crashReporter, Menu, safeStorage } from "electron";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createScheduledRunner } from "../runtime/scheduled-runner";
+import { registerScheduledRunnerQuit } from "./confirmed-quit";
 import {
   APP_NAME,
   APP_VERSION,
@@ -421,7 +422,7 @@ export function registerApplicationStartup(deps: StartupDependencies): void {
       report: (error) => logger.app("runtime", "warn", "scheduled task dispatch failed", { data: String(error) }),
     });
     scheduledRunner.start();
-    app.once("before-quit", () => scheduledRunner.stop());
+    registerScheduledRunnerQuit(scheduledRunner, logger);
     if (!bootError && state.agentHostBridge) {
       // Restore the persisted turn queue now that host-core answers. Restored
       // entries stay held until a controller attaches (D375).
