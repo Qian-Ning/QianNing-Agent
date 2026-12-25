@@ -257,6 +257,11 @@ import {
 
 import { rebuildNodeNetworkTransport } from "./node-proxy.js";
 import {
+  rejectConflictingAliasedParams,
+  requireAliasedParams,
+  TOOL_PARAM_ALIASES,
+} from "./tool-param-aliases.js";
+import {
   createProviderTransportHealth,
   explainsProviderFetchFailure,
   withProviderFetchFailure,
@@ -1188,22 +1193,6 @@ const MAX_ACCEPTED_COMMAND_TIMEOUT = 100_000_000;
  * those the same way rescues the turn before the model gives up on the tool
  * and silently falls back to Bash.
  */
-const PATH_ARG_ALIASES = {
-  file_path: "path",
-  filepath: "path",
-  filePath: "path",
-  filename: "path",
-  fileName: "path",
-  file: "path",
-} as const;
-const TOOL_PARAM_ALIASES: Record<string, Record<string, string>> = {
-  Read: { ...PATH_ARG_ALIASES },
-  Write: { ...PATH_ARG_ALIASES },
-  Edit: { ...PATH_ARG_ALIASES },
-  BrowserPreview: { ...PATH_ARG_ALIASES },
-  Glob: { query: "pattern" },
-  Grep: { query: "pattern" },
-};
 const TOOL_OUTPUT_UPDATE_THROTTLE_MS = 100;
 const MAX_TOOL_PROGRESS_CHARS = 64 * 1024;
 const TOOL_PROGRESS_TRUNCATION_MARKER =
@@ -1291,38 +1280,6 @@ function aliasParam(canonical: string) {
 }
 
 /**
- * Fails a call that named neither the canonical argument nor its alias. Without
- * this the now-optional canonical argument would reach the host as `undefined`
- * and surface as a confusing host-side error instead of a schema one.
- */
-function requireAliasedParams(toolName: string, params: unknown): void {
-  const aliases = TOOL_PARAM_ALIASES[toolName];
-  if (!aliases || !isRecord(params)) return;
-  for (const canonical of new Set(Object.values(aliases))) {
-    if (params[canonical] !== undefined) continue;
-    // A weaker model that keeps hitting this error gives up on the tool and
-    // silently switches to Bash (issue #454). Naming the accepted spellings and
-    // showing a minimal example lets the next call self-correct instead of the
-    // whole turn falling back to shell.
-    const acceptedAliases = Object.keys(aliases).filter(
-      (alias) => aliases[alias] === canonical,
-    );
-    const aliasHint =
-      acceptedAliases.length > 0
-        ? ` (the alias${acceptedAliases.length > 1 ? "es" : ""} ${acceptedAliases
-            .map((name) => `\`${name}\``)
-            .join(", ")} ${acceptedAliases.length > 1 ? "are" : "is"} also accepted)`
-        : "";
-    throw Object.assign(
-      new Error(
-        `Invalid arguments for ${toolName}: \`${canonical}\` is required${aliasHint}. Example: {"${canonical}": "..."}.`,
-      ),
-      { errorCode: "INVALID_ARGUMENT" },
-    );
-  }
-}
-
-/**
  * Folds aliased argument names onto the canonical ones and reads a Bash
  * `timeout` that arrived in milliseconds as seconds (D273). Both rewrites are
  * silent: the call succeeds as the model intended rather than costing a turn on
@@ -1331,6 +1288,7 @@ function requireAliasedParams(toolName: string, params: unknown): void {
  */
 function normalizeToolParams(toolName: string, params: unknown): unknown {
   if (!isRecord(params)) return params;
+  rejectConflictingAliasedParams(toolName, params);
   const aliases = TOOL_PARAM_ALIASES[toolName];
   // A value above the honoured seconds ceiling is the millisecond habit (D273 /
   // D329). In-range values, including 600 and 1800, are seconds the agent chose.
@@ -1346,8 +1304,9 @@ function normalizeToolParams(toolName: string, params: unknown): unknown {
   const next = { ...params };
   for (const alias of aliased) {
     const canonical = aliases![alias];
-    // The canonical spelling wins if a call carries both; either way the alias
-    // is dropped so the host and the transcript never see it.
+    // Differing spellings were rejected by rejectConflictingAliasedParams
+    // before execution; either way the alias is dropped so the host and the
+    // transcript never see it.
     if (next[canonical] === undefined) next[canonical] = next[alias];
     delete next[alias];
   }

@@ -120,7 +120,8 @@ Agent 模式使 host-core/JSON 在 D185 下保持延迟。每个新用户提示�
 | `Glob` / `Grep` | `pattern` | `query` |
 
 两种拼写在 schema 中都是可选的，运行时要求恰好提供其中一个；两个都没给的调用以
-`INVALID_ARGUMENT` 失败。当一次调用同时带上两个时，规范名胜出。`Bash.timeout` 在
+`INVALID_ARGUMENT` 失败。当一次调用用多个拼写给同一参数传入不同值时，会在执行前以
+`INVALID_ARGUMENT` 失败并引用每个值；相同值仍会折叠成一个。`Bash.timeout` 在
 schema 中放宽到 100000000，好让毫秒值先通过校验：超过 21,600 秒上限的值按毫秒读取并换算成
 秒，再夹到 21,600 秒（D273 / D329）。范围内的值（包括 600 和 1800）按秒读取。
 
