@@ -10,6 +10,14 @@
 
 import { ErrorCodes, detectEdgeBlockInMessage, isCertificateVerificationError } from "@pi-desktop/shared";
 import type { EdgeBlock } from "@pi-desktop/shared";
+import {
+  isDeterministicJsRuntimeError,
+  isDeterministicRuntimeFallback,
+  isDeterministicRuntimeTerminal,
+  jsRuntimeErrorName,
+  rawErrorMessage,
+  UNSUPPORTED_ADAPTER_OPTION_PATTERN,
+} from "./client-request-errors.js";
 import { readLocalRequestErrorDetails } from "./local-request-errors.js";
 
 export type ClassifiedAgentError = {
@@ -34,10 +42,6 @@ const CONTEXT_PATTERN =
 const STREAM_TERMINATION_PATTERN =
   /\bterminated\b|stream ended without finish_reason|premature(?:ly)?\s+(?:closed|ended)|(?:stream|response).*(?:closed|interrupted)/i;
 
-/** An adapter refusing a request option, e.g. "Custom fetch is not supported
- * by the Google Generative AI adapter" (issue #1072). */
-const UNSUPPORTED_ADAPTER_OPTION_PATTERN = /is not supported by the .{0,60}adapter/i;
-
 function redactSensitiveErrorText(message: string): string {
   return message
     .replace(
@@ -56,11 +60,13 @@ function redactSensitiveErrorText(message: string): string {
  * fields (walking the `cause` chain), then a leading "<status>:" or a
  * "(status)" / "status code NNN" marker in the message.
  */
-function extractStatus(err: unknown, message: string): number | undefined {
+function extractStatus(err: unknown, message: string, skipLooseMessageProbes = false): number | undefined {
   let current: any = err;
   for (let depth = 0; depth < 4 && current; depth += 1) {
     if (typeof current.statusCode === "number") return current.statusCode;
     if (typeof current.status === "number") return current.status;
+    // A local JS runtime error wrapping an upstream error must not inherit `.cause.status`.
+    if (jsRuntimeErrorName(current) !== undefined) break;
     current = current.cause;
   }
   const patterns = [
@@ -69,8 +75,9 @@ function extractStatus(err: unknown, message: string): number | undefined {
     /\((\d{3})\)/,
     /status(?: code)?[ :]+(\d{3})\b/i,
   ];
-  for (const pattern of patterns) {
-    const match = message.match(pattern);
+  const limit = skipLooseMessageProbes ? 2 : patterns.length;
+  for (let i = 0; i < limit; i += 1) {
+    const match = message.match(patterns[i]);
     if (match) {
       const status = Number(match[1]);
       if (status >= 400 && status < 600) return status;
@@ -423,23 +430,18 @@ export function classifyAgentError(err: unknown): ClassifiedAgentError {
     };
     return Object.defineProperty(classified, "cause", { value: err });
   }
-  const rawMessage =
-    typeof err === "string"
-      ? err
-      : err instanceof Error
-        ? err.message
-        : typeof envelope?.errorMessage === "string"
-          ? envelope.errorMessage
-          : envelope?.role === "assistant"
-            ? "provider stream failed"
-            : String(err);
+  const envelopeCause =
+    envelope?.role === "assistant" ? envelope.cause : undefined;
+  const rawMessage = rawErrorMessage(err, envelope);
   const safeMessage = local && explicitlyAborted
     ? "Request aborted" : redactSensitiveErrorText(rawMessage);
   const message =
     safeMessage.length > MAX_ERROR_MESSAGE_CHARS
       ? `${safeMessage.slice(0, MAX_ERROR_MESSAGE_CHARS)}…`
       : safeMessage;
-  const status = extractStatus(err, rawMessage);
+  const runtimeErrorSource = envelopeCause !== undefined ? envelopeCause : err;
+  const deterministicJsRuntime = isDeterministicJsRuntimeError(runtimeErrorSource, rawMessage);
+  const status = extractStatus(err, rawMessage, deterministicJsRuntime);
   const providerCode = extractErrorCode(err);
   const details: Record<string, unknown> = {
     ...(status !== undefined ? { providerStatus: status } : {}),
@@ -497,6 +499,12 @@ export function classifyAgentError(err: unknown): ClassifiedAgentError {
   if (edgeBlock) {
     return result(ErrorCodes.PROVIDER_EDGE_BLOCKED, false, edgeBlockFields(edgeBlock));
   }
+  // Deterministic JS runtime errors (incl. SDK "Connection error.: <msg>"
+  // wrappers and non-TypeError instances) must not be shadowed by transport,
+  // timeout, rate-limit, or stream keyword checks when no HTTP status exists.
+  if (isDeterministicRuntimeTerminal(runtimeErrorSource, rawMessage, status)) {
+    return result("PROVIDER_ERROR", false);
+  }
   // Network failures never carry an HTTP status; probe before status logic so
   // "fetch failed" causes don't fall through to the generic bucket. The cause
   // chain is summarized as a coarse category plus the transport errno, so the
@@ -546,7 +554,7 @@ export function classifyAgentError(err: unknown): ClassifiedAgentError {
     return result("PROVIDER_ERROR", true);
   }
 
-  if (/invalid[ _]api[ _]key|api key not valid|unauthorized|authentication|permission denied/i.test(rawMessage)) {
+  if (/invalid[ _]api[ _]key|api key not valid|unauthorized|authentication|permission denied|\bno (?:api key|credentials)(?: provided)? for provider\b/i.test(rawMessage)) {
     return result("PROVIDER_UNAUTHORIZED", false);
   }
   if (/rate.?limit|too many requests|quota|overloaded/i.test(rawMessage)) {
@@ -561,7 +569,17 @@ export function classifyAgentError(err: unknown): ClassifiedAgentError {
   if (/timeout|timed out/i.test(rawMessage)) {
     return result("TIMEOUT", true);
   }
-  if (STREAM_TERMINATION_PATTERN.test(rawMessage) || /stream/i.test(rawMessage)) {
+  if (STREAM_TERMINATION_PATTERN.test(rawMessage)) {
+    return result("STREAM_FAILED", true);
+  }
+  // Remaining TypeErrors (after transport, status, rate-limit, timeout, and
+  // explicit stream-termination checks, but before the broad `/stream/i`
+  // fallback) fail deterministically. `SyntaxError` stays retryable for
+  // truncated/HTML 5xx JSON parse failures.
+  if (isDeterministicRuntimeFallback(runtimeErrorSource, rawMessage)) {
+    return result("PROVIDER_ERROR", false);
+  }
+  if (/stream/i.test(rawMessage)) {
     return result("STREAM_FAILED", true);
   }
   return result("PROVIDER_ERROR", true);
