@@ -89,6 +89,12 @@ Crashpad 在 `ready` 之前以本地模式启动（`uploadToServer: false`），
 utility）；应用已经恢复的 renderer 崩溃仍会留下转储，并记为 warn。host-core
 与 sidecar 崩溃仍走本节的监督器路径以及 `host` / `agent` 日志通道。
 
+连续五次渲染器在成功加载前崩溃会触发崩溃循环保护（issue #2595）：保护机制停止
+自动重新加载，使用 `--disable-gpu` 重新启动一次，并在 `userData` 写入标记，
+使之后的用户手动启动也保持关闭硬件加速。标记消耗后再次失败启动，会显示一个
+可打开日志文件夹的终止对话框，然后退出。回退渲染器连续健康十分钟
+会清除标记；任意一次成功加载都会为下一个渲染器重新启用保护机制。
+
 断开的 stdout/stderr（`EPIPE`/`EIO`）不是主进程崩溃。Main 会忽略这些写入，
 因此 Linux AppImage 或没有活动 TTY 的 GUI 启动会继续监管 host/sidecar，而不是
 弹出 Electron 的未捕获异常对话框。
