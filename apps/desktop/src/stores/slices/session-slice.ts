@@ -1,4 +1,5 @@
 import i18n from "i18next";
+import { finishSelectedTranscriptCommit, supersedingSelectionTranscript } from "../helpers/session-transcript-guard.js";
 import type {
   Mode,
   PlanProposal,
@@ -330,6 +331,7 @@ export function createSessionSlice({
           runtime.cacheSessionTranscript(id, [], EMPTY_SESSION_WINDOW);
           commitSelection([], true, EMPTY_SESSION_WINDOW);
         }
+        const transcriptBeforeAlignment = runtime.sessionTranscriptCache.get(id);
         if (summary) {
           if (
             !(await runtime.queueWorkspaceAlignment(() =>
@@ -400,6 +402,7 @@ export function createSessionSlice({
             }
           : { messageStart: 0, hasMoreBefore: false };
         const currentState = get();
+        const supersedingTranscript = supersedingSelectionTranscript(runtime.sessionTranscriptCache.get(id), transcriptBeforeAlignment, runtime.liveSessionTranscripts.has(id), currentState.runningSessions[id] === true);
         const liveMessages =
           (runningAtSelection ||
             currentState.runningSessions[id] === true ||
@@ -414,10 +417,7 @@ export function createSessionSlice({
             ? mergeLiveSessionMessages(detail.session.messages ?? [], liveMessages)
             : detail.session.messages ?? []
           : liveMessages ?? [];
-        if (detail.session) {
-          runtime.cacheSessionTranscript(id, selectedMessages, historyWindow);
-        }
-        commitSelection(selectedMessages, false, historyWindow);
+        const committedMessages = finishSelectedTranscriptCommit(detail.session !== undefined, selectedMessages, supersedingTranscript, historyWindow, (messages, window) => runtime.cacheSessionTranscript(id, messages, window), commitSelection);
         if (
           currentState.runningSessions[id] !== true &&
           durableCoversLiveSessionMessages(detail.session?.messages ?? [], liveMessages)
@@ -434,7 +434,7 @@ export function createSessionSlice({
         ) {
           const pin = pinnedSessionModelBinding({
             session: selected,
-            messages: selectedMessages,
+            messages: committedMessages,
             settings: get().settings,
             providers: get().providers,
           });
