@@ -4126,11 +4126,15 @@ importConfirm: "Imported extensions run inside the agent process with the same a
     "promptRequired": "Write a prompt first",
   },
 
+  rendererCrash: {
+    title: "PI-Desktop could not start",
+    body: "The interface kept crashing on startup, so automatic retries were stopped. The log folder has the details; if this keeps happening, please share the logs with us.",
+    openLogs: "Open log folder",
+  },
 } as const;
 
 type DeepStringify<T> = {
-  [K in keyof T]: T[K] extends string ? string : DeepStringify<T[K]>;
-};
+  [K in keyof T]: T[K] extends string ? string : DeepStringify<T[K]>;};
 
 export type EnglishCatalog = DeepStringify<typeof en>;
 export default en;

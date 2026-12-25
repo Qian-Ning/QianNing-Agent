@@ -33,6 +33,7 @@ import {
 } from "./workspace-roots";
 import { PersistenceOutbox } from "./persistence-outbox";
 import { Logger, ignoreBrokenStdio } from "./logger";
+import { hasGpuFallbackMarker } from "./renderer-crash-loop";
 import { describeError, installMainProcessErrorHandlers } from "./main-process-errors";
 import {
   ModelsDevCatalog,
@@ -109,6 +110,9 @@ if (process.platform === "win32") {
 // tree unless the user explicitly opts in via --force-renderer-accessibility.
 // This is a workaround until the upstream fix lands.
 app.commandLine.appendSwitch("disable-renderer-accessibility");
+// A spent renderer crash-loop fallback (#2595) also covers manual launches;
+// hardware acceleration can only be disabled before ready.
+if (hasGpuFallbackMarker(app.getPath("userData"))) app.disableHardwareAcceleration();
 
 // One installation, one process. The lock lives in `userData` (set just
 // above), so it is taken after `setName` and before anything else here

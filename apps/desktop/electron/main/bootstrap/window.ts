@@ -32,7 +32,7 @@ import {
 } from "../work-panel-window";
 import { readWindowState, writeWindowState } from "../window-preferences";
 import { suppressLinuxFramelessSystemMenu } from "../frameless-system-menu";
-import { recoverRendererAfterGone } from "../renderer-recovery";
+import { installRendererCrashLoopFallback, recoverRendererAfterGone } from "./renderer-crash-loop-window";
 import { MAIN_DIR } from "../main-paths";
 
 function windowsIconPath(): string | undefined {
@@ -125,7 +125,6 @@ export async function createWindow({
   pluginViews,
   logger,
 }: WindowLifecycleDependencies): Promise<void> {
-
   windowState.notificationViewingSessionId = null;
   windowState.requestedWorkPanelReservation = 0;
   windowState.workPanelReservation = emptyWorkPanelReservationState();
@@ -219,7 +218,6 @@ export async function createWindow({
     windowState.mainWindow === window &&
     !window.isDestroyed() &&
     !window.webContents.isDestroyed();
-
   // Keep the macOS traffic-light minimize tray-resident. Windows/Linux
   // minimize actions use Electron's native transition so the OS keeps the
   // ordinary taskbar entry available for restore. Close-to-tray remains an
@@ -236,7 +234,6 @@ export async function createWindow({
       if (isLiveWindow()) applyWorkPanelReservation();
     }, 0);
   };
-
   type NativeWorkPanelResize = {
     baseBounds: WindowBounds;
     initialBounds: WindowBounds;
@@ -474,8 +471,10 @@ export async function createWindow({
     windowState.notificationViewingSessionId = null;
     if (windowState.mainWindow === window) resetMenuRendererReady(window);
   });
+  const crashLoopFallback = installRendererCrashLoopFallback(window, windowState, dataDir, logger);
   window.webContents.on("render-process-gone", (_event, details) => {
     windowState.notificationViewingSessionId = null;
+    crashLoopFallback.rendererGone();
     recoverRendererAfterGone(details, {
       isCurrentWindow: windowState.mainWindow === window,
       quitting: windowState.quitting,
@@ -483,6 +482,7 @@ export async function createWindow({
       windowDestroyed: window.isDestroyed(),
       webContentsDestroyed: window.webContents.isDestroyed(),
       reload: () => window.webContents.reload(),
+      onCrashLoopDetected: crashLoopFallback.crashLoopDetected,
       log: (rendererDetails, reloaded) => {
         logger.app(
           "diagnostics",

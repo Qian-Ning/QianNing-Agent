@@ -116,6 +116,13 @@ dumps are stored under `<data_dir>/crash-dumps` (D602) so a
 An unexpected renderer exit records its reason and exit code, then reloads the
 current main window when it is still live. A clean renderer exit and an accepted
 window close do not trigger recovery.
+Five consecutive renderer crashes without a successful load trip the crash-loop
+breaker (issue #2595): the breaker stops automatic reloads, relaunches once with
+`--disable-gpu` and writes a marker in `userData` so later manual launches keep
+hardware acceleration disabled. A second failing launch after that marker is
+spent shows a terminal dialog that can open the log folder, then quits. A
+fallback renderer that stays healthy for ten continuous minutes clears the
+marker; any successful load re-arms the breaker for the next renderer.
 The next launch that holds the single-instance lock writes one diagnostics
 line for dumps newer than `crash-dumps.json`. Crashpad records
 Chromium-process crashes (main, renderer, GPU, utility); a renderer crash the
