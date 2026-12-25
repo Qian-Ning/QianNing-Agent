@@ -14,6 +14,7 @@ import type { UserMcpRuntime } from "../user-mcp";
 import type { McpControlServer } from "../mcp-control";
 import type { McpOAuthManager } from "../mcp-oauth";
 import { getActiveRemoteHostsBoot, setActiveRemoteHostsBoot } from "./remote-hosts";
+import { runConfirmedQuitTeardown } from "./confirmed-quit";
 import { disposeSignalBridge } from "../messaging-signal-bridge";
 import { disposeSignalLink } from "../messaging-signal-link";
 import { uninstallMediaAssetProtocol } from "../media-asset-protocol";
@@ -163,6 +164,9 @@ export function registerShutdownHandlers({
     }
 
     state.quitting = true;
+    // The quit can no longer be cancelled; services that must survive a
+    // cancelled confirmation stop only from here (issue #2048).
+    runConfirmedQuitTeardown(logger);
     // Release the media-library request handler with the other resource
     // disposals; the scheme itself was reserved before ready and cannot be
     // un-reserved (ADR 0322).
