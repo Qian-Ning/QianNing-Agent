@@ -10810,3 +10810,46 @@ describe("streaming repetition guard", () => {
   });
 
 });
+
+
+describe("DesktopAgentRuntime cancelled Task authorization", () => {
+  const explorer: SubagentDefinition = {
+    name: "explorer",
+    description: "Search the workspace and report findings.",
+    tools: ["Read", "Glob", "Grep"],
+    prompt: "Report file paths and line numbers.",
+    source: "builtin",
+  };
+  const taskTool = (runtime: DesktopAgentRuntime) =>
+    (runtime as any).agent.state.tools.find((tool: any) => tool.name === "Task");
+
+  it("discards an authorization returned after its Task was cancelled (#2552)", async () => {
+    let resolveGrant: (value: RuntimeProviderConfig) => void = () => {};
+    const host = { call: vi.fn().mockImplementation(() => new Promise<RuntimeProviderConfig>((resolve) => { resolveGrant = resolve; })) };
+    const runtime = createRuntime({ subagents: [explorer], host });
+    const agent = (runtime as unknown as { agent: Agent }).agent;
+    vi.spyOn(agent, "prompt").mockResolvedValue();
+    vi.spyOn(agent, "waitForIdle").mockResolvedValue();
+    subagentRuns.calls.length = 0;
+    subagentRuns.deferred = false;
+    try {
+      const controller = new AbortController();
+      const pending = taskTool(runtime).execute(
+        "cancelled",
+        { agent: "explorer", task: "Search.", model: "new/new-model" },
+        controller.signal,
+      );
+      controller.abort();
+      resolveGrant({ ...provider, modelId: "new-model", modelConfig: undefined });
+      const cancelled = await pending;
+      expect((runtime as any).subagentOverrideProviders["new/new-model"]).toBeUndefined();
+      expect(cancelled.details.error).toContain("not available for delegation");
+      // The cancelled late reply must not authorize a later call from the cache.
+      host.call.mockRejectedValue(new Error("model is not enabled for delegation"));
+      const denied = await taskTool(runtime).execute("revoked", { agent: "explorer", task: "Search.", model: "new/new-model" });
+      expect(denied.details.error).toContain("not available for delegation");
+      expect(host.call).toHaveBeenCalledWith("provider.resolveSubagentModel", { key: "new/new-model" });
+      expect(subagentRuns.calls).toHaveLength(0);
+    } finally { await runtime.dispose(); }
+  });
+});
