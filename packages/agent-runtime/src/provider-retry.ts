@@ -14,6 +14,7 @@ import {
   classifyAgentError,
   type ClassifiedAgentError,
 } from "./agent-errors.js";
+import { jsRuntimeErrorName } from "./client-request-errors.js";
 import { readLocalRequestErrorDetails } from "./local-request-errors.js";
 import {
   describeProviderFetchFailure,
@@ -372,6 +373,7 @@ function normalizeRateLimitMessage(message: AssistantMessage): AssistantMessage 
   if (readLocalRequestErrorDetails(message)) return message;
   const errorMessage = message.errorMessage ?? "";
   if (/^\s*429\b/.test(errorMessage)) return message;
+  if (!classifyAgentError(message).retriable) return message;
   return {
     ...message,
     errorMessage: `429: ${errorMessage || "provider rate limited"}`,
@@ -384,6 +386,7 @@ function setupErrorMessage(
   aborted: boolean,
 ): AssistantMessage {
   const local = readLocalRequestErrorDetails(error);
+  const jsName = jsRuntimeErrorName(error);
   const message: AssistantMessage = {
     role: "assistant",
     content: [],
@@ -401,12 +404,22 @@ function setupErrorMessage(
     stopReason: aborted ? "aborted" : "error",
     errorMessage: local
       ? (aborted ? "Request aborted" : local.message)
-      : error instanceof Error ? error.message : String(error),
+      : error instanceof Error
+        ? error.message.trim() ? error.message : error.name
+        : String(error),
     ...(!aborted && local ? { errorDetails: local } : {}),
     timestamp: Date.now(),
   };
-  // Preserve the original exception for local diagnostics, not JSON/UI events.
-  return local ? Object.defineProperty(message, "cause", { value: error }) : message;
+  // Preserve explicit local markers verbatim; for non-retriable JS runtime
+  // throws, retain only a shallow name/message stub with the canonical built-in
+  // error name so arbitrary Error graphs (and nested `.cause.status`) are never
+  // pinned in session history.
+  if (local) return Object.defineProperty(message, "cause", { value: error });
+  if (!aborted && jsName && error instanceof Error && !classifyAgentError(error).retriable) {
+    const stub = Object.assign(new Error(error.message), { name: jsName });
+    return Object.defineProperty(message, "cause", { value: stub });
+  }
+  return message;
 }
 
 type StreamFactory = (
