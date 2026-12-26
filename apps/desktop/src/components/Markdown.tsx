@@ -55,6 +55,7 @@ import {
 import { useAppStore } from "../stores/app-store";
 import { useReferencedImageDataUrl } from "../lib/use-referenced-image-data-url";
 import { absoluteImagePath, remarkLocalImagePaths } from "../lib/markdown-image-paths";
+import { remarkWindowsMarkdownPaths } from "../lib/markdown-windows-paths";
 import { remarkNormalizeWrappedMarkdownLinkDestinations } from "../lib/markdown-link-destinations";
 import { useOpenChatFileRef } from "../hooks/use-preview-target";
 import {
@@ -840,6 +841,7 @@ const Block = memo(function MarkdownBlock({
       // bracket-display plugin can promote them to display math after
       // remark-math parses the pre-normalized `$$ … $$` form.
       remarkLatexBracketDisplay(originalRaw),
+      remarkWindowsMarkdownPaths(),
       remarkChatFileLinks(workspaceRoot, baseDir),
     ],
     [originalRaw, workspaceRoot, baseDir],

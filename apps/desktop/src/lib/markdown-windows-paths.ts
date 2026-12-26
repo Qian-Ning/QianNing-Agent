@@ -20,6 +20,7 @@ export type MarkdownSourcePosition = {
 
 export type MarkdownDestinationNode = {
   type: string;
+  value?: string;
   url?: string;
   children?: Array<{ position?: MarkdownSourcePosition }>;
   position?: MarkdownSourcePosition;
@@ -366,4 +367,28 @@ export function restoreWindowsPathsInText(
     restoreLineWindowsPaths(valueLine, rawLines[index]),
   );
   return nextLines.some((line, index) => line !== valueLines[index]) ? nextLines.join("\n") : value;
+}
+
+/**
+ * Restore Windows path backslashes in link destinations and prose text before
+ * chat-link resolution or rendering. Markdown image destinations are also
+ * handled by `remarkLocalImagePaths`; restoring here keeps ordinary links,
+ * definitions, and bare path tokens consistent.
+ */
+export function remarkWindowsMarkdownPaths() {
+  return (tree: MarkdownDestinationNode, file?: MarkdownFileLike) => {
+    const source = markdownSourceOf(file);
+    if (!source) return;
+    const visit = (node: MarkdownDestinationNode) => {
+      if (node.type === "text") {
+        const restored = restoreWindowsPathsInText(node as MarkdownTextNode, source);
+        if (restored !== node.value) node.value = restored;
+      } else if (node.type === "link" || node.type === "image" || node.type === "definition") {
+        const restored = restoreWindowsMarkdownDestination(node, source);
+        if (restored !== undefined) node.url = restored;
+      }
+      node.children?.forEach((child) => visit(child as MarkdownDestinationNode));
+    };
+    visit(tree);
+  };
 }
