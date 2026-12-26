@@ -41,6 +41,7 @@ import {
 import { TooltipButton } from "./ui";
 import { ContextMenu, useContextMenu } from "./ContextMenu";
 import { MarkdownTable } from "./MarkdownTable";
+import { MarkdownBoundary } from "./MarkdownFallback";
 import { markdownTableData } from "../lib/markdown-table";
 import { api } from "../lib/api";
 import { openHttpUrl } from "../lib/open-http-url";
@@ -886,16 +887,26 @@ const Block = memo(function MarkdownBlock({
   );
 });
 
-export const Markdown = memo(function Markdown({
-  source,
-  renderDiagrams = true,
-  baseDir,
-}: {
+type MarkdownProps = {
   source: string;
   renderDiagrams?: boolean;
   /** Workspace-relative directory of the source file, for `./` / `../` links. */
   baseDir?: string;
-}) {
+};
+
+export const Markdown = memo(function Markdown(props: MarkdownProps) {
+  return (
+    <MarkdownBoundary source={props.source}>
+      <MarkdownContent {...props} />
+    </MarkdownBoundary>
+  );
+});
+
+function MarkdownContent({
+  source,
+  renderDiagrams = true,
+  baseDir,
+}: MarkdownProps) {
   const workspaceRoot = useAppStore((s) => s.workspace?.path);
 
   /*
@@ -946,4 +957,4 @@ export const Markdown = memo(function Markdown({
       <ContextMenu state={fileMenu} onClose={closeFileMenu} />
     </MarkdownFileMenuContext.Provider>
   );
-});
+}

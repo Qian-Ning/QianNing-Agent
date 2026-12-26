@@ -350,6 +350,8 @@ export const en = {
   },
   chat: {
     tableActions: "Table actions",
+    markdownPlainTextFallback: "Large response shown as plain text to keep the conversation responsive.",
+    markdownRenderFailed: "Couldn’t render Markdown. Showing the original text.",
     copyTableMarkdown: "Copy table as Markdown",
     exportTableCsv: "Download table as CSV",
     tablePreview: "Expand table",

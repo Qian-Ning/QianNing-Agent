@@ -345,6 +345,8 @@ export const zhTW = {
   },
   chat: {
     tableActions: "表格操作",
+    markdownPlainTextFallback: "內容較長，為維持介面回應速度，現以純文字顯示。",
+    markdownRenderFailed: "無法渲染 Markdown，已顯示原文。",
     copyTableMarkdown: "複製表格為 Markdown",
     exportTableCsv: "下載表格為 CSV",
     tablePreview: "放大表格",
