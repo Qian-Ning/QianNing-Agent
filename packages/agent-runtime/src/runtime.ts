@@ -32,6 +32,7 @@ import {
   estimateTokens,
 } from "./pi-runtime-estimates.js";
 import { convertToLlm } from "./pi-runtime-messages.js";
+import { admitManyImageRequest, omitOversizedImages } from "./image-admission.js";
 import type { CompactionPreparation, CompactionEntry, CompactionSettings, Entry, MessageEntry } from "./pi-runtime-types.js";
 import {
   isContextOverflow,
@@ -2148,9 +2149,11 @@ Call TaskWait only when your next step genuinely depends on that report and noth
             sessionId: this.sessionId, turnId: this.turnId, message,
           });
         });
-        return alignRetainedReasoningIdentity(
-          convertToLlm(this.dropDuplicateToolCalls(messages)), this.reasoningReplayIdentity(),
-        );
+        const converted = convertToLlm(this.dropDuplicateToolCalls(messages));
+        const admitted = model.api === "anthropic-messages"
+          ? admitManyImageRequest(converted)
+          : omitOversizedImages(converted);
+        return alignRetainedReasoningIdentity(admitted, this.reasoningReplayIdentity());
       },
       prepareNextTurnWithContext: (context, signal) =>
         this.prepareNextTurn(context, signal),
