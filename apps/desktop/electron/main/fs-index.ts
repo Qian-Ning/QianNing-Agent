@@ -15,6 +15,8 @@ import { isIgnoredName } from "@pi-desktop/host-runtime";
  */
 
 export const FS_INDEX_MAX_ENTRIES = 8000;
+/** Chat reference resolution searches beyond the composer snapshot's budget. */
+const REF_LISTING_MAX_ENTRIES = 50_000;
 const CACHE_TTL_MS = 15_000;
 const GIT_TIMEOUT_MS = 4000;
 const MAX_GIT_BUFFER = 32 * 1024 * 1024;
@@ -170,4 +172,22 @@ export async function getWorkspaceFileIndex(root: string): Promise<FsIndexResult
     });
   pending.set(root, build);
   return build;
+}
+
+/**
+ * Deeper listing for chat reference resolution. The composer snapshot is
+ * shallow-first and capped at 8000 entries, so a deep file can be absent while
+ * a comparable shallow name is present; fuzzy-matching the truncated snapshot
+ * would link to the wrong file. Return null when even this larger walk cannot
+ * finish, so callers leave the reference unresolved instead of guessing.
+ */
+export async function getWorkspaceFileRefListing(root: string): Promise<FsIndexEntry[] | null> {
+  const viaGit = await gitListFiles(root);
+  if (viaGit) {
+    return viaGit.filter((path) => !hasIgnoredSegment(path))
+      .map((path): FsIndexEntry => ({ path, kind: "file" }));
+  }
+  const walked = await walkFiles(root, REF_LISTING_MAX_ENTRIES + 1);
+  if (walked.exhausted) return null;
+  return walked.files.map((path): FsIndexEntry => ({ path, kind: "file" }));
 }
