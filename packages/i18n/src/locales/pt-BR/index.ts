@@ -341,6 +341,8 @@ export const ptBR = {
   },
   chat: {
     tableActions: "Ações da tabela",
+    markdownPlainTextFallback: "Respostas extensas são exibidas como texto simples para manter a interface responsiva.",
+    markdownRenderFailed: "Não foi possível renderizar o Markdown. Exibindo o texto original.",
     copyTableMarkdown: "Copiar tabela como Markdown",
     exportTableCsv: "Baixar tabela como CSV",
     tablePreview: "Expandir tabela",

@@ -342,6 +342,8 @@ export const es = {
   },
   "chat": {
     "tableActions": "Acciones de tabla",
+    "markdownPlainTextFallback": "La respuesta extensa se muestra como texto sin formato para mantener la fluidez.",
+    "markdownRenderFailed": "No se pudo mostrar el formato Markdown. Se muestra el texto original.",
     "copyTableMarkdown": "Copiar tabla como Markdown",
     "exportTableCsv": "Descargar tabla como CSV",
     "tablePreview": "Ampliar tabla",

@@ -342,6 +342,8 @@ export const de = {
   },
   "chat": {
     "tableActions": "Tabellenaktionen",
+    "markdownPlainTextFallback": "Große Antworten werden zur besseren Reaktionsfähigkeit als Klartext angezeigt.",
+    "markdownRenderFailed": "Markdown konnte nicht dargestellt werden. Der Originaltext wird angezeigt.",
     "copyTableMarkdown": "Tabelle als Markdown kopieren",
     "exportTableCsv": "Tabelle als CSV herunterladen",
     "tablePreview": "Tabelle vergrößern",
