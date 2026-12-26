@@ -7,7 +7,7 @@ import type {
   FsChatRefRoot,
 } from "@pi-desktop/shared";
 import { isAttachmentBlobRef, isIgnoredName } from "@pi-desktop/host-runtime";
-import { getWorkspaceFileIndex } from "./fs-index.js";
+import { getWorkspaceFileIndex, getWorkspaceFileRefListing } from "./fs-index.js";
 
 /**
  * Partial-path completion for a file reference the agent printed in chat.
@@ -255,17 +255,22 @@ async function walkRootFiles(
 /**
  * The project goes through the composer's cached index, which already carries
  * gitignore semantics and the files-tab ignore set; scratch and attachments
- * have no index and are walked directly.
+ * have no index and are walked directly. A truncated project snapshot is
+ * replaced by a deeper listing, and null means no safe listing was available.
  */
 async function listRootFiles(
   kind: FsChatRefRoot,
   rootPath: string,
-): Promise<string[]> {
+): Promise<string[] | null> {
   if (kind === "workspace") {
     const index = await getWorkspaceFileIndex(rootPath);
-    return index.entries
-      .filter((entry) => entry.kind === "file")
-      .map((entry) => entry.path);
+    if (!index.truncated) {
+      return index.entries
+        .filter((entry) => entry.kind === "file")
+        .map((entry) => entry.path);
+    }
+    const deep = await getWorkspaceFileRefListing(rootPath);
+    return deep ? deep.map((entry) => entry.path) : null;
   }
   return walkRootFiles(rootPath, MAX_ROOT_WALK_ENTRIES);
 }
@@ -340,21 +345,28 @@ export async function resolveChatFileRef(
   for (let length = longestTail; length >= 1; length -= 1) {
     tails.push(parsed.segments.slice(parsed.segments.length - length));
   }
+  return resolveFromRoots(rootList, parsed.segments, tails);
+}
+
+async function resolveFromRoots(
+  rootList: readonly ChatRefRootEntry[],
+  segments: readonly string[],
+  tails: string[][],
+): Promise<FsChatRefMatch | null> {
   for (const root of rootList) {
-    const absolutePath = join(root.path, ...parsed.segments);
+    const absolutePath = join(root.path, ...segments);
     if (await isRegularFile(absolutePath)) {
       return {
         root: root.kind,
-        relativePath: parsed.segments.join("/"),
+        relativePath: segments.join("/"),
         absolutePath,
         matchedBy: "exact-relative",
         ...(root.projectRoot ? { projectRoot: root.projectRoot } : {}),
       };
     }
-    const candidate = bestFuzzyCandidate(
-      await listRootFiles(root.kind, root.path),
-      tails,
-    );
+    const files = await listRootFiles(root.kind, root.path);
+    if (!files) return null;
+    const candidate = bestFuzzyCandidate(files, tails);
     if (!candidate) continue;
     return {
       root: root.kind,
@@ -364,6 +376,5 @@ export async function resolveChatFileRef(
       ...(root.projectRoot ? { projectRoot: root.projectRoot } : {}),
     };
   }
-
   return null;
 }
