@@ -1,4 +1,5 @@
 import { type CSSProperties, lazy, type ReactNode, Suspense, useEffect } from "react";
+import type { TFunction } from "i18next";
 import { ChatSurface } from "../../components/ChatSurface";
 import { ConversationTopbar } from "../../components/ConversationTopbar";
 import { ExtensionPromptHost } from "../../components/ExtensionPromptDialog";
@@ -63,6 +64,25 @@ const ConnectionsPage = lazy(() =>
   })),
 );
 
+
+type BackendDownBanner = {
+  fatal: boolean;
+  message?: string;
+  schema?: { found: number; supported: number };
+};
+
+function backendBannerText(down: BackendDownBanner, t: TFunction): string {
+  if (!down.fatal) return t("status.restarting");
+  if (down.message === "GLIBC_UNSUPPORTED") return t("status.unsupportedGlibc");
+  if (down.message === "WINDOWS_EXECUTABLE_BLOCKED") return t("status.windowsExecutableBlocked");
+  if (down.message === "DB_SCHEMA_TOO_NEW") {
+    return t("status.dbSchemaTooNew", {
+      found: down.schema?.found ?? "?",
+      supported: down.schema?.supported ?? "?",
+    });
+  }
+  return t("status.fatal");
+}
 
 export function AppShell() {
   const {
@@ -317,16 +337,7 @@ export function AppShell() {
                   >
                     <span className="backend-dot" aria-hidden />
                     <span>
-                      {backendDown.fatal
-                        ? backendDown.message === "GLIBC_UNSUPPORTED"
-                          ? t("status.unsupportedGlibc")
-                          : backendDown.message === "DB_SCHEMA_TOO_NEW"
-                            ? t("status.dbSchemaTooNew", {
-                                found: backendDown.schema?.found ?? "?",
-                                supported: backendDown.schema?.supported ?? "?",
-                              })
-                            : t("status.fatal")
-                        : t("status.restarting")}
+                      {backendBannerText(backendDown, t)}
                     </span>
                     {backendDown.fatal && (
                       <button
