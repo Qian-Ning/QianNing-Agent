@@ -17,9 +17,7 @@ import {
   type ReactNode,
 } from "react";
 import ReactMarkdown, { type Components, type Options } from "react-markdown";
-import rehypeKatex from "rehype-katex";
-import rehypeRaw from "rehype-raw";
-import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
+import { rehypePlugins } from "../lib/markdown-rehype";
 import {
   advanceMarkdownBlocks,
   emptyMarkdownBlockCache,
@@ -797,30 +795,6 @@ const staticRemarkPlugins = [
   remarkNormalizeWrappedMarkdownLinkDestinations,
   remarkLocalImagePaths,
 ];
-
-// Extend the default schema only for the media elements rendered above, plus
-// `remark-math`'s math classes on `<code>`: the default `language-*` allow list
-// drops `math-display`, which leaves `rehype-katex` rendering TeX `\[ … \]`
-// (single-line or mid-paragraph) as inline math instead of display math.
-const sanitizeSchema = {
-  ...defaultSchema,
-  attributes: {
-    ...defaultSchema.attributes,
-    code: [["className", /^language-./, "math-inline", "math-display"]],
-    img: [...(defaultSchema.attributes?.img || []), "src", "alt", "title", "className"],
-    audio: ["src", "controls", "preload", "className"],
-    video: ["src", "controls", "preload", "className", "poster"],
-    source: ["src", "type"],
-  },
-  tagNames: [
-    ...(defaultSchema.tagNames || []),
-    "audio",
-    "video",
-    "source",
-  ],
-};
-
-const rehypePlugins = [rehypeRaw, [rehypeSanitize, sanitizeSchema], rehypeKatex] as Options["rehypePlugins"];
 
 /* ---------- block splitting ---------- */
 
