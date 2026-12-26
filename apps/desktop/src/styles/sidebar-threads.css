@@ -330,6 +330,25 @@
   white-space: nowrap;
 }
 
+/* Keep the label's width and accessible name while row actions are visible. */
+.thread-item[data-project-label] .thread-item-project {
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-out);
+}
+
+.thread-item[data-project-label]:is(:hover, :focus-within) .thread-item-project {
+  opacity: 0;
+}
+
+@media (hover: none) {
+  .thread-item[data-project-label] .thread-item-project {
+    opacity: 0;
+  }
+}
+
+.sidebar[data-window-blur="true"] .thread-item[data-project-label]:hover .thread-item-project {
+  opacity: 1;
+}
+
 /* Multi-select highlight: visually distinct from the single active row. */
 .thread-item.selected {
   background: color-mix(in oklab, var(--ds-accent) 12%, transparent);

@@ -1831,7 +1831,7 @@ export function Sidebar({
       <div
         key={session.id}
         className={`thread-item ${active ? "active" : ""} ${archived ? "archived" : ""} ${draggingSessionId === session.id ? "is-dragging" : ""} ${selectedIds.has(session.id) ? "selected" : ""}`}
-        data-sidebar-session-row={session.id}
+        data-sidebar-session-row={session.id} data-project-label={!temporary && options?.global ? true : undefined}
         draggable={!running}
         onDragStart={(event) => {
           if (running) {
