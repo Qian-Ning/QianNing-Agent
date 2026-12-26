@@ -44,6 +44,16 @@ import { readScrollInputContext } from "../../../../lib/scroll-input";
 import { useDisclosureAnchor } from "../../../../hooks/use-disclosure-anchor";
 import type { TranscriptSearchTarget } from "../../../../lib/transcript-reading";
 import { useTranscriptSearchFocus } from "../../../../hooks/use-transcript-search-focus";
+import { useFollowedHistoryTrim } from "./useFollowedHistoryTrim";
+
+function canTrimFollowedHistory(state: {
+  paneVisible: boolean; showJump: boolean; isRunning: boolean; readingWindow: boolean;
+  searchTarget: unknown; hydrationBounded: boolean; pendingPermission: unknown; askPending: boolean; approvalPending: boolean;
+}): boolean {
+  return state.paneVisible && !state.showJump && !state.isRunning && !state.readingWindow &&
+    !state.searchTarget && !state.hydrationBounded && !state.pendingPermission &&
+    !state.askPending && !state.approvalPending;
+}
 
 type UseTranscriptScrollOptions = {
   sessionId: string | undefined;
@@ -488,11 +498,8 @@ export function useTranscriptScroll({
   // gate is plain local mount state rather than a comparison against whichever
   // session was rendered last.
   //
-  // The gate has to be derived during render, not set from an effect. Deciding
-  // it from a layout effect mounted the *whole* history first and only then cut
-  // it back to the budget, so a long session built its entire DOM, discarded it,
-  // and rebuilt it, which is the opposite of what bounding the first commit is
-  // for.
+  // Derive the gate during render: a layout-effect decision mounted the whole
+  // history first and rebuilt it bounded, defeating the first-commit budget.
   //
   // The expansion target is the mounted window (D261), not the whole history: a
   // paged-in session used to end up with every row mounted for good, retaining
@@ -547,6 +554,9 @@ export function useTranscriptScroll({
     windowSize: readingWindow ? allHistoryEntries.length : windowSize,
     initialCommit: hydrationBounded,
   });
+  useFollowedHistoryTrim({ scrollRef, contentRef, mounted: transcriptWindow.mounted, setWindowSize,
+    enabled: canTrimFollowedHistory({ paneVisible, showJump, isRunning, readingWindow, searchTarget, hydrationBounded, pendingPermission, askPending, approvalPending }),
+    isFollowing: () => pinnedRef.current && !isDisclosureAnchorHeld() });
   // Memoized so unrelated re-renders (jump pill, loading row) hand
   // `TranscriptHistory` the same array and it can bail on identity instead of
   // walking every mounted row.
