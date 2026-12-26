@@ -132,7 +132,7 @@ test("main stops restarting on a schema refusal and pushes a named status", () =
   assert.match(fatal.slice(schemaAt, glibcAt), /message: DB_SCHEMA_TOO_NEW_STATUS,\s*schema,\s*\};/);
   assert.match(
     lifecycleSrc,
-    /isUnrecoverable: \(error\) => Boolean\(schemaTooNewOf\(error\)\) \|\| isGlibcUnsupportedError\(error\)/,
+    /isUnrecoverable: \(error\) =>[\s\S]*?isWindowsExecutableBlockedError\(error\),/,
   );
   const boot = lifecycleSrc.slice(lifecycleSrc.indexOf("const bootHostStatus ="));
   assert.match(boot, /status\.message = DB_SCHEMA_TOO_NEW_STATUS;\s*status\.schema = schema;/);
@@ -141,7 +141,9 @@ test("main stops restarting on a schema refusal and pushes a named status", () =
 });
 
 test("the renderer phrases both notices in every locale", () => {
-  assert.match(appSrc, /backendDown\.message === "DB_SCHEMA_TOO_NEW"/);
+  assert.match(appSrc, /down\.message === "DB_SCHEMA_TOO_NEW"/);
+  assert.match(appSrc, /down\.message === "WINDOWS_EXECUTABLE_BLOCKED"/);
+  assert.match(appSrc, /t\("status\.windowsExecutableBlocked"\)/);
   assert.match(appSrc, /t\("status\.dbSchemaTooNew", \{\s*found:/);
   assert.match(appSrc, /if \(status\.archMismatch\) setArchMismatch\(status\.archMismatch\);/);
   assert.match(appSrc, /t\("status\.archMismatch", \{/);
