@@ -1,5 +1,5 @@
 import {
-  app, BrowserWindow, Menu, nativeImage, nativeTheme, powerSaveBlocker, Tray,
+  app, BrowserWindow, Menu, nativeImage, nativeTheme, powerSaveBlocker, screen, Tray,
   type MenuItemConstructorOptions,
 } from "electron";
 import { existsSync } from "node:fs";
@@ -23,6 +23,7 @@ import { installApplicationMenu } from "../application-menu";
 import { createTraySessions } from "../tray-sessions";
 import { createTaskbarUnreadBadge } from "../taskbar-unread-badge";
 import { createWindow, type WindowLifecycleState } from "./window";
+import { planMaximizeToggle, windowedRestoreBounds } from "../window-maximize";
 import { windowToggleAction } from "./window-visibility";
 import type { BrowserHost } from "../browser-host";
 import type { Logger } from "../logger";
@@ -84,6 +85,48 @@ export type ApplicationLifecycleDependencies = {
   getHost: () => HostProcess | null;
   getRunningSessionIds: () => Iterable<string>;
 };
+
+/** Work area of the display a window is on, or null when it is gone. */
+function workAreaForWindow(target: BrowserWindow) {
+  try {
+    if (target.isDestroyed()) return null;
+    return screen.getDisplayMatching(target.getBounds()).workArea;
+  } catch {
+    return null;
+  }
+}
+
+/** Toggle the native window state, healing a lost Windows maximized flag. */
+function toggleMaximizeWindow(
+  target: BrowserWindow,
+  state: WindowLifecycleState,
+  minWidth: number,
+  minHeight: number,
+): void {
+  // `isMaximized()` alone cannot drive the toggle: on Windows the native
+  // maximized flag can be lost while the window still fills the work area,
+  // and then every click lands in the maximize branch (issue #1993).
+  const workArea = workAreaForWindow(target);
+  const plan = planMaximizeToggle({
+    isMaximized: target.isMaximized(),
+    isFullScreen: target.isFullScreen(),
+    platform: process.platform,
+    bounds: target.getBounds(),
+    workArea,
+  });
+  if (plan === "unmaximize") target.unmaximize();
+  else if (plan === "restoreWindowed" && workArea) {
+    target.setBounds(windowedRestoreBounds({
+      workArea,
+      lastNormal: state.workPanelLastAppliedBounds,
+      minWidth,
+      minHeight,
+    }));
+  } else {
+    if (target.isFullScreen()) target.setFullScreen(false);
+    target.maximize();
+  }
+}
 
 export function createApplicationLifecycle({
   state,
@@ -498,8 +541,7 @@ export function createApplicationLifecycle({
         target.minimize();
         break;
       case "toggleMaximize":
-        if (target.isMaximized()) target.unmaximize();
-        else target.maximize();
+        toggleMaximizeWindow(target, state, windowMinWidth, windowMinHeight);
         break;
       case "close":
         target.close();
