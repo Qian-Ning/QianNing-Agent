@@ -83,3 +83,5 @@ export * from "./header-value.js";
 export * from "./inline-viz.js";
 
 export * from "./project-path.js";
+
+export * from "./image-dimensions.js";
