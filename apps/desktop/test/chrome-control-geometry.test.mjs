@@ -58,8 +58,12 @@ test("the square variant pins both axes and drops the label padding", () => {
 });
 
 test("composer-right no longer widens its icon-only controls", () => {
+  // The label-driven model chip is exempt from this rule's max-width (it caps
+  // itself in composer-menus.css), hence the :not().
   const rule =
-    styles.match(/\.composer-right \.icon-btn\s*\{[^}]*\}/)?.[0] ?? "";
+    styles.match(
+      /\.composer-right \.icon-btn:not\(\.composer-model-thinking-chip\)\s*\{[^}]*\}/,
+    )?.[0] ?? "";
   assert.ok(rule, ".composer-right .icon-btn rule is missing");
   assert.doesNotMatch(rule, /padding/);
 });
