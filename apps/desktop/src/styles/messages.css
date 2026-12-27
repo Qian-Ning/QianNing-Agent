@@ -2945,6 +2945,13 @@
   animation: spin 0.8s linear infinite;
 }
 
+/* Transcript rows right-align the shared spinner with `margin-left: auto`.
+   The subagent strip is a left-to-right status row, so the same auto margin
+   would push the spinner and its label into the trailing edge. */
+.subagent-strip .tool-spinner {
+  margin-left: 0;
+}
+
 .tool-row-body {
   position: relative;
   margin: 4px 0 6px 24px;
