@@ -294,14 +294,12 @@ export function createSessionSlice({
               projectPath,
             )
           ) {
-            const workspace = await get().activateProject(projectPath, {
-              navigationIntent: intent,
-            });
+            const workspace = await get().activateProject(projectPath, { navigationIntent: intent, carryUnsentDraft: false });
             if (!runtime.navigationIntentIsCurrent(intent)) return false;
             if (!workspace) throw new Error(i18n.t("errors.workspaceActivationFailed"));
           }
         } else if (get().workspace) {
-          await get().clearProject({ navigationIntent: intent });
+          await get().clearProject({ navigationIntent: intent, carryUnsentDraft: false });
           if (!runtime.navigationIntentIsCurrent(intent)) return false;
         }
         return runtime.navigationIntentIsCurrent(intent);
@@ -493,14 +491,12 @@ export function createSessionSlice({
             requestedProjectPath,
           )
         ) {
-          const workspace = await get().activateProject(requestedProjectPath, {
-            navigationIntent: intent,
-          });
+          const workspace = await get().activateProject(requestedProjectPath, { navigationIntent: intent, carryUnsentDraft: !worktree && !options?.source });
           if (!runtime.navigationIntentIsCurrent(intent)) return;
           if (!workspace) throw new Error(i18n.t("errors.workspaceActivationFailed"));
         }
         if (requestedProjectPath === null && get().workspace) {
-          await get().clearProject({ navigationIntent: intent });
+          await get().clearProject({ navigationIntent: intent, carryUnsentDraft: !worktree && !options?.source });
           if (!runtime.navigationIntentIsCurrent(intent)) return;
         }
         const latest = runtime.latestSessionInScope(
@@ -553,14 +549,12 @@ export function createSessionSlice({
             source.projectPath,
           )
         ) {
-          const workspace = await get().activateProject(source.projectPath, {
-            navigationIntent: intent,
-          });
+          const workspace = await get().activateProject(source.projectPath, { navigationIntent: intent, carryUnsentDraft: false });
           if (!runtime.navigationIntentIsCurrent(intent)) return;
           if (!workspace) throw new Error(i18n.t("errors.workspaceActivationFailed"));
         }
       } else if (state.workspace) {
-        await get().clearProject({ navigationIntent: intent });
+        await get().clearProject({ navigationIntent: intent, carryUnsentDraft: false });
         if (!runtime.navigationIntentIsCurrent(intent)) return;
       }
 

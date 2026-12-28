@@ -5,6 +5,7 @@ import test from "node:test";
 import {
   EMPTY_SESSION_WINDOW,
   sessionIsReusableEmpty,
+  sessionIsUnsentDraft,
 } from "../src/lib/session-create.ts";
 
 const sessionSlice = await readStoreModule("slices/session-slice.ts");
@@ -88,3 +89,14 @@ test("opening an unpinned session snapshots its first selected model", () => {
   assert.match(select, /api\.configureSession\(id,/);
 });
 
+test("only an idle desktop new-task slot counts as an unsent draft", () => {
+  const empty = { messageCount: 0 };
+  assert.equal(sessionIsUnsentDraft(empty), true);
+  assert.equal(sessionIsUnsentDraft({ messageCount: 1 }), false);
+  assert.equal(sessionIsUnsentDraft({ ...empty, source: "pi-native" }), false);
+  assert.equal(sessionIsUnsentDraft({ ...empty, worktree: { path: "C:/tmp/wt" } }), false);
+  assert.equal(sessionIsUnsentDraft({ ...empty, scheduledRun: true }), false);
+  assert.equal(sessionIsUnsentDraft(empty, { running: true }), false);
+  assert.equal(sessionIsUnsentDraft(empty, { liveMessageCount: 1 }), false);
+  assert.equal(sessionIsUnsentDraft(empty, { submitted: true }), false);
+});

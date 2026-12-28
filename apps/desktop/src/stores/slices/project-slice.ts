@@ -34,6 +34,7 @@ import {
 } from "../../lib/sidebar-session-groups";
 import type { AppState } from "../app-state";
 import type { SessionRuntime } from "../runtime/session-runtime";
+import { carryUnsentDraftSession } from "../runtime/unsent-draft-carry";
 import type { StoreAccess } from "./types";
 
 export type ProjectSliceDependencies = StoreAccess & {
@@ -213,6 +214,14 @@ function setProjectWorktreeMeta(
   persist(get);
 }
 
+async function carryDraftForSwitch(
+  deps: StoreAccess & { runtime: SessionRuntime },
+  destination: string | null,
+  enabled: boolean,
+): Promise<boolean> {
+  return enabled ? carryUnsentDraftSession(deps, destination) : false;
+}
+
 export function createProjectSlice({
   get,
   set,
@@ -276,18 +285,14 @@ export function createProjectSlice({
         ? withProjectDisplayName(result.workspace, get().projectMeta)
         : null;
       if (!workspace?.path) return null;
-      if (
+      const switchesVisibleProject =
         normalizeProjectPath(get().activeProjectPath) !==
-          normalizeProjectPath(workspace.path) &&
-        !preserveConversation
-      ) {
-        get().resetWorkPanelContext();
-      }
+        normalizeProjectPath(workspace.path);
+      const carried = await carryDraftForSwitch({ get, set, runtime }, workspace.path, switchesVisibleProject && !preserveConversation && opts?.carryUnsentDraft !== false);
+      if (!runtime.navigationIntentIsCurrent(intent)) return null;
+      if (switchesVisibleProject && !preserveConversation) get().resetWorkPanelContext();
 
       set((state) => {
-        const switchesVisibleProject =
-          normalizeProjectPath(state.activeProjectPath) !==
-          normalizeProjectPath(workspace.path);
         const openProjectPaths = promoteProjectPath(
           state.openProjectPaths,
           workspace.path,
@@ -299,7 +304,7 @@ export function createProjectSlice({
           openProjectPaths,
           openProjects,
           page: "chat" as const,
-          ...(switchesVisibleProject && !preserveConversation
+          ...(switchesVisibleProject && !preserveConversation && !carried
             ? {
                 ...clearSessionPanes(),
                 activeSessionId: undefined,
@@ -412,11 +417,13 @@ export function createProjectSlice({
       const preserveConversation = runtime.isSessionSelectionForIntent(intent);
       await api.clearProject();
       if (!runtime.navigationIntentIsCurrent(intent)) return;
+      const carried = await carryDraftForSwitch({ get, set, runtime }, null, !preserveConversation && opts?.carryUnsentDraft !== false);
+      if (!runtime.navigationIntentIsCurrent(intent)) return;
       if (!preserveConversation) get().resetWorkPanelContext();
       set({
         workspace: null,
         activeProjectPath: undefined,
-        ...(preserveConversation
+        ...(preserveConversation || carried
           ? {}
           : {
               ...clearSessionPanes(),
@@ -552,10 +559,11 @@ export function createProjectSlice({
       const destinationKey = normalizeProjectPath(projectPath);
       const state = get();
       const session = state.sessions.find((item) => item.id === id);
-      if (!id || !session || !destinationKey) return false;
+      if (!id || !session || (!destinationKey && projectPath !== null)) return false;
       if (state.runningSessions[id]) return false;
       if (normalizeProjectPath(session.projectPath) === destinationKey) return true;
       if (
+        projectPath !== null &&
         !state.openProjectPaths.some(
           (path) => normalizeProjectPath(path) === destinationKey,
         )
