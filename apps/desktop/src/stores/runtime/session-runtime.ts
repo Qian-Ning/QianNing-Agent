@@ -17,6 +17,7 @@ import {
 } from "../../lib/session-transcript";
 import { sessionReadLooksEmpty } from "../../lib/session-transcript-read";
 import { sessionIsArchived, type SessionMeta } from "../../lib/sidebar-preferences";
+import { createSessionPreviews } from "./session-previews";
 import {
   normalizeProjectPath,
   sessionMatchesProject,
@@ -54,6 +55,7 @@ export type SessionRuntime = {
   readonly submittedComposerDrafts: Map<string, SubmittedComposerDraft>;
   readonly pendingSessionConfigurations: Map<string, SessionConfiguration>;
   readonly sessionConfigurationFlushes: Map<string, Promise<void>>;
+  readonly sessionPreviews: ReturnType<typeof createSessionPreviews>;
   beginNavigationIntent: () => number;
   navigationIntentIsCurrent: (intent: number) => boolean;
   newSessionScopeKey: (projectPath?: string | null) => string;
@@ -118,6 +120,34 @@ export type SessionRuntime = {
 
 type ToolStart = NonNullable<ReturnType<SessionRuntime["getToolStart"]>>;
 
+function createRuntimeSessionPreviews(
+  get: StoreAccess["get"],
+  pendingSelection: () => SessionSelection | null,
+  liveSessionTranscripts: Set<string>,
+  sessionTranscriptCache: Map<string, UiMessage[]>,
+  sessionDetailLoads: Map<string, ReturnType<typeof api.getSession>>,
+  submittedComposerDrafts: Map<string, SubmittedComposerDraft>,
+): ReturnType<typeof createSessionPreviews> {
+  return createSessionPreviews((id) => {
+    const state = get();
+    return state.activeSessionId !== id && pendingSelection()?.id !== id &&
+      !state.retainedTranscripts[id] && !state.runningSessions[id] &&
+      !liveSessionTranscripts.has(id) && !sessionTranscriptCache.has(id) &&
+      !sessionDetailLoads.has(id) && !submittedComposerDrafts.has(id);
+  }, SESSION_TRANSCRIPT_CONTENT_LIMIT);
+}
+
+function promoteSessionPreview(
+  previews: ReturnType<typeof createSessionPreviews>,
+  id: string,
+  intent: number,
+  isCurrent: (intent: number) => boolean,
+  cache: (id: string, messages: UiMessage[], window?: SessionHistoryWindow) => void,
+): void {
+  const preview = previews.take(id);
+  if (preview && isCurrent(intent)) cache(id, preview.messages, preview.window);
+}
+
 export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime {
   const navigationIntents = createNavigationIntentController();
   let pendingSessionSelection: SessionSelection | null = null;
@@ -133,12 +163,16 @@ export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime 
   const sessionDetailLoads = new Map<string, ReturnType<typeof api.getSession>>();
   const toolStartsByCallId = new Map<string, ToolStart>();
   const planSyncGenerations = new Map<string, number>();
+  const sessionPreviews = createRuntimeSessionPreviews(
+    get, () => pendingSessionSelection, liveSessionTranscripts,
+    sessionTranscriptCache, sessionDetailLoads, submittedComposerDrafts);
 
   function cacheSessionTranscript(
     id: string,
     messages: UiMessage[],
     window?: SessionHistoryWindow,
   ): void {
+    sessionPreviews.forget(id);
     const normalized = dedupeSessionMessages(messages);
     sessionTranscriptCache.delete(id);
     sessionTranscriptCache.set(id, normalized);
@@ -166,16 +200,12 @@ export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime 
     const request = api.getSession(id, options).then((detail) => {
       if (detail.session && options?.messageBefore === undefined) {
         const state = get();
-        const liveMessages =
-          sessionTranscriptCache.get(id) ?? state.retainedTranscripts[id];
+        const liveMessages = sessionTranscriptCache.get(id) ?? state.retainedTranscripts[id];
         const messages =
           (liveSessionTranscripts.has(id) || state.runningSessions[id]) &&
           liveMessages
             ? mergeLiveSessionMessages(detail.session.messages ?? [], liveMessages)
             : detail.session.messages ?? [];
-        // Never cache a suspiciously empty window (issue #795): hover prefetch
-        // would then re-serve that emptiness on every later open, and the
-        // session could not recover without a restart.
         if (messages.length > 0 || !sessionReadLooksEmpty(detail.session)) {
           if (shouldSkipSessionDetailCache(previous, sessionTranscriptCache.get(id), liveSessionTranscripts.has(id), state.runningSessions[id] === true)) return detail;
           cacheSessionTranscript(id, messages, {
@@ -188,10 +218,7 @@ export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime 
       return detail;
     });
     if (options?.messageBefore === undefined) sessionDetailLoads.set(id, request);
-    const clear = () => {
-      if (options?.messageBefore === undefined && sessionDetailLoads.get(id) === request)
-        sessionDetailLoads.delete(id);
-    };
+    const clear = () => { if (options?.messageBefore === undefined && sessionDetailLoads.get(id) === request) sessionDetailLoads.delete(id); };
     void request.then(clear, clear);
     return request;
   }
@@ -354,7 +381,7 @@ export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime 
   }
 
   function cacheBackgroundTranscriptEvent(envelope: AgentEventEnvelope): void {
-    const { sessionId } = envelope;
+    const { sessionId } = envelope; sessionPreviews.forget(sessionId);
     const state = get();
     const current =
       sessionTranscriptCache.get(sessionId) ?? state.retainedTranscripts[sessionId];
@@ -396,6 +423,7 @@ export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime 
     submittedComposerDrafts,
     pendingSessionConfigurations,
     sessionConfigurationFlushes,
+    sessionPreviews,
     beginNavigationIntent: () => navigationIntents.begin(),
     navigationIntentIsCurrent: (intent) => navigationIntents.isCurrent(intent),
     newSessionScopeKey: (projectPath) =>
@@ -433,6 +461,7 @@ export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime 
     },
     queueWorkspaceAlignment,
     beginSessionSelection: (id, intent) => {
+      promoteSessionPreview(sessionPreviews, id, intent, navigationIntents.isCurrent, cacheSessionTranscript);
       const selection = { id, intent };
       pendingSessionSelection = selection;
       return selection;
