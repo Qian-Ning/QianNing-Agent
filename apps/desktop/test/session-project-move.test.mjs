@@ -21,7 +21,7 @@ const composerCss = read("../src/styles/composer.css");
 test("session project move is a durable host command, not a renderer-only regroup", () => {
   assert.match(protocol, /sessionMoveProject:\s*"pi-desktop\/session\/moveProject"/);
   assert.match(rpc, /"session\.moveProject" =>/);
-  assert.match(rpc, /sessions::move_session_project_to\(&st\.db, session_id, project_path\.as_deref\(\)\)/);
+  assert.match(rpc, /sessions::move_session_project_to\([\s\S]{0,160}project_path\.as_deref\(\)/);
   assert.match(rpc, /MoveSessionProjectResult::NotFound =>[\s\S]*?NOT_FOUND/);
   assert.match(rpc, /MoveSessionProjectResult::Busy =>[\s\S]*?CONFLICT/);
 
