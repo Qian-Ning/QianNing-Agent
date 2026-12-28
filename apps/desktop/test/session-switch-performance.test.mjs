@@ -106,7 +106,7 @@ test("only the latest navigation may commit a loaded transcript", () => {
 test("sidebar owns feedback and prefetch while store owns workspace alignment", () => {
   assert.match(sidebar, /const selectedSessionId = selectingSessionId \?\? activeSessionId/);
   assert.match(sidebar, /onPointerEnter=\{\(\) => scheduleSessionPrefetch\(session\.id\)\}/);
-  assert.match(sidebar, /onFocus=\{\(\) => void prefetchSession\(session\.id\)/);
+  assert.match(sidebar, /onFocus=\{\(event\) => \{ if \(event\.currentTarget\.matches\(":focus-visible"\)\) void prefetchSession\(session\.id\)/);
   const projectSelection = sidebar.match(
     /const selectProjectSession[\s\S]*?\n  const selectTemporarySession/,
   )?.[0] ?? "";
