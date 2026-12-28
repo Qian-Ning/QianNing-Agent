@@ -1989,6 +1989,19 @@ pub fn move_session_project(
     id: &str,
     project_path: &str,
 ) -> Result<MoveSessionProjectResult> {
+    move_session_project_to(db, id, Some(project_path))
+}
+
+pub fn move_session_project_to(
+    db: &Database,
+    id: &str,
+    project_path: Option<&str>,
+) -> Result<MoveSessionProjectResult> {
+    let project_path = match project_path {
+        Some(path) if !path.trim().is_empty() => Some(path.trim()),
+        Some(_) => return Err(anyhow!("project path required")),
+        None => None,
+    };
     if get_session(db, id)?.is_none() {
         return Ok(MoveSessionProjectResult::NotFound);
     }
@@ -1998,10 +2011,26 @@ pub fn move_session_project(
     if crate::worktree::blocks_project_move(db, id)? {
         return Ok(MoveSessionProjectResult::Worktree);
     }
-    let project_id = db.ensure_project(project_path, false)?;
-    db.conn()
-        .prepare_cached("UPDATE sessions SET project_id = ?1, updated_at = ?2 WHERE id = ?3")?
-        .execute(params![project_id, now_ms(), id])?;
+    let project_id = match project_path {
+        Some(path) => Some(db.ensure_project(path, false)?),
+        None => None,
+    };
+    match project_id {
+        Some(project_id) => {
+            db.conn()
+                .prepare_cached(
+                    "UPDATE sessions SET project_id = ?1, updated_at = ?2 WHERE id = ?3",
+                )?
+                .execute(params![project_id, now_ms(), id])?;
+        }
+        None => {
+            db.conn()
+                .prepare_cached(
+                    "UPDATE sessions SET project_id = NULL, updated_at = ?1 WHERE id = ?2",
+                )?
+                .execute(params![now_ms(), id])?;
+        }
+    }
     let Some(moved) = get_session(db, id)? else {
         return Ok(MoveSessionProjectResult::NotFound);
     };
@@ -6553,6 +6582,15 @@ mod tests {
         assert_eq!(summary.provider_id.as_deref(), Some("provider"));
         assert_eq!(summary.model_id.as_deref(), Some("model"));
         assert_eq!(summary.message_count, 0);
+
+        // Moving back to Temporary clears the project association without
+        // touching the transcript; an empty path is still rejected.
+        let cleared = move_session_project_to(&db, &session.id, None).unwrap();
+        let MoveSessionProjectResult::Moved(cleared) = cleared else {
+            panic!("an idle session must move back to Temporary");
+        };
+        assert_eq!(cleared.project_path, None);
+        assert!(move_session_project_to(&db, &session.id, Some("   ")).is_err());
 
         // A running turn blocks the move so the live agent cannot switch
         // instruction roots mid-turn.

@@ -89,6 +89,12 @@ export type SessionHistoryWindow = {
 export type NavigationOptions = {
   /** Reuse an owning navigation's generation across nested async operations. */
   navigationIntent?: number;
+  /**
+   * Whether a project switch carries the active unsent New Task slot into the
+   * opened scope (the default). Session selection and forking pass `false`:
+   * they replace the active conversation instead of moving it.
+   */
+  carryUnsentDraft?: boolean;
 };
 
 export type RefreshSessionsOptions = {
@@ -312,7 +318,7 @@ export type AppState = {
   restoreSession: (id: string) => void;
   renameSession: (id: string, title: string) => Promise<void>;
   /** Move an idle session into an already-known project, preserving history. */
-  moveSessionProject: (id: string, projectPath: string) => Promise<boolean>;
+  moveSessionProject: (id: string, projectPath: string | null) => Promise<boolean>;
   deleteSession: (id: string) => Promise<void>;
   setSessionSort: (sort: SessionSort) => void;
   setSessionArchiveVisibility: (show: boolean) => void;

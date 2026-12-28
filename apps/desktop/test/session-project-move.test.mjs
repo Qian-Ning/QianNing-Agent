@@ -21,12 +21,12 @@ const composerCss = read("../src/styles/composer.css");
 test("session project move is a durable host command, not a renderer-only regroup", () => {
   assert.match(protocol, /sessionMoveProject:\s*"pi-desktop\/session\/moveProject"/);
   assert.match(rpc, /"session\.moveProject" =>/);
-  assert.match(rpc, /sessions::move_session_project\(&st\.db, session_id, project_path\)/);
+  assert.match(rpc, /sessions::move_session_project_to\([\s\S]{0,160}project_path\.as_deref\(\)/);
   assert.match(rpc, /MoveSessionProjectResult::NotFound =>[\s\S]*?NOT_FOUND/);
   assert.match(rpc, /MoveSessionProjectResult::Busy =>[\s\S]*?CONFLICT/);
 
   const moveBlock = sessions.match(
-    /pub fn move_session_project\([\s\S]*?\n\}\n/,
+    /pub fn move_session_project_to\([\s\S]*?\n\}\n/,
   )?.[0] ?? "";
   // The running-turn check lives in one shared helper so fork, move, and the
   // bulk project delete cannot drift apart; the move path still has to use it,
@@ -35,7 +35,7 @@ test("session project move is a durable host command, not a renderer-only regrou
   const runningTurnHelper =
     sessions.match(/pub fn session_has_running_turn\([\s\S]*?\n\}\n/)?.[0] ?? "";
   assert.match(runningTurnHelper, /SELECT EXISTS\([\s\S]*?status = 'running'/);
-  assert.match(moveBlock, /db\.ensure_project\(project_path, false\)/);
+  assert.match(moveBlock, /db\.ensure_project\(path, false\)/);
   assert.match(
     moveBlock,
     /UPDATE sessions SET project_id = \?1, updated_at = \?2 WHERE id = \?3/,
@@ -74,12 +74,12 @@ test("a successful move rebinds the live agent to the new project", () => {
 test("renderer api and store expose one guarded move action", () => {
   assert.match(
     api,
-    /moveSessionProject:\s*\(sessionId: string, projectPath: string\)/,
+    /moveSessionProject:\s*\(sessionId: string, projectPath: string \| null\)/,
   );
   assert.match(api, /IPC\.invoke\.sessionMoveProject/);
   assert.match(
     store,
-    /moveSessionProject: \(id: string, projectPath: string\) => Promise<boolean>;/,
+    /moveSessionProject: \(id: string, projectPath: string \| null\) => Promise<boolean>;/,
   );
 
   const storeBlock = store.match(/moveSessionProject: async \(id, projectPath\)[\s\S]*?\n  \},\n/)?.[0] ?? "";

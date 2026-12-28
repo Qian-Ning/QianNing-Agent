@@ -792,7 +792,7 @@ export const api = {
     invoke<{ preset: PromptPreset }>(IPC.invoke.promptPresetSave, name, text),
   deletePromptPreset: (id: string) =>
     invoke<{ ok: boolean }>(IPC.invoke.promptPresetDelete, id),
-  moveSessionProject: (sessionId: string, projectPath: string) =>
+  moveSessionProject: (sessionId: string, projectPath: string | null) =>
     invoke<{ session: SessionSummary }>(IPC.invoke.sessionMoveProject, {
       sessionId,
       projectPath,

@@ -248,15 +248,25 @@ pub(super) async fn handle(
                 .map(str::trim)
                 .filter(|value| !value.is_empty())
                 .ok_or_else(|| rpc_err(1002, "sessionId required", "INVALID_PARAMS"))?;
-            let project_path = params
-                .get("projectPath")
-                .and_then(|v| v.as_str())
-                .map(str::trim)
-                .filter(|value| !value.is_empty())
-                .ok_or_else(|| rpc_err(1002, "projectPath required", "INVALID_PARAMS"))?;
+            let project_path = match params.get("projectPath") {
+                Some(value) if value.is_null() => None,
+                Some(value) => Some(
+                    value
+                        .as_str()
+                        .map(str::trim)
+                        .filter(|value| !value.is_empty())
+                        .ok_or_else(|| rpc_err(1002, "projectPath required", "INVALID_PARAMS"))?
+                        .to_string(),
+                ),
+                None => return Err(rpc_err(1002, "projectPath required", "INVALID_PARAMS")),
+            };
             let st = state.lock().await;
-            let session = match sessions::move_session_project(&st.db, session_id, project_path)
-                .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?
+            let session = match sessions::move_session_project_to(
+                &st.db,
+                session_id,
+                project_path.as_deref(),
+            )
+            .map_err(|e| rpc_err(1000, e.to_string(), "INTERNAL"))?
             {
                 sessions::MoveSessionProjectResult::Moved(session) => session,
                 sessions::MoveSessionProjectResult::NotFound => {
