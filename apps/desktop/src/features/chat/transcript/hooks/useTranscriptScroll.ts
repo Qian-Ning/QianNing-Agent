@@ -44,6 +44,7 @@ import { readScrollInputContext } from "../../../../lib/scroll-input";
 import { useDisclosureAnchor } from "../../../../hooks/use-disclosure-anchor";
 import type { TranscriptSearchTarget } from "../../../../lib/transcript-reading";
 import { useTranscriptSearchFocus } from "../../../../hooks/use-transcript-search-focus";
+import { useUpwardWheelIntent } from "../../../../hooks/use-upward-wheel-intent";
 import { useFollowedHistoryTrim } from "./useFollowedHistoryTrim";
 
 function canTrimFollowedHistory(state: {
@@ -97,6 +98,7 @@ export function useTranscriptScroll({
   // hide transition must restore this rather than the collapsed value.
   const lastLaidOutScrollTopRef = useRef(0);
   const lastScrollGestureAtRef = useRef(-Infinity);
+  const upwardWheel = useUpwardWheelIntent();
   const wasRunningRef = useRef(isRunning);
   const followFrameRef = useRef(0);
   const prependHeightRef = useRef<number | null>(null);
@@ -174,11 +176,12 @@ export function useTranscriptScroll({
         contentRef.current,
       );
       if (!isScrollGestureInput(event.type as ScrollInputType, input)) return;
+      upwardWheel.note(event, scrollRef.current?.scrollTop ?? 0);
       lastScrollGestureAtRef.current = performance.now();
       // Real input takes the viewport back from a held disclosure position.
       releaseDisclosureAnchor();
     },
-    [releaseDisclosureAnchor],
+    [releaseDisclosureAnchor, upwardWheel],
   );
 
   useEffect(() => {
@@ -341,16 +344,12 @@ export function useTranscriptScroll({
     const el = scrollRef.current;
     if (!el) return;
     // A real gesture is never stale noise: the reader's own input took the
-    // scroller to the near-top band, and this event is the last one that
-    // position produces. Suppressing history continuation here would strand an
-    // overflowing transcript at the top until some other scroll event or the
-    // minimap control arrived (D269). Only an offset this event did not produce
-    // — a collapsed box, or a pinned scroller still about to be restored to the
-    // bottom — is read as "not at the top".
+    // scroller to the near-top band (D269). Only an offset this event did not
+    // produce — a collapsed box or a pinned restore — is "not at the top".
     const gesturing = isRecentScrollGesture(
       performance.now(),
       lastScrollGestureAtRef.current,
-    );
+    ) || upwardWheel.consume(lastScrollTopRef.current, el.scrollTop);
     if (
       paneVisibleRef.current &&
       isHistoryRevealPosition(el, pinnedRef.current && !gesturing)
@@ -400,7 +399,7 @@ export function useTranscriptScroll({
       pinnedRef.current = transition.pinned;
       setShowJump(transition.showJump);
     }
-  }, [cancelFollowScroll, reachTop, readingWindow, scheduleFollowScroll]);
+  }, [cancelFollowScroll, reachTop, readingWindow, scheduleFollowScroll, upwardWheel]);
 
   // Send / retry / regenerate always re-pins follow mode so the new prompt and
   // its stream stay in view, even if the user had scrolled up through history.
@@ -674,6 +673,7 @@ export function useTranscriptScroll({
   }, [cancelFollowScroll, reachTop, releaseDisclosureAnchor]);
 
   const jumpToLatest = useCallback(() => {
+    upwardWheel.clear();
     releaseDisclosureAnchor();
     pinnedRef.current = true;
     setShowJump(false);
@@ -682,7 +682,7 @@ export function useTranscriptScroll({
         ? "auto"
         : "smooth",
     );
-  }, [releaseDisclosureAnchor, scrollToBottom]);
+  }, [releaseDisclosureAnchor, scrollToBottom, upwardWheel]);
 
   // D269: history progression follows the visible top boundary, not only a
   // native scroll event. A tail page can collapse to less than one viewport,
