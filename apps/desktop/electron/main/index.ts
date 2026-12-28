@@ -84,6 +84,7 @@ import {
   setMessagingInboundSupervisor,
 } from "./messaging-inbound-lifecycle";
 import { stripWinLongPrefix } from "./path-utils";
+import { sendToLiveRenderer } from "./renderer-send";
 
 // A closed stdout/stderr (Linux AppImage, GUI launch without a TTY) must not
 // surface as Electron's "Uncaught Exception: write EPIPE" dialog. The same
@@ -524,23 +525,10 @@ function sendToRenderer(channel: string, payload: unknown) {
     });
   }
   if (!IPC_WHITELIST.has(channel)) return;
-  const window = mainState.mainWindow;
-  if (
-    !window ||
-    window.isDestroyed() ||
-    window.webContents.isDestroyed()
-  ) {
-    return;
-  }
-  try {
-    window.webContents.send(channel, payload);
-  } catch {
-    // The renderer's main frame can be disposed — the window closed while the
-    // app keeps running (macOS dock, resident tray) or a teardown race where
-    // webContents.isDestroyed() has not flipped yet — before the send reaches
-    // it. Notifying a gone frame is routine teardown, never an error:
-    // supervision must keep running with no window attached.
-  }
+  // Skip sending when the renderer has crashed or its mainFrame is already
+  // disposed; Electron's WebFrameMain.send logs an internal error to stderr
+  // even when wrapped in try/catch.
+  sendToLiveRenderer(mainState.mainWindow, channel, payload);
 
 }
 
