@@ -302,9 +302,7 @@ test("renderer notification drops silently when the render frame is disposed", (
     sendStart,
   );
   const sendSource = mainIndexSource.slice(sendStart, sendEnd);
-  assert.ok(sendSource.includes("window.webContents.send(channel, payload)"));
-  assert.ok(sendSource.includes("try {"));
-  assert.ok(sendSource.includes("} catch {"));
+  assert.ok(sendSource.includes("sendToLiveRenderer(mainState.mainWindow, channel, payload)"));
   // A disposed frame during teardown is routine; logging it as an error would
   // spam the same line on every sidecar crash while the window is closed.
   assert.ok(
