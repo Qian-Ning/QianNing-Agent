@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { isBuiltinAppearance, builtinAppearanceBase, isThemeColorScheme, type PluginSummary } from "@pi-desktop/shared";
+import { isBuiltinAppearance, builtinAppearanceBase, isThemeColorScheme, type KeybindingOverrides, type PluginSummary } from "@pi-desktop/shared";
 import { api } from "../lib/api";
 import { searchLaunchablePlugins } from "../lib/plugin-launcher-search";
 import {
@@ -8,6 +8,7 @@ import {
   rememberPluginLaunch,
 } from "../lib/plugin-launcher-history";
 import { IconArrowUpRight, IconPlug, IconSearch } from "./icons";
+import { formatLauncherShortcut, resolveLauncherShortcutPlatform } from "../lib/launcher-shortcut";
 
 function monogram(name: string): string {
   return Array.from(name.trim())[0]?.toLocaleUpperCase() ?? "P";
@@ -22,6 +23,7 @@ export function PluginLauncher() {
   const [loading, setLoading] = useState(true);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [keybindings, setKeybindings] = useState<KeybindingOverrides | undefined>(undefined);
   const [recentIds, setRecentIds] = useState<string[]>(() =>
     loadPluginLaunchHistory().map((record) => record.id),
   );
@@ -52,6 +54,8 @@ export function PluginLauncher() {
     void api
       .getSettings()
       .then((settings) => {
+        if (disposed) return;
+        setKeybindings(settings.keybindings);
         applyTheme(settings.theme);
         if (isThemeColorScheme(settings.theme) || isBuiltinAppearance(settings.theme)) return;
         mediaQuery = window.matchMedia("(prefers-color-scheme: light)");
@@ -109,6 +113,7 @@ export function PluginLauncher() {
     void api
       .getSettings()
       .then((settings) => {
+        setKeybindings(settings.keybindings);
         document.documentElement.dataset.theme = isThemeColorScheme(settings.theme)
           ? settings.theme
           : window.matchMedia("(prefers-color-scheme: light)").matches
@@ -148,6 +153,10 @@ export function PluginLauncher() {
     }
   };
 
+  const shortcutLabel = formatLauncherShortcut(
+    keybindings,
+    resolveLauncherShortcutPlatform(window.piDesktop?.platform),
+  );
   const emptyText = loading
     ? t("pluginLauncher.loading")
     : query.trim()
@@ -201,9 +210,11 @@ export function PluginLauncher() {
               }
             }}
           />
-          <span className="plugin-launcher-shortcut" aria-hidden>
-            {window.piDesktop?.platform === "darwin" ? "⌥ Space" : "Alt + Space"}
-          </span>
+          {shortcutLabel ? (
+            <span className="plugin-launcher-shortcut" aria-hidden>
+              {shortcutLabel}
+            </span>
+          ) : null}
         </div>
 
         <div
