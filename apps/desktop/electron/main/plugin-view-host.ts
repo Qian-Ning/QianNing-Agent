@@ -240,7 +240,12 @@ export class PluginViewHost {
     // gone — never when the host merely drops the cached surface around it.
     const senderId = view.webContents.id;
     this.senders.register(senderId, request.pluginId);
-    view.webContents.once("destroyed", () => this.senders.release(senderId));
+    view.webContents.once("destroyed", () => {
+      this.senders.release(senderId);
+      if (this.views.get(key)?.view !== view) return;
+      if (this.visibleKey === key) this.visibleKey = null;
+      this.views.delete(key);
+    });
     view.webContents.once("did-finish-load", () => {
       entry.loaded = true;
     });
@@ -362,7 +367,9 @@ export class PluginViewHost {
     if (!entry) return;
     if (this.visibleKey === key) this.detachVisible();
     this.views.delete(key);
-    if (!entry.view.webContents.isDestroyed()) entry.view.webContents.close();
+    // Electron clears the getter before emitting "destroyed".
+    const page = entry.view.webContents;
+    if (page && !page.isDestroyed()) page.close();
   }
 
   private detachVisible(): void {
