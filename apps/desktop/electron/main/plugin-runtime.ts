@@ -9,7 +9,7 @@ import {
   rmSync,
 } from "node:fs";
 import type { Stats } from "node:fs";
-import { open as openFile } from "node:fs/promises";
+import { open as openFile, readdir, stat } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { fork } from "node:child_process";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -4290,6 +4290,82 @@ export class PluginRuntime {
    * for a panel call, which has no tool session, and for a session the host has
    * not launched yet.
    */
+  private async globWorkspace(
+    loaded: LoadedPlugin,
+    pluginId: string,
+    pattern: string,
+  ): Promise<string[]> {
+        this.assertPermission(loaded, "fs.read");
+        const readPolicy = loaded.fsPolicy.read;
+        const rule = readPolicy ?? { root: "workspace", scope: [] };
+        const invocation = this.inFlightTool(pluginId);
+        const root = this.fsRoot(loaded, rule);
+        if (!root) throw apiError("NOT_FOUND", "No workspace is open");
+        const ensureCurrent = () => {
+          if (loaded.disposing || this.loaded.get(pluginId) !== loaded) {
+            throw apiError("PLUGIN_UNLOADED", "The plugin was unloaded during the file request");
+          }
+          this.assertPermission(loaded, "fs.read");
+          if (this.inFlightTool(pluginId) !== invocation || loaded.fsPolicy.read !== readPolicy || this.fsRoot(loaded, rule) !== root) {
+            throw apiError("WORKSPACE_CHANGED", "The file view's workspace has changed");
+          }
+        };
+        const matches: string[] = [];
+        // Slow workspace I/O must not hold up the plugin host's heartbeat.
+        const visit = async (dir: string, rel = ""): Promise<void> => {
+          if (matches.length >= MAX_GLOB_MATCHES) return;
+          let entries: string[] = [];
+          try {
+            entries = await readdir(dir);
+          } catch {
+            return;
+          }
+          ensureCurrent();
+          for (const entry of entries) {
+            if (matches.length >= MAX_GLOB_MATCHES) return;
+            const full = join(dir, entry);
+            const nextRel = rel ? `${rel}/${entry}` : entry;
+            ensureCurrent();
+            let st: Stats;
+            try {
+              st = await stat(full);
+            } catch {
+              continue;
+            }
+            ensureCurrent();
+            if (st.isDirectory()) {
+              // Skipped rather than filtered: walking a node_modules tree to
+              // discard every hit is the slow way to return nothing.
+              if (GLOB_SKIP_DIRS.has(entry)) continue;
+              if (this.isProtectedPath(full)) continue;
+              await visit(full, nextRel);
+              continue;
+            }
+            if (!matchFsGlob(nextRel, pattern)) continue;
+            if (isDeniedFsPath(nextRel)) continue;
+            // A name is a read too: what the plugin may not open, it may not
+            // learn the existence of.
+            if (this.isProtectedPath(full)) continue;
+            // A listing is a read: what the plugin may not open, it may not
+            // learn the name of either.
+            if (rule.root !== "userSelected" && !isFsPathInScope(nextRel, rule.scope)) {
+              continue;
+            }
+            matches.push(nextRel);
+          }
+        };
+        await visit(realpathOrSelf(root));
+        ensureCurrent();
+        this.services.audit?.({
+          pluginId,
+          api: "fs.glob",
+          ok: true,
+          ts: Date.now(),
+          data: { pattern, matches: matches.length },
+        });
+        return matches;
+  }
+
   private fsRoot(loaded: LoadedPlugin, rule: PluginFsRule): string | null {
     if (rule.root === "userSelected") return loaded.userRoot ?? null;
     const sessionId = this.inFlightTool(loaded.manifest.id)?.sessionId.trim() || undefined;
@@ -5334,61 +5410,7 @@ export class PluginRuntime {
             path: rel,
           });
         },
-        glob: async (pattern: string) => {
-          this.assertPermission(loaded, "fs.read");
-          const rule = loaded.fsPolicy.read ?? { root: "workspace", scope: [] };
-          const root = this.fsRoot(loaded, rule);
-          if (!root) throw apiError("NOT_FOUND", "No workspace is open");
-          const matches: string[] = [];
-          const visit = (dir: string, rel = "") => {
-            if (matches.length >= MAX_GLOB_MATCHES) return;
-            let entries: string[] = [];
-            try {
-              entries = readdirSync(dir);
-            } catch {
-              return;
-            }
-            for (const entry of entries) {
-              if (matches.length >= MAX_GLOB_MATCHES) return;
-              const full = join(dir, entry);
-              const nextRel = rel ? `${rel}/${entry}` : entry;
-              let st: ReturnType<typeof statSync>;
-              try {
-                st = statSync(full);
-              } catch {
-                continue;
-              }
-              if (st.isDirectory()) {
-                // Skipped rather than filtered: walking a node_modules tree to
-                // discard every hit is the slow way to return nothing.
-                if (GLOB_SKIP_DIRS.has(entry)) continue;
-                if (this.isProtectedPath(full)) continue;
-                visit(full, nextRel);
-                continue;
-              }
-              if (!matchFsGlob(nextRel, pattern)) continue;
-              if (isDeniedFsPath(nextRel)) continue;
-              // A name is a read too: what the plugin may not open, it may not
-              // learn the existence of.
-              if (this.isProtectedPath(full)) continue;
-              // A listing is a read: what the plugin may not open, it may not
-              // learn the name of either.
-              if (rule.root !== "userSelected" && !isFsPathInScope(nextRel, rule.scope)) {
-                continue;
-              }
-              matches.push(nextRel);
-            }
-          };
-          visit(realpathOrSelf(root));
-          this.services.audit?.({
-            pluginId,
-            api: "fs.glob",
-            ok: true,
-            ts: Date.now(),
-            data: { pattern, matches: matches.length },
-          });
-          return matches;
-        },
+        glob: (pattern: string) => this.globWorkspace(loaded, pluginId, pattern),
         remove: async (pathFromRoot: string) => {
           const { full, rel, root } = await this.resolveFsRequest(
             loaded,
