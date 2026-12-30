@@ -23,6 +23,16 @@ export type FinishTurnOptions = {
  * The single entry point every terminal path funnels through, so exactly one
  * announcement is made per host turn and the turn's state is released once.
  */
+async function settleTurnTranscript(
+  settleTranscript: ((sessionId: string) => Promise<void>) | undefined,
+  sessionId: string,
+  logger: { app: (...args: any[]) => void },
+): Promise<void> {
+  await settleTranscript?.(sessionId).catch((error: unknown) => {
+    logger.app("persistence", "warn", "transcript settlement before turn end failed", { sessionId, data: String(error) });
+  });
+}
+
 export type FinishTurn = (
   sessionId: string,
   status: TurnEndReason,
@@ -66,6 +76,8 @@ export type PlanRuntimeDependencies = {
   resolveAgentRuntimeLaunch: (...args: any[]) => Promise<any>;
   isQuitting: () => boolean;
   onTurnSettled?: (sessionId: string, turnId: string) => Promise<void>;
+  /** Bounded wait for the session's queued transcript rows to reach the host. */
+  settleTranscript?: (sessionId: string) => Promise<void>;
 };
 
 export function createPlanRuntime({
@@ -91,6 +103,7 @@ export function createPlanRuntime({
   resolveAgentRuntimeLaunch,
   isQuitting,
   onTurnSettled,
+  settleTranscript,
 }: PlanRuntimeDependencies): {
   finishTurn: FinishTurn;
   finishApprovedExecution: (executionId: string, status: PlanExecutionFinishStatus, errorCode?: string) => Promise<void>;
@@ -178,7 +191,6 @@ function finishTurn(
   // Set once the durable end settled, so the collaboration hook below only runs
   // for a turn whose durable row really was closed.
   let settledTurnId: string | undefined;
-
   // Freeze the reason and snapshot the session-keyed data synchronously.
   // Nothing below may read or delete state by session id again: a newer turn can
   // start while this one unwinds, and everything keyed by the session alone is
@@ -195,7 +207,7 @@ function finishTurn(
   const recoverInflight = options.recoverInflight === true;
 
   const runFinalization = async (): Promise<void> => {
-    try {
+    try { await settleTurnTranscript(settleTranscript, id, logger);
       if (runtimeState.host) {
         try {
           const result = await runtimeState.host.call<{
