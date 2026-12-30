@@ -18,6 +18,7 @@ import {
 import { sessionReadLooksEmpty } from "../../lib/session-transcript-read";
 import { sessionIsArchived, type SessionMeta } from "../../lib/sidebar-preferences";
 import { createSessionPreviews } from "./session-previews";
+import { createTranscriptBudget } from "./transcript-budget";
 import {
   normalizeProjectPath,
   sessionMatchesProject,
@@ -148,6 +149,40 @@ function promoteSessionPreview(
   if (preview && isCurrent(intent)) cache(id, preview.messages, preview.window);
 }
 
+function transcriptResidencyChanged(state: AppState, previous: AppState): boolean {
+  return state.activeSessionId !== previous.activeSessionId ||
+    state.retainedSessionIds !== previous.retainedSessionIds ||
+    state.selectingSessionId !== previous.selectingSessionId ||
+    state.pendingAsks !== previous.pendingAsks ||
+    state.pendingPermissions !== previous.pendingPermissions ||
+    state.runningSessions !== previous.runningSessions;
+}
+
+async function readFullSession(
+  id: string,
+  cache: boolean,
+  store: Map<string, UiMessage[]>,
+  cacheSession: (id: string, messages: UiMessage[], window?: SessionHistoryWindow) => void,
+  budget: ReturnType<typeof createTranscriptBudget>,
+  fetchSession: (id: string) => ReturnType<typeof api.getSession>,
+): Promise<UiMessage[] | null> {
+  // Pin the stale-read guard's cache identity across overlapping reads.
+  const previous = store.get(id);
+  budget.beginFullRead(id);
+  try {
+    const detail = await fetchSession(id);
+    if (!detail.session) return null;
+    const messages = detail.session.messages ?? [];
+    if (cache && store.get(id) === previous) cacheSession(id, messages, {
+      messageStart: 0,
+      hasMoreBefore: false,
+    });
+    return messages;
+  } finally {
+    budget.endFullRead(id);
+  }
+}
+
 export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime {
   const navigationIntents = createNavigationIntentController();
   let pendingSessionSelection: SessionSelection | null = null;
@@ -167,6 +202,10 @@ export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime 
     get, () => pendingSessionSelection, liveSessionTranscripts,
     sessionTranscriptCache, sessionDetailLoads, submittedComposerDrafts);
 
+  const budget = createTranscriptBudget({ get, pendingSessionId: () => pendingSessionSelection?.id ?? null,
+    cache: sessionTranscriptCache, history: sessionHistoryCache, live: liveSessionTranscripts, hasDraft: id => submittedComposerDrafts.has(id),
+    hasDetailLoad: id => sessionDetailLoads.has(id), fetchSession: (id, options) => api.getSession(id, options) });
+
   function cacheSessionTranscript(
     id: string,
     messages: UiMessage[],
@@ -174,16 +213,11 @@ export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime 
   ): void {
     sessionPreviews.forget(id);
     const normalized = dedupeSessionMessages(messages);
-    sessionTranscriptCache.delete(id);
+    const replacing = sessionTranscriptCache.delete(id);
     sessionTranscriptCache.set(id, normalized);
     if (window) sessionHistoryCache.set(id, window);
-    while (sessionTranscriptCache.size > SESSION_TRANSCRIPT_CACHE_LIMIT) {
-      const oldestId = sessionTranscriptCache.keys().next().value;
-      if (typeof oldestId !== "string") break;
-      sessionTranscriptCache.delete(oldestId);
-      sessionHistoryCache.delete(oldestId);
-      liveSessionTranscripts.delete(oldestId);
-    }
+    // A streamed replacement of an owned snapshot adds no idle cache pressure.
+    if (!replacing || !budget.owned(id)) budget.trimIdleTranscripts();
   }
 
   function loadSessionDetail(
@@ -218,13 +252,19 @@ export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime 
       return detail;
     });
     if (options?.messageBefore === undefined) sessionDetailLoads.set(id, request);
-    const clear = () => { if (options?.messageBefore === undefined && sessionDetailLoads.get(id) === request) sessionDetailLoads.delete(id); };
+    const clear = () => {
+      if (options?.messageBefore === undefined && sessionDetailLoads.get(id) === request) {
+        sessionDetailLoads.delete(id);
+        budget.trimIdleTranscripts();
+      }
+    };
     void request.then(clear, clear);
     return request;
   }
 
   /** Every canonical writer (streaming, edits, retries) shares this cache boundary. */
   function syncTranscriptProjection(state: AppState, previous: AppState) {
+    if (transcriptResidencyChanged(state, previous)) budget.trimIdleTranscripts();
     if (state.messages === previous.messages && state.activeSessionId === previous.activeSessionId) return;
     const id = state.activeSessionId;
     if (!id) return;
@@ -235,16 +275,8 @@ export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime 
       ? recordPaneTranscript(current, id, current.messages) : {});
   }
 
-  async function loadFullSessionMessages(id: string, cache = true): Promise<UiMessage[] | null> {
-    const previous = sessionTranscriptCache.get(id);
-    const detail = await api.getSession(id);
-    if (!detail.session) return null;
-    const messages = detail.session.messages ?? [];
-    if (cache && sessionTranscriptCache.get(id) === previous) cacheSessionTranscript(id, messages, {
-        messageStart: 0,
-        hasMoreBefore: false,
-      });
-    return messages;
+  function loadFullSessionMessages(id: string, cache = true): Promise<UiMessage[] | null> {
+    return readFullSession(id, cache, sessionTranscriptCache, cacheSessionTranscript, budget, (sid) => api.getSession(sid));
   }
 
   function insertOptimisticUserMessage(sessionId: string, message: UiMessage): void {
@@ -471,7 +503,10 @@ export function createSessionRuntime({ get, set }: StoreAccess): SessionRuntime 
     isSessionSelectionPending: (sessionId) =>
       pendingSessionSelection?.id === sessionId,
     clearSessionSelection: (selection) => {
-      if (pendingSessionSelection === selection) pendingSessionSelection = null;
+      if (pendingSessionSelection === selection) {
+        pendingSessionSelection = null;
+        budget.trimIdleTranscripts();
+      }
     },
     isSessionSelectionForIntent: (intent) =>
       pendingSessionSelection?.intent === intent,
