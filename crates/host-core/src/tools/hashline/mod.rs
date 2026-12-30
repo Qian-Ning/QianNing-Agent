@@ -123,30 +123,37 @@ pub fn record_write(
 
 pub fn record_grep_file(
     ctx: Option<&HashlineContext<'_>>,
-    canonical_path: &Path,
-    display_path: &str,
-    matched_lines: Option<&[u64]>,
-) -> Option<(String, String)> {
-    let bytes = std::fs::read(canonical_path).ok()?;
-    if looks_binary_bytes(&bytes) {
-        return None;
-    }
-    let file = normalize_file(&bytes);
-    let tag = tag_of_lf_text(&file.text);
+    path: &Path,
+    mut hits: std::collections::BTreeMap<usize, &str>,
+) -> Option<String> {
+    let mut seen = BTreeSet::new();
+    // Search output may clip a hit. Only grant provenance when the displayed
+    // text matches the entire normalized line of this version.
+    let scan = scan::file(path, |number, part, end| {
+        if let Some(rest) = hits.get_mut(&number) {
+            if let Some(suffix) = rest.strip_prefix(part) {
+                *rest = suffix;
+                if end && suffix.is_empty() {
+                    if let Ok(n) = u32::try_from(number) {
+                        seen.insert(n);
+                    }
+                }
+            } else {
+                hits.remove(&number);
+            }
+        }
+    })
+    .ok()??;
     if let Some(ctx) = ctx {
-        let seen = match matched_lines {
-            Some(lines) => Some(lines.iter().map(|n| *n as u32).collect()),
-            None => Some(BTreeSet::new()),
-        };
-        ctx.store.record(
+        ctx.store.record_snapshot(
             ctx.session_id,
-            &canonical_key(canonical_path),
-            &file,
-            &tag,
-            seen,
+            &canonical_key(path),
+            scan.snapshot.as_deref(),
+            &scan.tag,
+            Some(seen),
         );
     }
-    Some((display_path.to_string(), tag))
+    Some(scan.tag)
 }
 
 pub fn attach_tags(mut out: Value, tags: Map<String, Value>) -> Value {

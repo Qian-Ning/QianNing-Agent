@@ -1822,56 +1822,30 @@ fn mint_grep_tags(
     hashline: Option<&HashlineContext<'_>>,
 ) -> Value {
     use std::collections::BTreeMap;
-    let mut per_file: BTreeMap<String, Option<Vec<u64>>> = BTreeMap::new();
-    match mode {
-        "content" => {
-            if let Some(matches) = out.get("matches").and_then(|v| v.as_array()) {
-                for hit in matches {
-                    let Some(path) = hit.get("path").and_then(|v| v.as_str()) else {
-                        continue;
-                    };
-                    let line = hit.get("line").and_then(|v| v.as_u64());
-                    let entry = per_file
-                        .entry(path.to_string())
-                        .or_insert_with(|| Some(Vec::new()));
-                    if let (Some(list), Some(line)) = (entry.as_mut(), line) {
-                        list.push(line);
-                    }
-                }
-            }
+    let mut per_file: BTreeMap<&str, BTreeMap<usize, &str>> = BTreeMap::new();
+    let key = match mode {
+        "content" => "matches",
+        "count" => "counts",
+        _ => "files",
+    };
+    for row in out[key].as_array().into_iter().flatten() {
+        let Some(path) = row.as_str().or_else(|| row["path"].as_str()) else {
+            continue;
+        };
+        let hits = per_file.entry(path).or_default();
+        if let (Some(line), Some(text)) = (row["line"].as_u64(), row["text"].as_str()) {
+            hits.insert(line as usize, text);
         }
-        "filesWithMatches" => {
-            if let Some(files) = out.get("files").and_then(|v| v.as_array()) {
-                for file in files {
-                    if let Some(path) = file.as_str() {
-                        per_file.insert(path.to_string(), Some(Vec::new()));
-                    }
-                }
-            }
-        }
-        "count" => {
-            if let Some(counts) = out.get("counts").and_then(|v| v.as_array()) {
-                for row in counts {
-                    if let Some(path) = row.get("path").and_then(|v| v.as_str()) {
-                        per_file.insert(path.to_string(), Some(Vec::new()));
-                    }
-                }
-            }
-        }
-        _ => {}
     }
     let mut tags = serde_json::Map::new();
-    for (display, lines) in per_file {
+    for (display, hits) in per_file {
         let Ok((resolved, _)) =
-            resolve_tool_path_with_external(root, scratch, &display, allow_external_paths)
+            resolve_tool_path_with_external(root, scratch, display, allow_external_paths)
         else {
             continue;
         };
-        let matched = lines.as_deref();
-        if let Some((path, tag)) =
-            hashline::record_grep_file(hashline, &resolved, &display, matched)
-        {
-            tags.insert(path, json!(tag));
+        if let Some(tag) = hashline::record_grep_file(hashline, &resolved, hits) {
+            tags.insert(display.to_owned(), json!(tag));
         }
     }
     hashline::attach_tags(out, tags)
