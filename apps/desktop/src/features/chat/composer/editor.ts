@@ -220,6 +220,35 @@ export function setEditorCaret(el: HTMLElement, index: number): void {
   range.collapse(true);
   selection.removeAllRanges();
   selection.addRange(range);
+  scrollCaretIntoEditor(el, range);
+}
+
+/**
+ * A programmatically placed caret lands outside the composer's visible scroll
+ * box once the draft passes the 7-line cap; the browser only scrolls carets it
+ * sees the user move, so nudge `scrollTop` ourselves (#3231).
+ */
+function scrollCaretIntoEditor(el: HTMLElement, range: Range): void {
+  const caret = caretRect(range);
+  if (!caret) return;
+  const box = el.getBoundingClientRect();
+  if (caret.bottom > box.bottom) el.scrollTop += caret.bottom - box.bottom;
+  else if (caret.top < box.top) el.scrollTop -= box.top - caret.top;
+}
+
+/**
+ * The caret rect, or null when nothing painted it. A collapsed caret right
+ * before an element node (the tail placeholder) reports a zero rect and paints
+ * no client rect; the element itself paints the caret's line, so use its rect
+ * to keep that line scrollable into view (#3231).
+ */
+function caretRect(range: Range): { top: number; bottom: number } | null {
+  const rect = range.getBoundingClientRect();
+  if (rect.height > 0 || rect.top !== 0 || rect.bottom !== 0) return rect;
+  const rects = range.getClientRects();
+  if (rects.length > 0) return rects[0];
+  const nextNode = range.endContainer.childNodes[range.endOffset];
+  return nextNode instanceof Element ? nextNode.getBoundingClientRect() : null;
 }
 
 /** One glyph per file family on attachment chips, as inline SVG strings. */
