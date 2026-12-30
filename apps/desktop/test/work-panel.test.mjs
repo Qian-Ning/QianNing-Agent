@@ -566,10 +566,12 @@ test("the panel and a new tab share the same launcher rows", async () => {
   // an explicit launcher tab. Both states offer the same tool rows.
   assert.match(panelSource, /\(\!activeTab \|\| activeTab\.kind === "new"\)/);
   assert.match(panelSource, /data-testid="work-panel-empty"/);
-  assert.match(panelSource, /panel\.new\.title/);
   assert.match(panelSource, /panel\.toolsAndPanels/);
+  assert.doesNotMatch(panelSource, /work-panel-launcher-title/);
   assert.match(panelSource, /className="work-panel-launcher"/);
   assert.match(panelSource, /className="work-panel-launcher-row"/);
+  assert.match(panelSource, /work-panel-launcher-chevron/);
+  assert.match(panelSource, /workPanelLauncherIcon\(view\.icon\)/);
   assert.match(panelSource, /tools\.map\(\(item\) =>/);
   assert.doesNotMatch(panelSource, /panel\.empty\.title|panel\.empty\.body/);
   assert.doesNotMatch(panelSource, /work-panel-empty-tools|openPluginView\(view\)/);
@@ -595,15 +597,28 @@ test("work panel empty states match the app's other empty-state proportions", ()
   const body = globalStyles.match(/\.work-tab-empty-body \{[^}]*\}/)?.[0] ?? "";
   assert.match(body, /font-size: var\(--text-md\)/);
   assert.match(body, /max-width: 34ch/);
-  // Launcher rows stay compact and keyboard-visible.
+  // Launcher rows are centered fixed-width cards that stay keyboard-visible.
+  const list = globalStyles.match(/\.work-panel-launcher-list \{[^}]*\}/)?.[0] ?? "";
+  assert.match(list, /align-items: center/);
+  assert.match(list, /justify-content: safe center/);
+  assert.match(list, /overflow-y: auto/);
+  assert.match(list, /scrollbar-gutter: stable both-edges/);
   const tool = globalStyles.match(/\.work-panel-launcher-row \{[^}]*\}/)?.[0] ?? "";
-  assert.match(tool, /height: 40px/);
-  assert.match(tool, /border-radius: var\(--radius-sm\)/);
+  assert.match(tool, /width: calc\(min\(100cqi, var\(--work-panel-min-width\)\) - 2 \* var\(--launcher-inset\)\)/);
+  assert.match(tool, /height: 46px/);
+  assert.match(tool, /flex-shrink: 0/);
+  assert.match(tool, /border-radius: var\(--radius-md\)/);
+  assert.match(tool, /background: var\(--ds-work-panel-card\)/);
+  assert.match(tool, /box-shadow: var\(--ds-work-panel-card-shadow\)/);
   assert.doesNotMatch(tool, /border: 1px/);
   assert.match(globalStyles, /\.work-panel-launcher-row:hover \{\s*background: var\(--ds-bg-hover\);/);
   assert.match(
     globalStyles,
     /\.work-panel-launcher-row:focus-visible \{\s*outline: 2px solid var\(--ds-focus\)/,
+  );
+  assert.match(
+    globalStyles,
+    /@container \(width < 210px\) \{[\s\S]*?\.work-panel-launcher-chevron \{\s*display: none;/,
   );
 });
 
