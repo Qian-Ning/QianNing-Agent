@@ -23,14 +23,14 @@ import {
   toolWorkPanelTab,
 } from "../../lib/work-panel-tabs";
 import type { PluginViewMeta } from "@pi-desktop/shared";
-import { pluginViewIcon, pluginViewInitial } from "../../lib/plugin-view-icons";
+import { pluginViewIcon, pluginViewInitial, workPanelLauncherIcon } from "../../lib/plugin-view-icons";
 import { useAppStore } from "../../stores/app-store";
 import type { WorkPanelTab } from "../../stores/app-store";
-import { cx } from "../ui";
-import { TooltipButton } from "../ui";
+import { Button, cx, TooltipButton } from "../ui";
 import type { IconProps } from "../icons";
 import {
   IconBot,
+  IconChevronRight,
   IconClose,
   IconDiff,
   IconFileText,
@@ -95,7 +95,6 @@ type WorkPanelTool = {
   label: string;
   icon: ComponentType<IconProps> | null;
   initial?: string;
-  description?: string;
   shortcut?: string;
 };
 
@@ -132,26 +131,21 @@ function workPanelTools(
       icon: IconDiff,
     },
     ...pluginViews.map((view) => {
-      const Icon = pluginViewIcon(view.icon);
+      const Icon = workPanelLauncherIcon(view.icon);
       return {
         id: view.ref,
         tab: pluginWorkPanelTab(view.pluginId, view.viewId),
         label: view.title,
         icon: Icon,
         ...(Icon ? {} : { initial: pluginViewInitial(view.title) }),
-        description: view.pluginName,
       };
     }),
   ];
 }
 
-function ToolIcon({ item, size = 15 }: { item: WorkPanelTool; size?: number }) {
-  if (item.icon) return <item.icon size={size} />;
-  return (
-    <span className="work-panel-view-initial" aria-hidden>
-      {item.initial}
-    </span>
-  );
+function ToolIcon({ item }: { item: WorkPanelTool }) {
+  if (item.icon) return <item.icon size={18} />;
+  return <span className="work-panel-view-initial">{item.initial}</span>;
 }
 
 export function WorkPanel({
@@ -753,6 +747,7 @@ export function WorkPanel({
     width: renderPanelWidth,
     maxWidth: layout.maxPanelWidth,
     "--work-panel-width": `${renderPanelWidth}px`,
+    "--work-panel-min-width": `${WORK_PANEL_MIN_WIDTH}px`,
   } as CSSProperties;
 
   return (
@@ -972,18 +967,13 @@ export function WorkPanel({
               }
             >
               <div className="work-panel-launcher">
-                <div className="work-panel-launcher-title">{t("panel.new.title")}</div>
                 <div
                   className="work-panel-launcher-list"
                   role="group"
                   aria-label={t("panel.toolsAndPanels")}
                 >
                   {tools.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="work-panel-launcher-row"
-                      data-work-panel-launcher-item={item.id}
+                    <Button key={item.id} type="button" variant="ghost" className="work-panel-launcher-row" data-work-panel-launcher-item={item.id}
                       onClick={() =>
                         selectTool(
                           item,
@@ -996,7 +986,8 @@ export function WorkPanel({
                       </span>
                       <span className="work-panel-launcher-label">{item.label}</span>
                       {item.shortcut ? <kbd>{item.shortcut}</kbd> : null}
-                    </button>
+                      <IconChevronRight className="work-panel-launcher-chevron" size={14} aria-hidden />
+                    </Button>
                   ))}
                 </div>
               </div>
