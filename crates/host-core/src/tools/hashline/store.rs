@@ -8,7 +8,7 @@ use std::time::Instant;
 const MAX_PATHS_PER_SESSION: usize = 64;
 const MAX_VERSIONS_PER_PATH: usize = 4;
 const MAX_RETAINED_BYTES: usize = 8 * 1024 * 1024;
-const MAX_SINGLE_FILE_BYTES: usize = 2 * 1024 * 1024;
+pub(super) const MAX_SINGLE_FILE_BYTES: usize = 2 * 1024 * 1024;
 const MAX_NAMED_REGISTERS: usize = 16;
 
 #[derive(Debug, Clone)]
@@ -126,6 +126,24 @@ impl HashlineStore {
         tag: &str,
         seen_lines: Option<BTreeSet<u32>>,
     ) -> String {
+        self.record_snapshot(
+            session_id,
+            canonical_path,
+            (file.text.len() <= MAX_SINGLE_FILE_BYTES).then_some(file.text.as_str()),
+            tag,
+            seen_lines,
+        )
+    }
+
+    /// None means the normalized text exceeded the retention cap, not an empty file.
+    pub(super) fn record_snapshot(
+        &self,
+        session_id: &str,
+        canonical_path: &str,
+        text: Option<&str>,
+        tag: &str,
+        seen_lines: Option<BTreeSet<u32>>,
+    ) -> String {
         let Ok(mut map) = self.inner.lock() else {
             return tag.to_string();
         };
@@ -134,7 +152,7 @@ impl HashlineStore {
             .or_insert_with(SessionData::new);
         session.touch_path(canonical_path);
 
-        let retain = file.text.len() <= MAX_SINGLE_FILE_BYTES;
+        let retain = text.is_some();
         let history = session
             .paths
             .entry(canonical_path.to_string())
@@ -145,7 +163,7 @@ impl HashlineStore {
         if let Some(existing) = history
             .versions
             .iter_mut()
-            .find(|snap| snap.tag == tag && snap.text == file.text)
+            .find(|snap| snap.retained && snap.tag == tag && Some(snap.text.as_str()) == text)
         {
             existing.recorded_at = Instant::now();
             match (&mut existing.seen_lines, seen_lines) {
@@ -158,26 +176,21 @@ impl HashlineStore {
             return tag.to_string();
         }
 
-        let stored_text = if retain {
-            file.text.clone()
-        } else {
-            String::new()
-        };
+        let stored_text = text.unwrap_or_default().to_owned();
         if retain {
             session.retained_bytes = session.retained_bytes.saturating_add(stored_text.len());
         }
-        history.versions.push_front(Snapshot {
+        history.versions.push_back(Snapshot {
             text: stored_text,
             tag: tag.to_string(),
             recorded_at: Instant::now(),
-            seen_lines,
             retained: retain,
+            seen_lines,
         });
         while history.versions.len() > MAX_VERSIONS_PER_PATH {
-            if let Some(dropped) = history.versions.pop_back() {
-                if dropped.retained {
-                    session.retained_bytes =
-                        session.retained_bytes.saturating_sub(dropped.text.len());
+            if let Some(old) = history.versions.pop_front() {
+                if old.retained {
+                    session.retained_bytes = session.retained_bytes.saturating_sub(old.text.len());
                 }
             }
         }

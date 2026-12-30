@@ -1167,40 +1167,22 @@ fn tool_read(
         }
     }
 
-    let bytes = std::fs::read(&resolved).map_err(|e| {
-        if e.kind() == std::io::ErrorKind::NotFound {
-            ("FILE_NOT_FOUND".into(), format!("File not found: {path}"))
-        } else {
-            ("TOOL_FAILED".into(), format!("read failed: {e}"))
-        }
-    })?;
-    if hashline::looks_binary_bytes(&bytes) {
-        return Err((
-            "TOOL_BINARY_CONTENT".into(),
-            format!("{display} looks like binary content and was not read as text"),
-        ));
-    }
-
-    let file = hashline::normalize_file(&bytes);
-    let tag = hashline::tag_of_lf_text(&file.text);
-    let total_line_count = hashline::split_lines(&file.text).len();
-    let window = hashline::format_read_window(
-        &display,
-        &file,
-        &tag,
-        offset,
-        limit,
-        MAX_LINE_CHARS,
-        BUDGET_SEARCH.max_bytes,
-    );
-    hashline::record_read(
-        hashline,
-        &hashline::canonical_key(&resolved),
-        &file,
-        &tag,
-        window.seen_lines.clone(),
-    );
-
+    let window = hashline::read_window(hashline, &resolved, &display, offset, limit)
+        .map_err(|e| {
+            if e.kind() == std::io::ErrorKind::NotFound {
+                ("FILE_NOT_FOUND".into(), format!("File not found: {path}"))
+            } else {
+                ("TOOL_FAILED".into(), format!("read failed: {e}"))
+            }
+        })?
+        .ok_or_else(|| {
+            (
+                "TOOL_BINARY_CONTENT".to_string(),
+                format!("{display} looks like binary content and was not read as text"),
+            )
+        })?;
+    let total_line_count = window.total;
+    let tag = window.tag.clone();
     let mut notes: Vec<String> = Vec::new();
     if window.line_count == 0 && offset > 0 {
         notes.push(format!(
@@ -1237,7 +1219,7 @@ fn tool_read(
         "offset": offset,
         "lineCount": window.line_count,
         "totalLines": total_line_count,
-        "fileBytes": meta.len(),
+        "fileBytes": window.file_bytes,
     });
     if !notes.is_empty() {
         out["notice"] = json!(notes.join("; "));
